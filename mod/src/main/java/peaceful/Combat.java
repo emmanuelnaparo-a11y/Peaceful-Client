@@ -28,8 +28,9 @@ public final class Combat {
     }
 
     /** Toca o som escolhido para "som" (acerto), "crit" ou "abate". */
-    static void sound(String key) {
-        Module m = Module.HITSOUND;
+    static void sound(String key) { sound(Module.HITSOUND, key); }
+
+    static void sound(Module m, String key) {
         String name = m.get(key), tone = m.get("tom");
         float pitch = tone.equals("grave") ? .8f : tone.equals("agudo") ? 1.25f : 1;
         if (m.is("var")) pitch *= .95f + (float) Math.random() * .1f;
@@ -72,7 +73,8 @@ public final class Combat {
         if (Module.KILLFX.active() && (!Module.KILLFX.is("players") || victim instanceof PlayerEntity))
             spawn(victim.getPos(),Echo.capture(victim),false);
         victim=null;
-        if (Module.HITSOUND.active()) sound("abate");
+        if (Module.KILLSOUND.active()) sound(Module.KILLSOUND, "som");
+        else if (Module.HITSOUND.active()) sound("abate");
     }
 
     static void tick(MinecraftClient mc) {

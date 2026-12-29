@@ -26,6 +26,7 @@ public class DrawContext {
     public void disableScissor() { DrawableHelper.disableScissor(); }
     public void setShaderColor(float r, float g, float b, float a) { RenderSystem.setShaderColor(r, g, b, a); }
     public void draw() {}
+    public void draw(Runnable r) { r.run(); }
 
     public void drawText(TextRenderer f, OrderedText t, int x, int y, int color, boolean shadow) {
         if (shadow) f.drawWithShadow(m, t, x, y, color); else f.draw(m, t, x, y, color);

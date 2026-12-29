@@ -141,10 +141,12 @@ if n2>=4:  # modelos de item mudaram: items/*.json + componente item_model
     for modelo in (fallen/'models/item/w').glob('*.json'):
         w=modelo.stem
         (fallen/f'items/w/{w}.json').write_text(json.dumps({"model":{"type":"minecraft:model","model":f"fallen:item/w/{w}"}}),encoding='utf-8')
+if grupo=='1.21.2':  # o inventário usa ARGB direto
+    troca('Inventario.java','int c = i.getColor(x, y); return c & 0xFF00FF00 | (c >> 16 & 255) | (c & 255) << 16;','return i.getColorArgb(x, y);')
+    troca('Inventario.java','i.setColor(x, y, c & 0xFF00FF00 | (c >> 16 & 255) | (c & 255) << 16);','i.setColorArgb(x, y, c);')
 if grupo=='1.21.2':  # NativeImage.setColor (ABGR) deixou de ser público: usa ARGB, trocando R e B
     troca('World.java','image.setColor(x, y, want);','image.setColorArgb(x, y, want & 0xFF00FF00 | (want >> 16 & 255) | (want & 255) << 16);')
 if n2>=5:
-    troca('Visual.java','held.getItem() instanceof net.minecraft.item.SwordItem','held.isIn(net.minecraft.registry.tag.ItemTags.SWORDS)')
     import shutil
     troca('World.java','context.tickCounter().getTickDelta(false)','context.tickCounter().getTickProgress(false)')
     troca('Combat.java','ctx.tickCounter().getTickDelta(false)','ctx.tickCounter().getTickProgress(false)')
@@ -189,8 +191,6 @@ if n2>=6:  # 1.21.6: interface em 2D, RenderPipeline e shaders com blocos de uni
     # o jogo já desfoca o fundo, e só permite uma vez por quadro
     troca('ClickGui.java','applyBlur();','')
     troca('MainMenu.java','renderBackground(ctx, mx, my, delta);','')
-    # texto sem transparência fica invisível
-    troca('mixin/MenuButtonMixin.java','0x101114 : 0x8A8C90','0xFF101114 : 0xFF8A8C90')
     # a partir daqui o recorte já acompanha a escala da tela: não multiplica por k de novo
     for arq in ('ClickGui.java','Wardrobe.java'):
         p=J/arq
@@ -304,6 +304,12 @@ if mc in ('1.19.2','1.19.3','1.19.4','1.20','1.20.1'):
     troca('Hud.java','player.getSkinTextures().texture()','player.getSkinTexture()')
 if mc in ('1.21.9','1.21.10','1.21.11'):
     troca('Hud.java','player.getSkinTextures().texture()','player.getSkin().body().texturePath()')
+# item do servidor: antes da 1.20.5 é NBT; da 1.21.2 em diante também existe o item_model
+_m=tuple(int(x) for x in mc.split('.'))
+if _m<(1,20,5): troca('Guarda.java','return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);','return stack.getNbt() != null && stack.getNbt().contains("CustomModelData");')
+elif _m>=(1,21,2): troca('Guarda.java','return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);',
+    'return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA)\n                || !java.util.Objects.equals(stack.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL),\n                        stack.getItem().getComponents().get(net.minecraft.component.DataComponentTypes.ITEM_MODEL));')
+if _m>=(1,21,4): troca('Guarda.java','if (doServidor(stack)) return null;','if (doServidor(stack)) return stack;')
 # tela de servidores: ConnectScreen.connect e o pacote dela mudam com a versão
 _v=tuple(int(x) for x in mc.split('.')); _p=J/'Servers.java'; _s=_p.read_text(encoding='utf-8')
 if _v<(1,20,2): _s=_s.replace('ServerInfo.ServerType.OTHER','false')
@@ -313,6 +319,7 @@ if _v<(1,20,2): _s=_s.replace('double horizontal, double vertical','double verti
 if _v<(1,20,3): _s=_s.replace('gui.screen.multiplayer.ConnectScreen;','gui.screen.ConnectScreen;')
 _p.write_text(_s,encoding='utf-8')
 _n=tuple(int(x) for x in mc.split('.'))
+if _n>=(1,21,5): troca('Inventario.java','new NativeImageBackedTexture(','new NativeImageBackedTexture(() -> "peaceful-inventario", ')
 if _n>=(1,21,5): troca('Servers.java','new NativeImageBackedTexture(','new NativeImageBackedTexture(() -> "peaceful-servidor", ')
 if _n>=(1,21,9):  # withFont passou a receber StyleSpriteSource
     for _p in J.rglob('*.java'):
@@ -340,6 +347,11 @@ if tuple(int(x) for x in mc.split('.'))>=(1,21,11):
     (J/'mixin/ModelElementMixin.java').unlink()
     _j=root/'src/main/resources/peaceful.mixins.json'
     _j.write_text(re.sub(r'\s*"ModelElementMixin",?','',_j.read_text(encoding='utf-8')),encoding='utf-8')
+if tuple(int(x) for x in mc.split('.'))>=(1,21,2):  # o jogo já junta os desenhos sozinho
+    troca('EditorScreen.java','ctx.draw(() -> tela(ctx, x, y, c));','tela(ctx, x, y, c);')
+    troca('Abertura.java','ctx.draw(() -> cena(ctx, pw, ph, ms));','cena(ctx, pw, ph, ms);')
+if tuple(int(x) for x in mc.split('.'))>=(1,21,6):  # sem profundidade: uma camada nova fica por cima
+    troca('Abertura.java','ctx.getMatrices().pushMatrix();','ctx.createNewRootLayer();\n        ctx.getMatrices().pushMatrix();')
 f=root/'src/main/resources/fabric.mod.json'; d=json.loads(f.read_text(encoding='utf-8'))
 d['depends']['minecraft']=mc; f.write_text(json.dumps(d),encoding='utf-8')
 
@@ -391,8 +403,6 @@ if (1,19,3)<=_n<(1,20):
 if _n==(1,19,3): _fix('Waypoints.java','TextRenderer.TextLayerType.SEE_THROUGH','true')
 if _n==(1,19,4):
     for _a in ('RenderSystem.disableTexture();','RenderSystem.enableTexture();'): _fix('Imediato.java',_a,'')
-    _fix('mixin/MenuButtonMixin.java','b.drawMessage(ctx, MinecraftClient.getInstance().textRenderer, text);',
-         'ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, b.getMessage(), x + w / 2, y + (h - 8) / 2, text);',False)
 if _n>=(1,21,5): _fix('Game.java','p.input.movementForward > 0','p.input.getMovementInput().y > 0')
 if _n>=(1,21,6):  # uma variável chamada "net" no Hud escondia o pacote net.minecraft
     _fix('Hud.java','net.minecraft.client.gui.hud.InGameHud.getEffectTexture','InGameHud.getEffectTexture')
@@ -517,3 +527,13 @@ abstract class PopMixin {
 }
 '''
     _pf.write_text(_s,encoding='utf-8')
+
+# da 1.21.2 em diante o destaque do slot é sprite (slot_highlight_back/front): o mixin sai
+if tuple(int(x) for x in mc.split('.'))>=(1,21,2):
+    (J/'mixin/SlotMixin.java').unlink()
+    _j=root/'src/main/resources/peaceful.mixins.json'; _d=json.loads(_j.read_text(encoding='utf-8'))
+    _d['client'].remove('SlotMixin'); _j.write_text(json.dumps(_d),encoding='utf-8')
+# na 1.19 o jogo entrega MatrixStack no destaque do slot
+if tuple(int(x) for x in mc.split('.'))<(1,20):
+    troca('mixin/SlotMixin.java','(DrawContext ctx, int x, int y, int z, CallbackInfo ci) {\n','(net.minecraft.client.util.math.MatrixStack pilha, int x, int y, int z, CallbackInfo ci) {\n        var ctx = new peaceful.DrawContext(pilha);\n')
+    _f=J/'mixin/SlotMixin.java'; _f.write_text(_f.read_text(encoding='utf-8').replace('import net.minecraft.client.gui.DrawContext;\n',''),encoding='utf-8')

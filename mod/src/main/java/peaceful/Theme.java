@@ -14,6 +14,9 @@ public final class Theme {
     }
 
     /** Só o branco vira cor; fundos escuros e textos cinza ficam como estão. A transparência é mantida. */
+    /** Momento em que a abertura acabou, para o menu clarear a partir do escuro. */
+    public static long introFim;
+
     public static int tint(int argb) {
         if (!Module.THEMES.active() || (argb >> 16 & 255) < 0xE8 || (argb >> 8 & 255) < 0xE8 || (argb & 255) < 0xE8) return argb;
         return argb & 0xFF000000 | rgb();

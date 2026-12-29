@@ -24,6 +24,7 @@ final class MenuFx {
                             PauseMenu.titleHidden = true;
                         }
             }
+            if (screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) Inventario.aplicar(client);
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> {
                 if (Module.THEMES.active() && s instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) { // moldura do inventário
                     var inv = (peaceful.mixin.HandledScreenAccessor) s;

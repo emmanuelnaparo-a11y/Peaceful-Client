@@ -85,7 +85,7 @@ public class ClickGui extends Screen {
         if (filtered != null && tab.equals(lastTab) && q.equals(lastQuery)) return filtered;
         lastQuery=q; lastTab=tab;
         return filtered=Arrays.stream(Module.values())
-                .filter(m -> tab.equals("Todos") || m.category.equals(tab))
+                .filter(m -> m != Module.THEMES && (tab.equals("Todos") || m.category.equals(tab))) // o tema fica nas Configurações
                 .filter(m -> (m.title.toLowerCase().contains(q) || Lang.t(m.title).toLowerCase().contains(q)))
                 .sorted(Comparator.comparing((Module m) -> !m.fav)).toList();
     }
@@ -141,7 +141,7 @@ public class ClickGui extends Screen {
         if (keysPage || profPage) {
             button(ctx, "back", x + 10, wy + 9, 22, 22, mx, my);
             center(ctx, "‹", x + 21, wy + 16, 0xFFFFFFFF, SEMI);
-            text(ctx, keysPage ? "Teclas" : "Perfis", x + 40, wy + 11, 0xFFFFFFFF, SEMI);
+            text(ctx, keysPage ? "Configurações" : "Perfis", x + 40, wy + 11, 0xFFFFFFFF, SEMI);
             text(ctx, keysPage ? "Clique para trocar · Esc cancela" : Util.getMeasuringTimeMs() - noticeAt < 2500 ? notice : "Salve, use e compartilhe por código", x + 40, wy + 23, 0xFF9AA09E, MEDIUM);
         } else if (picked != null) {
             button(ctx, "back", x + 10, wy + 9, 22, 22, mx, my);
@@ -256,6 +256,13 @@ public class ClickGui extends Screen {
             out.add(new String[]{"reset", "Restaurar padrão"});
             return out;
         }
+        if (m == Module.THEMES) {
+            out.add(new String[]{"#", "APARÊNCIA"});
+            out.add(new String[]{"on", "Ativado"});
+            m.options.values().stream().filter(o -> !o.key().equals("when")).forEach(o -> out.add(new String[]{o.key(), o.label()}));
+            out.add(new String[]{"reset", "Restaurar padrão"});
+            return out;
+        }
         out.add(new String[]{"#", "GERAL"});
         out.add(new String[]{"on", "Ativado"});
         out.add(new String[]{"key", "Tecla de atalho"});
@@ -273,6 +280,8 @@ public class ClickGui extends Screen {
             out.add(new String[]{"act_hearkill", "Ouvir abate"});
             out.add(new String[]{"act_folder", "Abrir pasta do som próprio (hit.ogg)"});
         }
+        if (m == Module.KILLSOUND) out.add(new String[]{"act_killhear", "Ouvir"});
+        if (m == Module.CROSSHAIR) out.add(new String[]{"act_draw", "Desenhar minha mira"});
         out.add(new String[]{"reset", "Restaurar padrão"});
         return out;
     }
@@ -413,6 +422,10 @@ public class ClickGui extends Screen {
     /** -1 título, -2 dica, -3 restaurar; 0..3 principais; 4 + ordinal = atalho de módulo. */
     private List<int[]> keyRows() {
         var out = new ArrayList<int[]>();
+        out.add(new int[]{-1, 2});
+        out.add(new int[]{-4});
+        out.add(new int[]{-5});
+        out.add(new int[]{-6});
         out.add(new int[]{-1, 0});
         for (int i = 0; i < 4; i++) out.add(new int[]{i});
         out.add(new int[]{-1, 1});
@@ -427,12 +440,13 @@ public class ClickGui extends Screen {
         ctx.enableScissor(Math.round(x * k), Math.round((y + up + 44) * k), Math.round((x + w) * k), Math.round((y + up + h - 6) * k));
         for (int[] row : keyRows()) {
             int id = row[0];
-            if (id == -1) text(ctx, row[1] == 0 ? "GERAL" : "ATALHOS DE MÓDULO", rx + 2, ry + 9, 0xFF7C8280, SEMI);
+            if (id == -1) text(ctx, row[1] == 2 ? "APARÊNCIA" : row[1] == 0 ? "GERAL" : "ATALHOS DE MÓDULO", rx + 2, ry + 9, 0xFF7C8280, SEMI);
             else if (id == -2) text(ctx, "Novo atalho: botão direito no card do módulo", rx + 10, ry + 6, 0xFF7C8280, MEDIUM);
             else {
                 float hv = ease("key" + id, in(mx, my, rx, ry, rw, ROW - 3) ? 1 : 0, 0);
                 round(ctx, rx, ry, rw, ROW - 3, 8, mix(0x0CFFFFFF, 0x20FFFFFF, hv));
-                if (id == -3) center(ctx, confirmKeys ? "Clique de novo para restaurar" : "Restaurar padrão", rx + rw / 2, ry + 6, 0xFFF4F6F5, MEDIUM);
+                if (id <= -4) center(ctx, id == -4 ? "Tema e cores  ›" : id == -5 ? "Desenhar totem  ›" : "Desenhar espada  ›", rx + rw / 2, ry + 6, 0xFFF4F6F5, MEDIUM);
+                else if (id == -3) center(ctx, confirmKeys ? "Clique de novo para restaurar" : "Restaurar padrão", rx + rw / 2, ry + 6, 0xFFF4F6F5, MEDIUM);
                 else {
                     Module m = id >= 4 ? Module.values()[id - 4] : null;
                     boolean wait = rebind == id;
@@ -467,6 +481,14 @@ public class ClickGui extends Screen {
         if (i < 0 || i >= rows.size()) return;
         int id = rows.get(i)[0];
         if (id != -3) confirmKeys = false;
+        if (id == -5 || id == -6) { client.setScreen(new EditorScreen(new ClickGui(), id == -5 ? 1 : 2)); return; }
+        if (id == -4) { // abre o tema usando a mesma página de ajustes
+            keysPage = false;
+            picked = shown = Module.THEMES;
+            sub = 0;
+            scroll = scrollGoal = 0;
+            return;
+        }
         if (id >= 0) rebind = id;
         else if (id == -3) { if (confirmKeys) Keys.restore(); confirmKeys = !confirmKeys; rebind = -1; }
     }
@@ -601,6 +623,7 @@ public class ClickGui extends Screen {
 
     private void back() {
         sliding = false; slideKey=null;
+        if (picked == Module.THEMES) { picked = null; openKeys(); return; }
         picked = null;
         binding = keysPage = profPage = false;
         rebind = -1;
@@ -654,6 +677,8 @@ public class ClickGui extends Screen {
             else if (picked.slider(id) || id.equals("size")) { if (mx < x + w - 170) return true; sliding = true; slideKey=id; slide(mx); return true; }
             else if (id.equals("reset")) { if (confirm) picked.reset(); confirm = !confirm; }
             else if (id.equals("act_test")) { Combat.test(client); close(); }
+            else if (id.equals("act_killhear")) Combat.sound(Module.KILLSOUND, "som");
+            else if (id.equals("act_draw")) client.setScreen(new EditorScreen(new ClickGui(), 0));
             else if (id.equals("act_hear")) Combat.sound("som");
             else if (id.equals("act_hearcrit")) Combat.sound("crit");
             else if (id.equals("act_hearkill")) Combat.sound("abate");

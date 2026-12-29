@@ -72,7 +72,8 @@ public enum Module {
     HURTCOLOR("Cor de dano", "Visual", "Flash de quem apanha", false, 0, 0),
     SATURATION("Color Saturation", "Visual", "Saturação do mundo", false, 0, 0),
     HITBOX("HITBOX", "Visual", "Caixas de colisão", false, 0, 0),
-    BLOCKOUTLINE("Contorno de bloco", "Visual", "Destaca o bloco mirado", false, 0, 0);
+    BLOCKOUTLINE("Contorno de bloco", "Visual", "Destaca o bloco mirado", false, 0, 0),
+    KILLSOUND("Kill Sound", "PvP", "Som quando seu alvo morre", false, 0, 0);
 
     public record Opt(String key, String label, String[] values) {}
 
@@ -96,7 +97,7 @@ public enum Module {
             if (m.isHud() && m!=KEYS && m!=TARGET && m!=ARMOR && m!=ITEMS) m.opt("badge","Ícone",no);
             if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("color", "Texto", "branco", "cinza"); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
             if (m == TARGETRING) m.opt("estilo", "Estilo", "bolinha", "trio", "atomo", "sobe", "vagalumes", "orbita", "anel", "quadrado", "losango", "espiral");
-            if (m == THEMES) { m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); }
+            if (m == THEMES) { m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); m.opt("inv", "Inventário", "suave", "escuro", "original", "azul", "roxo", "verde"); }
             if (m == TARGETRING) m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa");
             if (m == KILLFX) m.opt("estilo", "Estilo", "abismo", "raio", "petalas", "buraco", "almas", "laminas", "galaxia", "sortear", "gelo", "inferno", "glitch");
             if (m == KILLFX) { m.opt("tam", "Tamanho", "100%", "125%", "150%", "75%"); m.opt("dur", "Duração", "normal", "longa", "curta"); m.opt("players", "Só em jogadores", no); }
@@ -150,9 +151,9 @@ public enum Module {
                         m.axis(key, key.equals("x") ? "Lados" : key.equals("y") ? "Altura" : "Distância", -150, 150, 0,10,20,-20,-10);
                     m.axis("size","Escala",10,250,100,80,60,120);
                     m.axis("rot","Rotação",-180,180,0,15,30,-15);
-                    m.axis("flat","Altura da espada",1,100,100);
+                    m.axis("flat","Altura dos itens",1,100,100);
                 }
-                case CROSSHAIR -> { m.opt("shape", "Formato", "cruz", "bolinha", "quadrado"); m.opt("len", "Tamanho", "4", "6", "8", "2"); m.opt("gap", "Espaço", "0", "2", "4"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("out", "Contorno", "sim", "não"); m.opt("dot", "Ponto", "não", "sim"); }
+                case CROSSHAIR -> { m.opt("shape", "Formato", "cruz", "bolinha", "quadrado", "desenho"); m.opt("len", "Tamanho", "4", "6", "8", "2"); m.opt("gap", "Espaço", "0", "2", "4"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("out", "Contorno", "sim", "não"); m.opt("dot", "Ponto", "não", "sim"); }
                 case STRETCH -> { m.opt("r", "Proporção", "4:3", "5:4", "16:10"); }
                 case NOTILT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case NODISTORT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
@@ -163,6 +164,34 @@ public enum Module {
                 case BLOCKOUTLINE -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "2", "3", "1"); m.opt("fill", "Preenchimento", "não", "sim"); }
                 case NOVIGNETTE -> m.opt("border", "Aviso da borda", yes);
                 case NOSCORE, NOBOSSBAR, NOEFFECTICONS -> m.opt("tab", "Mostrar no Tab", no);
+                default -> {}
+            }
+            if (m == KILLSOUND) {
+                m.opt("som", "Som", "taiko", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "proprio");
+                m.opt("vol", "Volume", "80%", "100%"); m.opt("tom", "Tom", "normal", "grave", "agudo"); m.opt("var", "Variar o tom", no);
+            }
+            // todo ajuste de número é livre
+            switch (m) {
+                case CROSSHAIR -> { m.free("len", 1, 40); m.free("gap", 0, 20); m.free("thick", 1, 10); }
+                case HITBOX -> m.free("thick", 1, 25);
+                case BLOCKOUTLINE -> m.free("thick", 1, 10);
+                case COMBO, REACH, TARGET -> m.free("time", 1, 30);
+                case KILLFX -> m.free("tam", 25, 300);
+                case POPTWEAKS -> m.free("tam", 0, 100);
+                case TARGETRING -> { m.free("esp", 20, 300); m.free("op", 10, 100); m.free("vel", 10, 300); }
+                case HITSOUND, KILLSOUND -> m.free("vol", 0, 100);
+                case COORDS -> m.free("dec", 0, 3);
+                case WAYPOINTS -> m.free("wtam", 50, 300);
+                case ARMORWARN -> m.free("limit", 1, 90);
+                case FREELOOK -> m.free("sens", 10, 300);
+                case ZOOM -> m.free("level", 2, 20);
+                case RENDERDIST -> m.free("n", 2, 32);
+                case SIMDIST -> m.free("n", 5, 32);
+                case MAXFPS -> m.free("n", 30, 260);
+                case FOV -> m.free("n", 30, 110);
+                case NOTILT, NODISTORT, NODARKPULSE -> m.free("n", 0, 100);
+                case SATURATION -> m.free("n", 0, 300);
+                case HURTCOLOR -> m.free("alpha", 10, 100);
                 default -> {}
             }
             // todo módulo tem este ajuste; ver active()
@@ -182,29 +211,41 @@ public enum Module {
 
     // Índices iniciais preservam perfis antigos. Posições em centésimos de bloco.
     private final Map<String,int[]> ranges = new LinkedHashMap<>();
-    private void axis(String key,String label,int lo,int hi,int... legacy) {
+    private final Map<String,Integer> lows = new java.util.HashMap<>();
+    private void axis(String key,String label,int lo,int hi,int... legacy) { axis(key,label,"",lo,hi,legacy); }
+    /** Os valores antigos ficam nos primeiros índices, então perfis salvos continuam iguais. */
+    private void axis(String key,String label,String suffix,int lo,int hi,int... legacy) {
         int[] table = new int[hi-lo+1];
         java.util.Arrays.fill(table,-1);
         String[] labels = new String[table.length];
         int index=0;
-        for(int n:legacy) { table[n-lo]=index; labels[index++]=Integer.toString(n); }
-        for(int n=lo;n<=hi;n++) if(table[n-lo]<0) { table[n-lo]=index; labels[index++]=Integer.toString(n); }
+        for(int n:legacy) { table[n-lo]=index; labels[index++]=n+suffix; }
+        for(int n=lo;n<=hi;n++) if(table[n-lo]<0) { table[n-lo]=index; labels[index++]=n+suffix; }
         ranges.put(key,table);
+        lows.put(key,lo);
         opt(key,label,labels);
     }
+    /** Troca uma lista de números por um controle deslizante, mantendo o sufixo ("%", " s", "x"). */
+    private void free(String key,int lo,int hi) {
+        Opt o = options.get(key);
+        String suffix = o.values()[0].replaceAll("^\\d+", "");
+        int[] legacy = java.util.Arrays.stream(o.values()).mapToInt(v -> Integer.parseInt(v.substring(0, v.length() - suffix.length()))).toArray();
+        axis(key,o.label(),suffix,lo,hi,legacy);
+    }
     boolean slider(String key) { return ranges.containsKey(key); }
-    int minimum(String key) { return switch(key) { case "rot" -> -180; case "hue" -> 0; case "forca" -> 20; case "size" -> 10; case "flat" -> 1; default -> -150; }; }
-    float fraction(String key) { return (Integer.parseInt(get(key))-minimum(key))/(float)(ranges.get(key).length-1); }
+    int minimum(String key) { return lows.get(key); }
+    float fraction(String key) { return (signed(key)-minimum(key))/(float)(ranges.get(key).length-1); }
     void drag(String key,double fraction) {
         int[] table=ranges.get(key);
         values.put(key,table[(int)Math.round(Math.max(0,Math.min(1,fraction))*(table.length-1))]);
     }
     String displayValue(String key) {
         return switch(key) {
-            case "size","flat","forca" -> get(key)+"%";
-            case "hue" -> get(key)+"°";
-            case "rot" -> get(key)+"°";
-            default -> java.math.BigDecimal.valueOf(Integer.parseInt(get(key)),2).toPlainString().replace('.',',');
+            case "size" -> this == VIEWMODEL ? get(key)+"%" : get(key);
+            case "flat","forca" -> get(key)+"%";
+            case "hue","rot" -> get(key)+"°";
+            case "x","y","z" -> java.math.BigDecimal.valueOf(Integer.parseInt(get(key)),2).toPlainString().replace('.',',');
+            default -> get(key);
         };
     }
 
@@ -226,7 +267,7 @@ public enum Module {
 
     /** Tem algo para desenhar na tela (e portanto aparece no editor). */
     boolean isHud() {
-        return ordinal() < RENDERDIST.ordinal() && switch (name()) { case "FREELOOK", "ZOOM", "BRIGHT", "WAYPOINTS", "ONLINE", "MENUS", "THEMES", "TARGETRING", "KILLFX", "HITSOUND", "POPTWEAKS" -> false; default -> true; };
+        return ordinal() < RENDERDIST.ordinal() && switch (name()) { case "FREELOOK", "ZOOM", "BRIGHT", "WAYPOINTS", "ONLINE", "MENUS", "THEMES", "TARGETRING", "KILLFX", "HITSOUND", "KILLSOUND", "POPTWEAKS" -> false; default -> true; };
     }
 
     void toggle() {

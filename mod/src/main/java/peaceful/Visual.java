@@ -111,7 +111,7 @@ public final class Visual {
         int side = mainHand ? 1 : -1;
         matrices.translate(side * Integer.parseInt(VIEWMODEL.get("x")) * .01f, Integer.parseInt(VIEWMODEL.get("y")) * .01f, Integer.parseInt(VIEWMODEL.get("z")) * -.01f);
         float s = Integer.parseInt(VIEWMODEL.get("size")) / 100f;
-        if (held.getItem() instanceof net.minecraft.item.SwordItem) {
+        if (!held.isEmpty()) { // qualquer item, nas duas mãos (totem incluído)
             float height = Integer.parseInt(VIEWMODEL.get("flat")) * .01f;
             matrices.translate(0, -.48f*(1-height), 0);
             matrices.scale(1,height,1);
@@ -135,6 +135,13 @@ public final class Visual {
         int len = m.number("len"), gap = m.number("gap"), t = m.number("thick"), h = t / 2;
         int color = switch (m.get("tone")) { case "cinza" -> 0xFF9A9A9A; case "preto" -> 0xFF000000; default -> 0xFFFFFFFF; };
         String shape = m.get("shape");
+        if (shape.equals("desenho")) {
+            int[] px = Arte.mira();
+            int e = Math.max(1, len / 4);
+            for (int i = 0; i < px.length; i++)
+                if ((px[i] >>> 24) != 0) ctx.fill(x + (i % 15 - 7) * e, y + (i / 15 - 7) * e, x + (i % 15 - 6) * e, y + (i / 15 - 6) * e, px[i]);
+            return;
+        }
         if (shape.equals("bolinha")) ball(ctx, x, y, len, color);
         else if (m.is("dot")) ball(ctx, x, y, t + 1, color);
         if (shape.equals("cruz") && gap == 0) {

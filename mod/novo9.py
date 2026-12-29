@@ -52,8 +52,6 @@ def jogo(J, n):
     troca(J,i,'if (entity != null &&','var entity = owner == null ? null : owner.getEntity();\n        if (entity != null &&')
     troca(J,'MainMenu.java','() -> client.getSkinProvider().getSkinTextures(client.getGameProfile())',
           'client.getSkinProvider().supplySkinTextures(client.getGameProfile(), false)')
-    troca(J,'mixin/MenuButtonMixin.java','b.drawMessage(ctx, MinecraftClient.getInstance().textRenderer, text);',
-          'ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, b.getMessage(), x + w / 2, y + (h - 8) / 2, text);')
     if n==9: preparar9(J)  # a Fabric API da 1.21.9 não tem eventos de mundo
     mundo(J, n)
 

@@ -62,6 +62,8 @@ public final class MainMenu extends Screen {
         Ui.pill(ctx, "btn", width / 2 - 123, top + logoH + 127, 246, 46, Math.min(1, enter(200)));
         for (var child : children()) if (child instanceof ClickableWidget w) w.render(ctx, mx, my, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(client.getSession().getUsername() + (Online.count > 0 ? "  ·  " + Online.count + " online" : "")).setStyle(Style.EMPTY.withFont(Identifier.of("peaceful", "medium"))), width / 2, height - 12, 0xFF9A9CA0);
+        float escuro = 1 - (net.minecraft.util.Util.getMeasuringTimeMs() - Theme.introFim) / 500f;
+        if (escuro > 0) ctx.fill(0, 0, width, height, (int) (Math.min(1, escuro) * 255) << 24 | 0x08090A);
     }
 
     @Override

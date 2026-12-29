@@ -123,8 +123,6 @@ def ajustes(J, raiz, mc):
         ed('MainMenu.java','protected void appendClickableNarrations(','public void appendNarrations(')
         ed('Hud.java','mc.getCurrentFps()','mc.fpsDebugString.split(" ")[0]')
     if mc!='1.19.4':
-        ed('mixin/MenuButtonMixin.java','b.drawMessage(ctx, MinecraftClient.getInstance().textRenderer, text);',
-           'ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, b.getMessage(), x + w / 2, y + (h - 8) / 2, text);')
         # o jogo ainda não tem as opções de inclinação ao levar dano nem de brilho de encantamento
         p=J/'Visual.java'
         t,n=re.subn(r'[ \t]*[^\n]*get(?:DamageTiltStrength|GlintStrength)\(\)[^\n]*\n','',p.read_text(encoding='utf-8'))

@@ -26,9 +26,10 @@ public class MenuButtonMixin {
         peaceful.Ui.round(ctx, x, y, w, h, r, b.active ? 0xD8121416 : 0x80121416);
         peaceful.Ui.round(ctx, x, y, w, h, r, (int) (peaceful$fade * 255) << 24 | 0xF4F4F4);
         peaceful.Ui.outline(ctx, x, y, w, h, r, 0x34FFFFFF);
-        if (w >= 200) ctx.drawTextWithShadow(MinecraftClient.getInstance().textRenderer, "›", x + w - 20 + (int) (peaceful$fade * 5), y + (h - 8) / 2, peaceful$fade > .5f ? 0x101114 : 0x8A8C90);
+        if (w >= 200) ctx.drawText(MinecraftClient.getInstance().textRenderer, net.minecraft.text.Text.literal("›"), x + w - 20 + (int) (peaceful$fade * 5), y + (h - 8) / 2, peaceful$fade > .5f ? 0xFF101114 : 0xFF8A8C90, false);
         int text = !b.active ? 0xFF6A6C70 : peaceful$fade > .5f ? 0xFF101114 : 0xFFF4F4F4;
-        b.drawMessage(ctx, MinecraftClient.getInstance().textRenderer, text);
+        var tr = MinecraftClient.getInstance().textRenderer;
+        ctx.drawText(tr, b.getMessage(), x + (w - tr.getWidth(b.getMessage())) / 2, y + (h - 8) / 2, text, false);
         ctx.getMatrices().pop();
         ci.cancel();
     }

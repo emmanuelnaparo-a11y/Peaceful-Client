@@ -111,11 +111,17 @@ public final class Guarda {
         }
     }
 
+    /** Item com desenho próprio do servidor: o guarda-roupa não troca. */
+    private static boolean doServidor(ItemStack stack) {
+        return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);
+    }
+
     public static BakedModel model(ItemStack stack) {
         Item item = stack.getItem();
         int tool = item instanceof SwordItem ? 0 : item instanceof PickaxeItem ? 1 : item instanceof AxeItem ? 2
                 : item instanceof ShovelItem ? 3 : item instanceof HoeItem ? 4 : item instanceof BowItem ? 5 : item instanceof CrossbowItem ? 6 : -1;
         if (tool < 0 || equipped[tool] == null) return null;
+        if (doServidor(stack)) return null;
         String name = stage(stack, tool);
         var manager = MinecraftClient.getInstance().getBakedModelManager();
         return ((FabricBakedModelManager) manager).getModel(id(name));

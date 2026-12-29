@@ -466,3 +466,37 @@ Online publicado pelo usuário com o .bat: https://peaceful-online.sonhandoalto.
 - O workflow numera `0.3.<run>`, grava `repo` no config.json e publica o instalador como release.
 - Botão "Atualizar" baixa, confere tamanho/sha256, instala em silêncio e reabre. Portátil só abre a página. Repositório precisa ser público.
 - NÃO testado no Windows nem no GitHub.
+
+## 13d.78: intro
+- SplashMixin sempre opaco, torii e letras arredondadas, fecha o overlay antes do fade da Mojang; MainMenu clareia do escuro.
+- adaptar.py nas 22 OK. NÃO compilado; conferir.py/mixins/parametros não rodados.
+
+## 13d.83: etapas 1 a 5
+- Fonte Inter (TTF), botões dos menus sem sombra; tema em Configurações; Inventario.java + RotuloMixin; sliders (Module.free); altura para qualquer item.
+- adaptar.py nas 22 e teste dos sliders OK. NÃO compilado; conferir.py/mixins/parametros não rodados.
+
+## 13d.90: etapas 6 a 12
+- Editor de desenho (mira, totem, espada via pacote Peaceful-Desenhos), linha da HITBOX até 25, módulo Kill Sound, mods em tela cheia com ícone, barra de rolagem.
+- adaptar.py nas 22, teste_inicio, teste_launcher e leitura de ícone OK. NÃO compilado nem testado no jogo/Windows.
+
+## 13d.91
+13d.91: o editor `Desenho.java` passou a ser `Arte.java`. O `adaptar.py` copiava o auxiliar `novo*/Desenho.java` por cima dele na 1.21.2–1.21.11 (mira, totem e espada não compilariam). Editor completo nas 22 após o adaptador; NÃO compilado. O totem da foto 13d.90 era um desenho errado da simulação: o editor abre com a textura do jogo (`Arte.original`). Testar: Meu totem > Original.
+
+## 13d.92 (aguarda teste, NÃO compilada)
+- Fotos em cor; editor maior com abas Totem/Espada; cache de 50 ms no HUD; memória/G1 e registro de GC no launcher. Travadas sem causa confirmada.
+
+## 13d.93 (aguarda teste, NÃO compilada)
+- Editor 16/32/64, pincel, base padrão, tamanho na mão.
+
+## 13d.94 (aguarda teste, NÃO compilada)
+- Abertura nova; recarga no jogo sem logo; desenho acima da tela de trás.
+
+## 13d.95 (não compilada; aguarda teste)
+- Ícones do HUD lisos (58 sprites + icons.png), `SlotMixin` até 1.21.1, `killsound.png`.
+- `mod/conferir_alvos.py` (novo): alvos internos dos mixins nas 22: 69, sem suspeitos.
+- Conferido: adaptar 22/22 (70 módulos, todos com ícone), conferir_parametros 0, teste_inicio OK. Vídeo: `video_etapa13d95.py`.
+
+## 13d.96: espadas do servidor
+- O guarda-roupa não troca mais itens com desenho do servidor (CustomModelData; 1.21.2+ também item_model). Nas 22.
+- Relato "espadas de pedra": causa NÃO confirmada (pacote do servidor recusado ou versão do jogo diferente). Falta servidor, versão e foto.
+- adaptar.py nas 22 e teste_inicio.js ok. Não compilado.

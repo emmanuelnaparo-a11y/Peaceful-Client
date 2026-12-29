@@ -38,7 +38,20 @@ final class Hud {
 
     private static String label(Module m, String name) { return m.is("label") ? name + "  " : ""; }
 
+    private static final java.util.EnumMap<Module, List<Row>> CACHE = new java.util.EnumMap<>(Module.class);
+    private static final java.util.EnumMap<Module, Long> CACHE_AT = new java.util.EnumMap<>(Module.class);
+
     private static List<Row> rows(MinecraftClient mc, Module m) {
+        long now = System.currentTimeMillis();
+        List<Row> pronto = CACHE.get(m);
+        if (pronto == null || now - CACHE_AT.get(m) >= 50) {
+            CACHE.put(m, pronto = build(mc, m));
+            CACHE_AT.put(m, now);
+        }
+        return pronto;
+    }
+
+    private static List<Row> build(MinecraftClient mc, Module m) {
         var p = mc.player;
         var out = new ArrayList<Row>();
         var net = mc.getNetworkHandler();

@@ -111,7 +111,7 @@ h2{font-size:17px}
 .ic{border-radius:14px;overflow:hidden;background:#101010;border:1px solid #fff2;transition:transform .3s var(--e),border-color .3s;animation:up .45s var(--e) both;cursor:pointer}
 .ic:hover{transform:translateY(-4px);border-color:#fff9}.ic.on{border-color:#fff}@keyframes up{from{opacity:0;transform:translateY(16px)}}
 .foto{height:76px;display:grid;place-items:center;font:28px Cinzel,Georgia,serif;background:linear-gradient(160deg,#333,#0c0c0c);position:relative}
-.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ic .t{padding:7px 9px 2px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px}.ic .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ic .t small{padding:2px 8px;border-radius:99px;background:#fff;color:#000;font-weight:600}.ic .acts{display:flex;gap:4px;padding:5px 7px 7px}
 .ic .btn,dialog .btn{padding:4px 5px;font-size:10px;border-radius:8px}.ic .btn:first-child{flex:1;background:#fff;color:#000}
@@ -124,7 +124,10 @@ dialog{max-height:calc(100vh - 24px);overflow:auto}dialog::-webkit-scrollbar,#di
 @media(min-width:720px){#dlg.edit{width:680px;grid-template-columns:260px 1fr;column-gap:18px;align-content:start}
 #dlg.edit>h2,#dlg.edit>.acts{grid-column:1/-1}#dlg.edit>.foto{grid-area:2/1}#dlg.edit>#nm{grid-area:3/1}#dlg.edit>#ver{grid-area:4/1}#dlg.edit>#ram{grid-area:5/1}
 #dlg.edit>#manut{grid-area:2/2;border:0;padding:0;align-content:center}#dlg.edit>#diag{grid-area:3/2/6/2;min-height:0;align-self:stretch;contain:size;max-height:none!important}#dlg.edit>.acts{grid-row:6}}
-#mods{display:grid;gap:6px;max-height:46vh;overflow:auto}
+#mods{display:grid;gap:8px;overflow-x:hidden;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));align-content:start;padding-right:6px}
+#dmods[open]{display:flex;flex-direction:column;gap:12px;width:calc(100vw - 40px);max-width:none;height:calc(100vh - 40px);max-height:none;overflow:hidden}#dmods #mods{flex:1;min-height:0}#dmods .mod span{min-width:0}
+.mic{width:38px;height:38px;flex:none;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:#ffffff14}
+*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}*::-webkit-scrollbar-thumb{background:#ffffff38;border-radius:99px;border:2px solid transparent;background-clip:padding-box}*::-webkit-scrollbar-thumb:hover{background-color:#ffffff70}
 #ola{display:flex;align-items:center;gap:12px;height:40px;margin-top:20px;font-size:16px;letter-spacing:.06em;opacity:0;transform:translateY(12px);transition:.5s var(--e)}#ola.v{opacity:1;transform:none}#ola canvas{position:static;width:36px;height:36px;border-radius:8px;image-rendering:pixelated;filter:grayscale(1)}
 /* 13d.3: logo menor, sem encostar no nome */
 .emb{width:130px;height:130px}.emb img{inset:13px;width:104px;height:104px}#word{margin-top:52px}
@@ -285,9 +288,9 @@ $('#vlog').onclick=async()=>{const t=await api.log(editing.id);$('#dlg').close()
 $('#lfechar').onclick=()=>$('#dlog').close();$('#lcopy').onclick=()=>{navigator.clipboard.writeText($('#dlog pre').textContent);toast('Registro copiado')};$('#nm').oninput=previa;$('#nofoto').onclick=()=>{foto='';previa()};$('#fechar').onclick=()=>$('#dlg').close();$('#fmods').onclick=()=>$('#dmods').close();$('#dmods').onclose=()=>openMods=null;
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await createImageBitmap(f),c=el('canvas'),l=Math.min(m.width,m.height);c.width=c.height=320;c.getContext('2d').drawImage(m,(m.width-l)/2,(m.height-l)/2,l,l,0,0,320,320);foto=c.toDataURL('image/jpeg',.85);previa()}catch{toast('Não consegui abrir essa imagem')}};
 
-function drawMods(id,l){const box=$('#mods');box.replaceChildren(...l.map(m=>{const d=el('div','mod'+(m.on?'':' off')),t=el('button','btn',m.on?'Ligado':'Desligado'),x=el('button','btn','Remover');
+function drawMods(id,l){const box=$('#mods');box.replaceChildren(...l.map(m=>{const d=el('div','mod'+(m.on?'':' off')),t=el('button','btn',m.on?'Desativar':'Ativar'),x=el('button','btn','Desinstalar'),ic=el(m.icon?'img':'b','mic',m.icon?'':m.name[0].toUpperCase());if(m.icon){ic.src=m.icon;ic.alt=''}
 const act=async action=>{const r=await api.modChange({id,file:m.file,action});if(r.error)toast(r.error);if(openMods==id)drawMods(id,r.mods)};
-t.onclick=()=>act('toggle');x.onclick=()=>{if(x.textContent=='Remover'){x.textContent='Confirmar?';return}act('remove')};d.append(el('span','',m.name),t,x);return d}));
+t.onclick=()=>act('toggle');x.onclick=()=>{if(x.textContent=='Desinstalar'){x.textContent='Confirmar?';return}act('remove')};d.append(ic,el('span','',m.name),t,x);return d}));
 if(!l.length)box.append(el('div','mod','Nenhum mod nesta instância'))}
 async function showMods(){const id=openMods;if(!id)return;const l=await api.mods(id);if(openMods==id)drawMods(id,l)}
 $('#find').oninput=()=>render({...S,error:null});
