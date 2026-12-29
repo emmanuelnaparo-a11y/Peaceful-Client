@@ -13,6 +13,9 @@ import java.time.LocalTime;
 /** Moldura do menu de pausa: nome do client em cima e um resumo embaixo, medidos pelos botões da tela. */
 public final class PauseMenu {
     static boolean titleHidden;
+    private static long nextInfo;
+    private static String summary;
+    private static final java.time.format.DateTimeFormatter CLOCK = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
     private static Screen last;
     private static long opened;
 
@@ -20,7 +23,7 @@ public final class PauseMenu {
         var mc = MinecraftClient.getInstance();
         int width = ctx.getScaledWindowWidth(), height = ctx.getScaledWindowHeight();
         ctx.fill(0, 0, width, height, 0xA0000000);
-        if (screen != last) { last = screen; opened = System.currentTimeMillis(); }
+        if (screen != last) { summary = null; last = screen; opened = System.currentTimeMillis(); }
         int left = width, top = height, right = 0, bottom = 0;
         for (ClickableWidget w : Screens.getButtons(screen)) {
             if (!(w instanceof PressableWidget) || !w.visible) continue;
@@ -48,10 +51,15 @@ public final class PauseMenu {
 
         String where = mc.isInSingleplayer() ? "Um jogador"
                 : mc.getCurrentServerEntry() != null ? mc.getCurrentServerEntry().address : "Multijogador";
-        LocalTime now = LocalTime.now();
-        long on = java.util.Arrays.stream(Module.values()).filter(m -> m.on).count();
-        String info = mc.getSession().getUsername() + "  ·  " + where + "  ·  "
-                + String.format("%02d:%02d", now.getHour(), now.getMinute()) + "  ·  " + on + " módulos";
+        long now = System.nanoTime();
+        if (summary == null || now - nextInfo >= 0) {
+            int on = 0;
+            for (Module module : Module.values()) if (module.on) on++;
+            summary = mc.getSession().getUsername() + "  ·  " + where + "  ·  "
+                    + LocalTime.now().format(CLOCK) + "  ·  " + on + " módulos";
+            nextInfo = now + 500000000L;
+        }
+        String info = Pulse.streamer() ? "Peaceful" : summary;
         int fw = mc.textRenderer.getWidth(Ui.text(info)) + 30, fx = width / 2 - fw / 2, fy = bottom + 20 - rise;
         if (fy + 18 > height) return;
         Ui.round(ctx, fx, fy, fw, 18, 9, 0xE60B0C0E);

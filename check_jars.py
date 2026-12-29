@@ -10,11 +10,21 @@ def check(path, version):
         meta=json.loads(jar.read("fabric.mod.json"))
         if meta["id"]!="peaceful" or meta["depends"]["minecraft"]!=version:
             sys.exit(f"Mod incompatível em {path}")
-        for name in ("Peaceful","ClickGui","Module","Friends","FriendsScreen","Online","Guarda","Wardrobe","Curvas","Echo","Combat","Visual","Ui","Hud"):
+        for name in ("Peaceful","ClickGui","Module","Friends","FriendsScreen","Online","Guarda","Wardrobe","Curvas","Echo","Combat","Visual","Ui","Hud","Pulse","PlayTime","Media","CapeLocal","mixin/CapeLocalMixin","PopTweaks","mixin/PopMixin","mixin/PopParticleMixin"):
             data=jar.read(f"peaceful/{name}.class")
             if data[:4]!=bytes.fromhex("cafebabe"):
                 sys.exit(f"Classe inválida: {name}")
         jar.getinfo("assets/peaceful/textures/menu/curvas.png")
+        for resource in ("media.txt","textures/capes/preta.png","textures/capes/branca.png","font/semi.ttf"):
+            jar.getinfo("assets/peaceful/"+resource)
+        if tuple(map(int,version.split("."))) < (1,20,2):
+            jar.getinfo("peaceful/HudAntigo.class")
+            jar.getinfo("assets/peaceful/textures/antigo/widgets.png")
+        else:
+            for sprite in ("hotbar","hotbar_selection","hotbar_offhand_left","hotbar_offhand_right"):
+                jar.getinfo(f"assets/peaceful/textures/gui/sprites/hud/{sprite}.png")
+        if version in ("1.19.2","1.19.3"):
+            jar.getinfo("peaceful/mixin/PauseTitleMixin.class")
         catalog=jar.read("assets/peaceful/guarda_novas.txt").decode().splitlines()
         if len(set(catalog))<63 or "nova_machado_rhitta 3" not in catalog: sys.exit("Catálogo incompleto")
         for row in catalog:

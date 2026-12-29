@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 final class Hud {
-    private static final Style FONT = Style.EMPTY.withFont(Identifier.of("peaceful", "medium"));
+    private static final Style FONT = Style.EMPTY.withFont(Identifier.of("peaceful", "semi"));
 
     private static final java.util.EnumMap<Module, long[]> SEEN = new java.util.EnumMap<>(Module.class);
 
@@ -58,13 +58,15 @@ final class Hud {
         var server = mc.getCurrentServerEntry();
         long now = System.currentTimeMillis();
         switch (m) {
+            case KILLCOUNT -> out.add(row("Abates  " + Pulse.kills));
+            case MEDIA -> { if (!Pulse.streamer()) out.add(row(Media.line(m.is("artist")))); }
             case FPS -> out.add(row(label(m, "FPS") + mc.getCurrentFps()));
             case PING -> {
                 var e = net == null ? null : net.getPlayerListEntry(p.getUuid());
                 if (e != null && !mc.isInSingleplayer()) out.add(row(label(m, "Ping") + e.getLatency() + " ms"));
             }
             case CPS -> out.add(row(label(m, "CPS") + Game.cps(Game.LEFT) + (m.get("buttons").equals("os dois") ? " | " + Game.cps(Game.RIGHT) : "")));
-            case COORDS -> {
+            case COORDS -> { if(Pulse.streamer()) break;
                 String f = "%." + m.get("dec") + "f";
                 String px = m.get("dec").equals("0") ? "" + p.getBlockX() : String.format(f, p.getX()),
                         py = m.get("dec").equals("0") ? "" + p.getBlockY() : String.format(f, p.getY()),
@@ -92,8 +94,8 @@ final class Hud {
                 };
                 out.add(row(label(m, "RAM") + v + (pct > 90 ? "  !" : "")));
             }
-            case SERVER -> { if (server != null) out.add(row(label(m, "IP") + (m.is("hide") ? "oculto" : server.address))); }
-            case SERVERNAME -> { if (!mc.isInSingleplayer()) out.add(row(label(m, "Servidor") + (server == null ? "Conexão direta" : server.name))); }
+            case SERVER -> { if (!Pulse.streamer() && server != null) out.add(row(label(m, "IP") + (m.is("hide") ? "oculto" : server.address))); }
+            case SERVERNAME -> { if (!Pulse.streamer() && !mc.isInSingleplayer()) out.add(row(label(m, "Servidor") + (server == null ? "Conexão direta" : server.name))); }
             case PLAYERS -> { if (net != null) out.add(row(label(m, "Online") + net.getPlayerList().size())); }
             case PLAYTIME -> {
                 long s = (now - Game.STARTED) / 1000;
@@ -165,10 +167,40 @@ final class Hud {
 
     private static boolean shadow = true;
 
-    private static int width(String s) { return MinecraftClient.getInstance().textRenderer.getWidth(Text.literal(s).setStyle(FONT)); }
+    // Até 256 rótulos, sem guardar entidades. Renova métricas após mudança de fonte.
+    private record Label(Text text, int width) {}
+    private static final java.util.Map<String,Label> LABELS = new java.util.HashMap<>();
+    private static long renewLabels;
+    private static Label labelFor(String s) {
+        long now = System.nanoTime();
+        if (renewLabels == 0 || now - renewLabels >= 0) {
+            LABELS.clear();
+            renewLabels = now + 1000000000L;
+        }
+        Label hit = LABELS.get(s);
+        if (hit != null) return hit;
+        Text t = Text.literal(s).setStyle(FONT);
+        Label value = new Label(t, MinecraftClient.getInstance().textRenderer.getWidth(t));
+        if (LABELS.size() >= 256) LABELS.clear();
+        LABELS.put(s, value);
+        return value;
+    }
+    private static int width(String s) { return labelFor(s).width(); }
+
+    private static int ink(int color) {
+        int c = Theme.tint(color);
+        if (c == color) return c;
+        int r = c >>> 16 & 255, g = c >>> 8 & 255, b = c & 255;
+        // Clarear tons escuros mantendo a matiz e o canal alfa.
+        int light = (54*r + 183*g + 19*b) >> 8;
+        if (light >= 165) return c;
+        int mix = (165-light)*256/(255-light);
+        return (c & 0xff000000) | ((r + (255-r)*mix/256) << 16)
+                | ((g + (255-g)*mix/256) << 8) | (b + (255-b)*mix/256);
+    }
 
     private static void text(DrawContext ctx, String s, int x, int y, int color) {
-        ctx.drawText(MinecraftClient.getInstance().textRenderer, Text.literal(s).setStyle(FONT), x, y, Theme.tint(color), shadow);
+        ctx.drawText(MinecraftClient.getInstance().textRenderer, labelFor(s).text(), x, y, ink(color), shadow);
     }
 
     /** Desenha um item e devolve {x, y, largura, altura}, ou null se não há nada. No editor sempre desenha. */
@@ -176,6 +208,7 @@ final class Hud {
 
     /** preview = {centro x, centro y, altura máxima}: desenha dentro do Click GUI. */
     static int[] draw(DrawContext ctx, Module m, boolean editing, int[] preview) {
+        if(Pulse.streamer() && (m==Module.SERVER || m==Module.SERVERNAME || m==Module.COORDS || m==Module.MEDIA)) return null;
         shadow = m.is("shadow");
         var mc = MinecraftClient.getInstance();
         List<Row> rows = m == Module.KEYS || m == Module.COOLDOWN || m == Module.TARGET ? List.of() : rows(mc, m);
@@ -187,7 +220,7 @@ final class Hud {
         } else if (m == Module.TARGET) {
             alvo = target(mc, m, editing);
             if (alvo == null) return null;
-            w = Math.max(128, 42 + Math.max(width(fit(alvo.getName().getString())), width(info(mc, m, alvo))));
+            w = Math.max(128, 42 + Math.max(width(fit((Pulse.streamer() && Module.STREAMER.is("target") ? "Player" : alvo.getName().getString()))), width(info(mc, m, alvo))));
             h = 34;
             if (m.is("arm") || m.is("tot")) {
                 h += 22;
@@ -211,6 +244,8 @@ final class Hud {
         }
         boolean capsule = rows.size() == 1 && rows.get(0).item == null && rows.get(0).sprite == null;
         boolean badge = capsule && m.is("badge") && m != Module.POTIONS;
+        boolean cover = m==Module.MEDIA && Media.cover && !Pulse.streamer();
+        if(cover){w+=20;h=Math.max(22,h);badge=false;}
         if (badge) w += 16;
         if (capsule) h = Math.max(h, 15);
         float s = m.scale / 100f;
@@ -231,7 +266,7 @@ final class Hud {
         if (m == Module.KEYS) keys(ctx, mc, m, bg);
         else if (alvo != null) card(ctx, mc, m, alvo, w, h, bg, color);
         else {
-            if (m.number("bg") > 0) Ui.round(ctx, 0, 0, w, h, capsule ? h / 2 : 7, bg);
+            if ((bg >>> 24) != 0) Ui.round(ctx, 0, 0, w, h, capsule ? h / 2 : 7, bg);
             if (badge) {
                 Ui.round(ctx, 2, (h - 11) / 2, 11, 11, 6, 0xF0F4F4F4);
                 com.mojang.blaze3d.systems.RenderSystem.enableBlend();
@@ -245,7 +280,8 @@ final class Hud {
                 Ui.round(ctx, 2, 3, 38, 2, 1, 0x60FFFFFF);
                 Ui.round(ctx, 2, 3, (int) (38 * c), 2, 1, color);
             }
-            int cx = 0, cy = 2;
+            if(cover) ctx.drawTexture(Media.COVER,3,3,16,16,0,0,64,64,64,64);
+            int cx = cover?20:0, cy = 2;
             for (Row r : rows) {
                 boolean icon = r.item != null || r.sprite != null;
                 if (r.item != null) ctx.drawItem(r.item, cx + 4, cy);
@@ -312,9 +348,9 @@ final class Hud {
 
     private static void card(DrawContext ctx, MinecraftClient mc, Module m, net.minecraft.entity.LivingEntity t,
                              int w, int h, int bg, int color) {
-        if (m.number("bg") > 0) Ui.round(ctx, 0, 0, w, h, 4, bg);
+        if ((bg >>> 24) != 0) Ui.round(ctx, 0, 0, w, h, 4, bg);
         if (m.is("border")) Ui.outline(ctx, 0, 0, w, h, 4, 0x48FFFFFF);
-        String name = t.getName().getString();
+        String name = Pulse.streamer() && Module.STREAMER.is("target") ? "Player" : t.getName().getString();
         if (t instanceof net.minecraft.client.network.AbstractClientPlayerEntity player) {
             var skin = player.getSkinTextures().texture();
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
@@ -347,18 +383,36 @@ final class Hud {
         String press = Module.KEYS.get("press");
         Ui.round(ctx, x, y, w, h, 5, !down || press.equals("borda") ? bg : press.equals("cinza") ? 0xE0808388 : 0xE0F4F6F5);
         if (down && press.equals("borda")) Ui.outline(ctx, x, y, w, h, 5, 0xFFF4F6F5);
-        ctx.drawText(MinecraftClient.getInstance().textRenderer, Text.literal(s).setStyle(FONT),
-                x + (w - width(s)) / 2, y + (h - 8) / 2, down && press.equals("claro") ? 0xFF0A0B0C : 0xFFF4F6F5, false);
+        boolean filled = down && press.equals("claro");
+        int color = filled ? 0xFF0A0B0C : ink(0xFFF4F6F5);
+        if (s.equals("___")) {
+            Ui.round(ctx, x + 19, y + 4, w - 38, 2, 1, color);
+            return;
+        }
+        Label label = labelFor(s);
+        ctx.drawText(MinecraftClient.getInstance().textRenderer, label.text(),
+                x + (w - label.width()) / 2, y + (h - 8) / 2, color, !filled && shadow);
     }
 
+    private static final String[] names = new String[4];
+    private static long renewKeys;
+    private static void movement(DrawContext ctx, net.minecraft.client.option.KeyBinding bind,
+                                 int n, int x, int y, int bg, boolean refresh) {
+        if (refresh || names[n] == null) {
+            String name = bind.getBoundKeyLocalizedText().getString().toUpperCase(Locale.ROOT);
+            names[n] = name.substring(0, name.offsetByCodePoints(0, Math.min(3, name.codePointCount(0,name.length()))));
+        }
+        key(ctx, names[n], bind.isPressed(), x, y, 22, 20, bg);
+    }
     private static void keys(DrawContext ctx, MinecraftClient mc, Module m, int bg) {
         var o = mc.options;
-        var binds = new net.minecraft.client.option.KeyBinding[]{o.forwardKey, o.leftKey, o.backKey, o.rightKey};
-        int[][] at = {{23, 0}, {0, 21}, {23, 21}, {46, 21}};
-        for (int i = 0; i < 4; i++) {
-            String name = binds[i].getBoundKeyLocalizedText().getString().toUpperCase();
-            key(ctx, name.substring(0, Math.min(3, name.length())), binds[i].isPressed(), at[i][0], at[i][1], 22, 20, bg);
-        }
+        long now = System.nanoTime();
+        boolean refresh = renewKeys == 0 || now - renewKeys >= 0;
+        if (refresh) renewKeys = now + 250000000L;
+        movement(ctx, o.forwardKey, 0, 23, 0, bg, refresh);
+        movement(ctx, o.leftKey, 1, 0, 21, bg, refresh);
+        movement(ctx, o.backKey, 2, 23, 21, bg, refresh);
+        movement(ctx, o.rightKey, 3, 46, 21, bg, refresh);
         int y = 43;
         if (m.is("space")) { key(ctx, "___", o.jumpKey.isPressed(), 0, y, 68, 10, bg); y += 12; }
         if (m.is("mouse")) {

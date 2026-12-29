@@ -12,7 +12,7 @@ async function procurar(repo,atual,get=fetch){
   if(!maisNova(tag,atual))return{nova:null};
   const nova=tag.replace(/^v/,''),res={nova,url:`https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`};
   const nome=`PeacefulClient-Instalador-${nova}.exe`,a=(d.assets||[]).find(x=>x.name===nome);
-  if(a)res.instalador={nome,url:`https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${nome}`,tamanho:a.size,digest:a.digest||''};
+  if(a)res.instalador={mapa:(d.assets||[]).some(x=>x.name===nome+'.delta.json'),nome,url:`https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${nome}`,tamanho:a.size,digest:a.digest||''};
   return res;
 }
 // baixa o instalador e só devolve o caminho se o arquivo chegou inteiro

@@ -66,7 +66,7 @@ async function test(){
   assert.equal(fs.readFileSync(file('game','instances',id,'mods','peaceful.jar'),'utf8'),'fixture-1.21.1');
   child.emit('message',{running:true});routes.cancel();assert.ok((await routes.play({id})).error);
   child.emit('message',{done:true,error:'falha simulada'});child.emit('exit',0);
-  assert.equal(events.at(-1).error,'falha simulada');assert.equal(events.filter(e=>e.done).length,3);
+  assert.match(events.at(-1).error,/Causa não identificada[\s\S]*falha simulada$/);assert.equal(events.filter(e=>e.done).length,3);
   await routes.play({id});children[1].emit('exit',1);assert.match(events.at(-1).error,/inesperadamente/);
   console.log('OK: 22 versões simuladas, cache, integridade, seleção, cancelamento, servidor e falhas de abertura.');
 }

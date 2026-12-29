@@ -173,6 +173,11 @@ body:not(.other) #toast{right:320px}
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 input:focus,select:focus,textarea:focus{border-color:#fff9!important}
 .mais{grid-column:1/-1;justify-self:center;margin:12px auto}
+#ops{max-height:calc(100vh - 225px);overflow-y:auto}
+#painel98{width:min(620px,92vw);max-height:82vh;overflow:auto}#painel98 article,#painel98 article>div{display:grid;gap:10px;margin:12px 0}#painel98 pre{white-space:pre-wrap;overflow-wrap:anywhere}#painel98 textarea,#painel98 input{width:100%;padding:10px;border-radius:14px;background:#ffffff12;color:white;border:1px solid #ffffff28}
+body[data-tema=aurora]{--luz:#1ceeb088;--cor:#866bed77}body[data-tema=brasa]{--luz:#ff7622aa;--cor:#e8224766}body[data-tema=noite]{--luz:#547aff99;--cor:#42198faa}
+body:is([data-tema=aurora],[data-tema=brasa],[data-tema=noite]) #bg:after{content:'';position:absolute;inset:-18%;background:radial-gradient(ellipse at 25% 30%,var(--luz),transparent 52%),radial-gradient(ellipse at 74% 80%,var(--cor),transparent 60%);animation:luz98 10s ease-in-out infinite alternate}
+@keyframes luz98{from{transform:translate(-8%,6%)}to{transform:translate(9%,-6%)}}
 </style>
 <body>
 <div class="layer" id="bg"></div><div id="hero"></div><div id="moon"></div><div id="shade"></div><div id="mist"></div><canvas></canvas>
@@ -181,6 +186,7 @@ input:focus,select:focus,textarea:focus{border-color:#fff9!important}
 <button id="acc" class="in" style="--d:.5s">Entrar com Microsoft</button>
 <section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
 <dialog id="dlg"><h2 id="dt"></h2><label class="foto" id="prev" title="Escolher foto"></label><input type="file" id="file" accept="image/*" hidden><input id="nm" placeholder="Nome da instância" maxlength="32"><select id="ver"></select><select id="ram"></select><div id="manut"><button class="btn" id="rep">Reparar instância</button><button class="btn" id="ver1">Diagnóstico</button><button class="btn" id="vlog">Ver registro</button><button class="btn" id="dup">Duplicar</button><button class="btn" id="bkp">Fazer backup</button><button class="btn" id="rst">Restaurar backup</button><button class="btn" id="imp">Importar pasta</button><button class="btn" id="pexp">Exportar perfil</button><button class="btn" id="pimp">Importar perfil</button></div><div id="diag" style="max-height:170px;overflow:auto"></div><div class="acts"><button class="btn" id="nofoto">Tirar foto</button><button class="btn" id="fechar">Cancelar</button><button class="btn" id="add">Salvar</button></div></dialog>
+<dialog id="painel98"><h2></h2><article></article><form method="dialog"><button class="btn">Fechar</button></form></dialog>
 <dialog id="dlog"><h2>REGISTRO</h2><pre></pre><div class="acts"><button class="btn" id="lcopy">Copiar</button><button class="btn" id="lfechar">Fechar</button></div></dialog>
 <dialog id="dmods"><h2>MODS</h2><div id="mods"></div><div class="acts"><button class="btn" id="fmods">Fechar</button></div></dialog>
 <nav class="in" style="--d:.9s"><i></i><button data-p="home" class="on">Início</button><button data-p="inst">Instâncias</button><button data-p="explore">Modrinth</button><button data-p="cfg">Ajustes</button></nav>
@@ -240,12 +246,69 @@ bt('Excluir',async b=>{if(b.textContent=='Excluir'){b.textContent='Certeza?';ret
 t.append(el('b','',i.name),el('small','',i.version));d.append(capa(i.foto,i.name),t,a);d.onclick=pick;return d}),nova);
 if(s.error)toast(s.error)}
 // ajustes: cada escolha é salva na hora
-let aba=0,padrao=false;const CATS=['Geral','Jogo','Java','Sobre'];
-function cfg(c){if(!c)return;S.cfg=c;if($('#cfg').classList.contains('v'))telaCfg()}
+let aba=0,padrao=false;const CATS=['Geral','Jogo','Java','Sobre','Recursos'];
+function cfg(c){if(!c)return;S.cfg=c;document.body.dataset.tema=c.tema||'original';if($('#cfg').classList.contains('v'))telaCfg()}
 const salvar=async(k,v)=>{cfg(await api.cfg({k,v}));toast('Salvo')};
 function linha(titulo,texto,botoes){const d=el('div','op'),t=el('div'),a=el('div','esc');t.append(el('b','',titulo),el('small','',texto));
   for(const[nome,on,fn]of botoes){const b=el('button','btn'+(on?' on':''),nome);b.onclick=()=>fn(b);a.append(b)}d.append(t,a);return d}
 const escolha=(titulo,texto,k,lista)=>linha(titulo,texto,lista.map(([nome,v])=>[nome,S.cfg[k]===v,()=>salvar(k,v)]));
+function mostrar98(title,text){
+ const d=$('#painel98');d.querySelector('h2').textContent=title;
+ const body=d.querySelector('article');body.dataset.pending='';body.replaceChildren();
+ if(text)body.append(el('pre','',text));
+ if(!d.open)d.showModal();
+ return body;
+}
+async function ferramenta(action,title){
+ const id=sel;
+ if(!id)return toast('Selecione uma instância');
+ if(action==='disable'&&!confirm('Desativar apenas cópias com conteúdo idêntico? É possível reativá-las em Mods.'))return;
+ const body=mostrar98(title,'…');body.dataset.pending=action;
+ try{
+  const result=await api.central({id,action});
+  if(body.dataset.pending!==action)return;
+  if(!result&&action==='folder')$('#painel98').close();
+  else body.replaceChildren(el('pre','',result||'Sem dados'));
+ }catch(e){body.replaceChildren(el('pre','',e.message))}
+}
+async function galeria98(){
+ const body=mostrar98('Galeria do Profile');
+ const list=el('div'),help=el('small','','Copie o código e importe no Profile do Click GUI. Salve o perfil atual antes de aplicar.');
+ const name=el('input'),code=el('textarea'),save=el('button','btn','Guardar código');
+ name.placeholder='Nome';name.maxLength=48;code.placeholder='PAZ1-…';code.maxLength=8000;
+ body.replaceChildren(help,list,name,code,save);
+ let cached=[];
+ try{cached=JSON.parse(localStorage.getItem('paz.gallery')||'[]');if(!Array.isArray(cached))cached=[]}catch{}
+ const remote=[];
+ function draw(){
+  list.replaceChildren();
+  for(const row of [...remote,...cached]){
+   const buttons=[['Copiar',false,async()=>{try{await navigator.clipboard.writeText(row.code);help.textContent='Código copiado'}catch{code.value=row.code;code.select()}}]];
+   if(cached.includes(row))buttons.push(['Remover',false,()=>{cached=cached.filter(r=>r!==row);localStorage.setItem('paz.gallery',JSON.stringify(cached));draw()}]);
+   list.append(linha(row.name,cached.includes(row)?'Local':'Comunidade',buttons));
+  }
+ }
+ save.onclick=()=>{
+  const c=code.value.replace(/\s/g,''),n=name.value.trim();
+  if(!n||!/^PAZ1-[\w-]+$/.test(c)||cached.length>=40){help.textContent='Confira o nome e o código. Limite de 40 perfis.';return}
+  cached.push({name:n,code:c});localStorage.setItem('paz.gallery',JSON.stringify(cached));name.value=code.value='';draw()
+ };
+ draw();
+ try{const entries=await api.galeria();remote.push(...entries);draw()}catch{}
+}
+function recursos98(c){
+ const botao=(label,id)=>[label,false,()=>ferramenta(id,label)];
+ const current=S.instances.find(i=>i.id===sel)?.name||'—';
+ return [
+ escolha('Fundo animado','','tema',[['Original','original'],['Aurora','aurora'],['Brasa','brasa'],['Noite','noite']]),
+ escolha('Memória automática','Calculada ao jogar, sem alterar o valor salvo','autoRam',[['Sim',true],['Não',false]]),
+ escolha('Backup automático','Antes de jogar, uma vez ao dia. Mantém os três últimos.','autoBackup',[['Sim',true],['Não',false]]),
+ linha('Instância',current,[botao('RAM','ram'),botao('Tempo','stats'),botao('Backups','folder')]),
+ linha('Diagnóstico','Mods e registro da instância',[botao('Conflitos','scan'),botao('Falhas','crash')]),
+ linha('Cópias idênticas','Apenas arquivos com o mesmo SHA-256',[botao('Desativar cópias','disable')]),
+ linha('Galeria do Profile','Códigos compartilhados e locais',[['Abrir',false,galeria98]])];
+}
+
 function telaCfg(animar){const c=S.cfg;if(!c)return;
   const L=[
    [escolha('Ao abrir o jogo','O launcher volta quando o jogo fecha','aoAbrir',[['Manter aberto','manter'],['Minimizar','minimizar']]),
@@ -261,7 +324,7 @@ function telaCfg(animar){const c=S.cfg;if(!c)return;
       toast(r.error||(r.nova?'Há uma versão nova: '+r.nova:'Você já está na versão mais nova'))}]]:[]),
     linha('Pasta do jogo','Instâncias, backups e Java baixado',[['Abrir pasta',false,async()=>{const e=await api.pasta();if(e)toast(e)}]]),
     linha('Restaurar padrão','Só os ajustes desta tela; instâncias ficam',[[padrao?'Confirmar?':'Restaurar',false,async()=>{
-     if(!padrao){padrao=true;return telaCfg()}padrao=false;cfg(await api.cfgPadrao());toast('Ajustes restaurados')}]])]][aba];
+     if(!padrao){padrao=true;return telaCfg()}padrao=false;cfg(await api.cfgPadrao());toast('Ajustes restaurados')}]])],recursos98(c)][aba];
   L.forEach((d,i)=>{d.style.animation=animar?'':'none';d.style.animationDelay=i*60+'ms'});$('#ops').replaceChildren(...L)}
 CATS.forEach((n,i)=>{const b=el('button',i?'':'on',n);b.onclick=()=>{aba=i;padrao=false;$('#cats i').style.transform=`translateY(${i*40}px)`;
   document.querySelectorAll('#cats button').forEach((x,j)=>x.classList.toggle('on',j==i));telaCfg(true)};$('#cats').append(b)});

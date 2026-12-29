@@ -1,3 +1,4 @@
+const central=require('./central'),core98=require('./core98');
 const prep=require('./preparar'),diag=require('./diagnostico');
 const {app,BrowserWindow,ipcMain,utilityProcess,shell,dialog}=require('electron'),fs=require('fs'),path=require('path'),os=require('os'),modrinth=require('./modrinth'),auth=require('./auth'),ping=require('./ping'),mods=require('./mods'),manut=require('./manut'),perfil=require('./perfil'),ajustes=require('./ajustes'),verificar=require('./verificar'),atualizacao=require('./atualizacao'),config=require('./config.json');
 const discord=require('./discord')(config.discordClientId);
@@ -55,6 +56,13 @@ rota('play',async(_,{id,server}={})=>{
       if(!fresh)throw new Error('Entre novamente com sua conta Microsoft.');
       session=fresh;
     }
+    const prefs=ajustes.ler(af());
+    if(prefs.autoRam)inst.ram=central.ram(dir,maxRam);
+    if(prefs.autoBackup){
+      emit({step:0,phase:'Backup de mundos e opções'});
+      await central.backup(root,inst.id,signal);
+      signal.throwIfAborted();
+    }
     emit({step:0,phase:'Conferindo Fabric API'});
     await modrinth.ensureFabric(dir,inst.version,signal);
     await modrinth.ensurePerf(dir,inst.version,signal);
@@ -68,7 +76,12 @@ rota('play',async(_,{id,server}={})=>{
       if(m.ready&&cfg.aoAbrir=='minimizar')win?.minimize();
       emit(m);
     });
-    child.on('exit',code=>finish(job.ended?job.error:'O processo de inicialização fechou inesperadamente ('+code+').'));
+    child.on('exit',code=>{
+      const err=job.ended?job.error:'O processo de inicialização fechou inesperadamente ('+code+').';
+      if(!err||signal.aborted)return finish(err);
+      const why=core98.causa(err+'\n'+manut.registro(dir));
+      finish(why+'\n\n'+err);
+    });
     child.postMessage({root,inst,server,auth:session,cfg});
     return {ok:true};
   }catch(e){
@@ -119,6 +132,21 @@ rota('expPerfil',(_,id)=>copia(id,async(i,root)=>{
 rota('impPerfil',(_,id)=>copia(id,async(i,root)=>{
   const e=await dialog.showOpenDialog(win,{title:'Escolha o perfil',filters:filtro,properties:['openFile']});
   if(e.canceled)return'';manut.receber(root,i.id,e.filePaths[0]);return'Perfil aplicado. Vale na próxima vez que abrir o jogo.'}));
+rota('galeria',async()=>{try{return await central.gallery(config.repo)}catch{return require('./galeria.json')}});
+rota('central',async(_,{id,action})=>{
+  const inst=list().find(i=>i.id===id);
+  if(!inst||!/^[a-zA-Z0-9_-]{1,80}$/.test(id))return 'Selecione uma instância';
+  const root=path.join(app.getPath('userData'),'game'),dir=path.join(root,'instances',id);
+  try{
+    if(action==='stats')return central.stats(dir);
+    if(action==='ram')return 'RAM sugerida · '+central.ram(dir,maxRam)+' GB';
+    if(action==='scan')return await central.scan(dir,inst.version);
+    if(action==='crash'){const log=manut.registro(dir);return log?core98.causa(log)+'\n\n'+log:'Ainda não há registro.'}
+    if(action==='folder'){const f=path.join(root,'automaticos',id);fs.mkdirSync(f,{recursive:true});return await shell.openPath(f)}
+    if(action==='disable')return copia(id,async(i,root)=>central.disableDuplicates(path.join(root,'instances',id)));
+    return 'Ação inválida';
+  }catch(e){return 'Erro · '+e.message}
+});
 rota('log',(_,id)=>idir(id)?manut.registro(idir(id)):'');
 rota('perfil',()=>perfil.ler(pf()));
 rota('cfg',(_,{k,v})=>{if(k=='java')return ajustes.ler(af());const c=ajustes.mudar(af(),k,v);discord.ligar(c.discord);return c});
@@ -139,7 +167,7 @@ rota('baixar',async()=>{
   if(atualizando)return null;
   atualizando=true;
   try{
-    const exe=await atualizacao.baixar(nova.instalador,app.getPath('temp'));
+    const exe=await require('./delta').baixar(nova.instalador,app.getPath('temp'),atualizacao.baixar);
     if(game||copiando)return{error:'Feche o jogo antes de atualizar'};
     require('child_process').spawn(exe,['--updated','/S','--force-run'],{detached:true,stdio:'ignore'}).unref();
     app.quit();return null;

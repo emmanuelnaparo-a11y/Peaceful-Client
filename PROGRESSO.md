@@ -1,3 +1,25 @@
+## 13d.99 — Pop Tweaks
+
+Até 1.21.5, a escala agora atua na matriz própria da animação, preservando a curva e o sinal de cada eixo. O deslocamento acompanha o tamanho. A partir de 1.21.6 o adaptador usa a matriz de perspectiva do InGameOverlayRenderer. O ajuste de partículas permanece independente. Nenhuma migração do Profile é necessária.
+
+Teste no jogo com PvP → Pop Tweaks ligado e posição Centro. Compare 100%, 10%, 0% e o módulo desligado ao consumir um totem. Com 10%, espere um décimo da largura e da altura no mesmo instante da animação. Com 0%, o modelo deve sumir sem cortar o som. Confira as quatro posições laterais, partículas e a troca de Profile. Confira também a mão e a hotbar. A simulação é ilustrativa.
+
+Verificados o caminho de render em 1.19.2 e 1.21.1 pelo bytecode local, o cálculo isolado dos 101 valores e o estado desligado, a geração de 22 versões com 63 armas e a sintaxe de 1.751 arquivos Java. Falta compilar no Actions e jogar para confirmar os mixins em execução. Não foi alterada a instalação local.
+
+# Peaceful 13d.98
+
+Leia GUIA-13d98.md para os novos recursos, instruções e testes.
+
+## Onde paramos
+
+13d.98 sobre 13d.97. Leia primeiro source/GUIA-13d98.md para os recursos, testes e limitações atuais. Preserve o Profile existente, o tema da hotbar, as teclas Rainbow, as fontes, a abertura e as 63 armas. Não crie outro sistema de presets.
+
+O código inclui os 11 novos módulos e as funções do launcher descritas no guia. As 22 adaptações passaram pelo teste estrutural e a sintaxe Java foi analisada. Ainda não houve compilação desta etapa. Primeiro trate qualquer erro do Actions informado pelo usuário. Depois confira no jogo se os mixins de capa, os shaders e os eventos de render funcionam, especialmente em 1.19.2 e 1.21.11. Compare FPS no mesmo cenário com e sem menus. Verifique o registro do coletor de lixo em caso de travadas. Teste a mídia do Windows, o ping local bloqueado por EACCES neste ambiente, o instalador incremental e a restauração de uma cópia em instância de teste. Revise as mensagens de diagnóstico ainda em português. Não publique nada sem pedido.
+
+O serviço online já foi publicado em https://peaceful-online.sonhandoalto.workers.dev e a rota /saude precisa de conferência.
+
+## Histórico anterior
+
 # Etapa 13d.47b
 13d.47b — visual original do launcher e prévia com abertura.
 
@@ -500,3 +522,8 @@ Online publicado pelo usuário com o .bat: https://peaceful-online.sonhandoalto.
 - O guarda-roupa não troca mais itens com desenho do servidor (CustomModelData; 1.21.2+ também item_model). Nas 22.
 - Relato "espadas de pedra": causa NÃO confirmada (pacote do servidor recusado ou versão do jogo diferente). Falta servidor, versão e foto.
 - adaptar.py nas 22 e teste_inicio.js ok. Não compilado.
+
+## 13d.97 — HUD, hotbar e ESC. Base 13d.96, com a proteção para espadas do servidor. Comparada com a 13d.95, a base mudou apenas Guarda.java, adaptar.py e PROGRESSO.md.
+- De 1.19.2 a 1.20.1, os quatro recortes da hotbar têm prioridade no atlas widgets mesmo com pacotes externos. De 1.20.2 em diante, quatro sprites próprios usam o namespace peaceful.
+- Teclas acompanham Temas (incluindo Rainbow), com espaço arredondado. HUD com fonte semi, contraste para tons escuros e cache limitado de textos e medidas. As teclas consultam o estado a cada quadro. O ESC reutiliza o rodapé e nas versões 1.19.2/3 o título vai para dentro do painel.
+- A verificação test_versions.py consulta as tags de espada em Guarda.java. Adaptação das 22 versões com 63 armas, análise sintática de 1.641 arquivos Java e teste_inicio.js passaram. Faltaram os ramos locais do Yarn para as verificações por mapeamento. Não compilado nem medido no jogo. A prévia HTML usa a fonte e os sprites reais em simulação.

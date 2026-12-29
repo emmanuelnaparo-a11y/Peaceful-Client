@@ -21,6 +21,15 @@ for v in versions:
         java=root/"src/main/java/peaceful"
         assets=root/"src/main/resources/assets"
         version=tuple(map(int,v.split(".")))
+        pop=(java/'mixin/PopMixin.java').read_text('utf8')
+        assert 'PopMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
+        assert 'PopTweaks.hidden()' in pop and 'getModelViewStack' not in pop and 'ctx.getMatrices()' not in pop
+        if version<(1,21,6):
+            assert 'MatrixStack;scale(FFF)V' in pop and 'original * factor' in pop
+            assert 'translate(DDD)V' in pop and ('translate(FFF)V' in pop)==(version!=(1,19,2))
+        else:
+            assert 'InGameOverlayRenderer' in pop and 'matrices.scale(s, s, 1)' in pop
+            assert ('OrderedRenderCommandQueue' in pop)==(version>=(1,21,9))
         catalog=(assets/"peaceful/guarda_novas.txt").read_text().splitlines()
         assert len(set(catalog))>=63 and "nova_machado_rhitta 3" in catalog
         assert "w.matches(query)" in (java/"Wardrobe.java").read_text("utf8")
@@ -55,11 +64,31 @@ for v in versions:
         assert 'm.axis("flat"' in (java/"Module.java").read_text("utf8")
         assert 'm.is("badge")' in (java/"Hud.java").read_text("utf8")
         assert 'picked.drag(slideKey' in (java/"ClickGui.java").read_text("utf8")
+        for extra in ['Pulse','Media','CapeLocal','PlayTime','mixin/CapeLocalMixin']:
+            assert (java/(extra+'.java')).is_file()
+        assert 'Pulse.shader()' in (java/'World.java').read_text('utf8')
+        assert 'CapeLocalMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
+        assert (assets/'peaceful/media.txt').is_file()
+        assert ('getSelectedSlot()' in (java/'Pulse.java').read_text('utf8'))==(version>=(1,21,5))
+        if version>=(1,21,6):
+            assert (assets/'minecraft/post_effect/peaceful_sat_2700.json').exists()
         echo=(java/"Echo.java").read_text("utf8")
         assert (".next();" in echo)==(version<(1,21))
         assert ("RenderLayers.entityCutoutNoCull" in echo)==(version>=(1,21,11))
         assert ("player.getSkinTexture()" in echo)==(version<(1,20,2))
-        assert ("ItemTags.SWORDS" in (java/"Visual.java").read_text("utf8"))==(version>=(1,21,5))
+        assert ("ItemTags.SWORDS" in (java/"Guarda.java").read_text("utf8"))==(version>=(1,21,5))
+        hud=(java/"Hud.java").read_text("utf8")
+        assert 'ink(0xFFF4F6F5)' in hud and 'labelFor(s)' in hud and 'bind.isPressed()' in hud
+        assert 'getEffectType().value()' not in hud or version>=(1,20,5)
+        if version<(1,20,2):
+            assert '!name.equals("widgets")' in (java/"HudAntigo.java").read_text("utf8")
+            assert 'HudAntigo.register()' in (java/"Peaceful.java").read_text("utf8")
+        else:
+            code=(java/"mixin/InGameHudMixin.java").read_text("utf8")
+            for n in ("hotbar","hotbar_selection","hotbar_offhand_left","hotbar_offhand_right"):
+                assert f'"peaceful", "hud/{n}"' in code
+                assert (assets/f"peaceful/textures/gui/sprites/hud/{n}.png").read_bytes()==(assets/f"minecraft/textures/gui/sprites/hud/{n}.png").read_bytes()
+        assert (java/"mixin/PauseTitleMixin.java").exists()==(v in ("1.19.2","1.19.3"))
         if len(sys.argv)==3 and sys.argv[1]=="--export-java":
             shutil.copytree(root/"src/main/java",Path(sys.argv[2])/v)
         print(v,len(catalog),"ok",flush=True)

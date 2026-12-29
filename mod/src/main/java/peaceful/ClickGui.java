@@ -147,7 +147,7 @@ public class ClickGui extends Screen {
             button(ctx, "back", x + 10, wy + 9, 22, 22, mx, my);
             center(ctx, "‹", x + 21, wy + 16, 0xFFFFFFFF, SEMI);
             text(ctx, picked.title, x + 40, wy + 11, 0xFFFFFFFF, SEMI);
-            text(ctx, picked.about, x + 40, wy + 23, 0xFF9AA09E, MEDIUM);
+            text(ctx, !notice.isEmpty() && Util.getMeasuringTimeMs()-noticeAt<2500 ? notice : picked.about, x + 40, wy + 23, 0xFF9AA09E, MEDIUM);
         } else {
             icon(ctx, "logo", x + 12, wy + 10, 20, 0xFFFFFFFF);
             text(ctx, tab, x + 40, wy + 11, 0xFFFFFFFF, SEMI);
@@ -280,6 +280,16 @@ public class ClickGui extends Screen {
             out.add(new String[]{"act_hearkill", "Ouvir abate"});
             out.add(new String[]{"act_folder", "Abrir pasta do som próprio (hit.ogg)"});
         }
+        if(m==Module.MEDIA){
+            out.add(new String[]{"act_prev","Anterior"});
+            out.add(new String[]{"act_play","Pausar ou continuar"});
+            out.add(new String[]{"act_next","Próxima"});
+        }
+        if(m==Module.CAPESTUDIO){
+            out.add(new String[]{"act_cape","Abrir pasta da capa"});
+            out.add(new String[]{"act_reloadcape","Recarregar cape.png"});
+        }
+        if(m==Module.KILLCOUNT)out.add(new String[]{"act_clearcount","Zerar abates"});
         if (m == Module.KILLSOUND) out.add(new String[]{"act_killhear", "Ouvir"});
         if (m == Module.CROSSHAIR) out.add(new String[]{"act_draw", "Desenhar minha mira"});
         out.add(new String[]{"reset", "Restaurar padrão"});
@@ -682,6 +692,13 @@ public class ClickGui extends Screen {
             else if (id.equals("act_hear")) Combat.sound("som");
             else if (id.equals("act_hearcrit")) Combat.sound("crit");
             else if (id.equals("act_hearkill")) Combat.sound("abate");
+            else if (id.equals("act_cape")) CapeLocal.folder();
+            else if (id.equals("act_reloadcape")) say(CapeLocal.reload());
+            else if (id.equals("act_clearcount")) {Pulse.kills=0;say("Abates zerados");}
+            else if (id.equals("act_prev")||id.equals("act_play")||id.equals("act_next")){
+                if(!Module.MEDIA.active()||Pulse.streamer())say("Mídia indisponível");
+                else Media.action(id.equals("act_prev")?1:id.equals("act_play")?2:3);
+            }
             else if (id.equals("act_folder")) OwnSound.openFolder();
             else for (int[] c : chips(picked, id, x + 12 + w - 24 - 6))
                 if (mx >= c[1] && mx < c[1] + c[2] && my >= ry + c[3] * CHIP_LINE && my < ry + c[3] * CHIP_LINE + 19) picked.values.put(id, c[0]);

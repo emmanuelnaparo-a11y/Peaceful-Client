@@ -55,6 +55,7 @@ jobs:
         with: { node-version: 22 }
       - run: node teste_inicio.js
       - run: npm install
+      - run: node teste98.js
       - name: Numerar a versão e apontar para este repositório
         run: |
           npm version "0.3.$env:GITHUB_RUN_NUMBER" --no-git-tag-version
@@ -72,4 +73,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v="0.3.$env:GITHUB_RUN_NUMBER"
-          gh release create "v$v" "dist/PeacefulClient-Instalador-$v.exe" --title "Peaceful Client $v" --notes "Atualização automática" --target $env:GITHUB_SHA --latest
+          node delta.js "dist/PeacefulClient-Instalador-$v.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no mapa incremental' }
+          gh release create "v$v" "dist/PeacefulClient-Instalador-$v.exe" "dist/PeacefulClient-Instalador-$v.exe.delta.json" --title "Peaceful Client $v" --notes "Atualização automática" --target $env:GITHUB_SHA --latest

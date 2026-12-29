@@ -9,7 +9,9 @@
   "electron": "33.2.1"
  },
  "dependencies": {
-  "minecraft-launcher-core": "3.18.2"
+  "minecraft-launcher-core": "3.18.2",
+  "adm-zip": "0.5.16",
+  "semver": "7.7.2"
  },
  "description": "Peaceful Client",
  "author": "Peaceful",
@@ -27,7 +29,8 @@
    "!teste_diagnostico.js",
    "*.json",
    "src/**/*",
-   "peaceful*.jar"
+   "peaceful*.jar",
+   "!teste98.js"
   ],
   "win": {
    "icon": "src/img/icone.ico",

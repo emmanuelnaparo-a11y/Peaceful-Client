@@ -24,6 +24,7 @@ public final class Combat {
     static void hit(LivingEntity e, boolean crit) {
         victim = e; hitAt = System.currentTimeMillis();
         Extra.hit(e);
+        Pulse.hit(e);
         if (Module.HITSOUND.active() && hitAt - lastSound > 60) { lastSound = hitAt; sound(crit ? "crit" : "som"); }
     }
 
@@ -73,6 +74,7 @@ public final class Combat {
         if (Module.KILLFX.active() && (!Module.KILLFX.is("players") || victim instanceof PlayerEntity))
             spawn(victim.getPos(),Echo.capture(victim),false);
         victim=null;
+        Pulse.death(target);
         if (Module.KILLSOUND.active()) sound(Module.KILLSOUND, "som");
         else if (Module.HITSOUND.active()) sound("abate");
     }
@@ -119,7 +121,7 @@ public final class Combat {
     }
 
     static void render(WorldRenderContext ctx) {
-        if (ctx.consumers() == null || (FX.isEmpty() && (victim==null || !Module.TARGETRING.active()))) return;
+        if (ctx.consumers() == null || (!Pulse.hasWorld() && FX.isEmpty() && (victim==null || !Module.TARGETRING.active()))) return;
         Fx.mat = ctx.matrixStack().peek().getPositionMatrix();
         Vec3d cam = ctx.camera().getPos();
         long now = System.currentTimeMillis();
@@ -130,6 +132,7 @@ public final class Combat {
         Fx.buf = ctx.consumers().getBuffer(RenderLayer.getDebugQuads());
         Fx.right = ctx.camera().getRotation().transform(new org.joml.Vector3f(1, 0, 0));
         Fx.up = ctx.camera().getRotation().transform(new org.joml.Vector3f(0, 1, 0));
+        Pulse.drawWorld(cam,now);
         var e = victim;
         if (Module.TARGETRING.active() && e != null && !e.isInvisible()) {
             Vec3d p = e.getLerpedPos(ctx.tickCounter().getTickDelta(false)).subtract(cam);

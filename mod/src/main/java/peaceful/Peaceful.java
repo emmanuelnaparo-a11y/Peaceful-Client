@@ -54,11 +54,16 @@ public class Peaceful implements ClientModInitializer {
             Visual.tick(mc);
             World.tick(mc);
             Combat.tick(mc);
+            Pulse.tick(mc);
+            Media.tick();
+            PlayTime.tick(mc);
+            CapeLocal.tick();
             Online.tick(mc);
             Extra.tick(mc);
             if (Module.MENUS.active() && mc.currentScreen != null && mc.currentScreen.getClass() == net.minecraft.client.gui.screen.TitleScreen.class) mc.setScreen(new MainMenu());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(Game::restoreGamma);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { Media.stop(); PlayTime.stop(); });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             var mc = MinecraftClient.getInstance();
@@ -82,6 +87,7 @@ public class Peaceful implements ClientModInitializer {
             var mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden || mc.currentScreen instanceof HudEditor) return;
             for (Module m : Module.values()) if (m.active() && m.isHud()) Hud.draw(ctx, m, false);
+            Pulse.overlay(ctx,mc);
         });
     }
 

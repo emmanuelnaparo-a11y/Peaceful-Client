@@ -47,14 +47,15 @@ final class HudAntigo {
         try {
             var original = manager.getResource(id).orElseThrow();
             String pack = original.getResourcePackName();
-            // pacote de texturas do jogador ou do servidor tem prioridade
-            if (pack.startsWith("file/") || pack.startsWith("server")) {
+            // Mesclar só os quatro recortes da hotbar, inclusive sobre packs externos.
+            if (!name.equals("widgets") && (pack.startsWith("file/") || pack.startsWith("server"))) {
                 if (changed.remove(name)) textures.registerTexture(id, new ResourceTexture(id));
                 return;
             }
             var mine = manager.getResource(new Identifier("peaceful", "textures/antigo/" + name + ".png")).orElseThrow();
             try (InputStream a = original.getInputStream(); InputStream b = mine.getInputStream();
                  NativeImage source = NativeImage.read(a); NativeImage round = NativeImage.read(b)) {
+                if (round.getWidth() != SIZE || round.getHeight() != SIZE) throw new java.io.IOException(name);
                 var out = new NativeImage(SIZE, SIZE, false);
                 for (int y = 0; y < SIZE; y++)
                     for (int x = 0; x < SIZE; x++)

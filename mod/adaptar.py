@@ -461,35 +461,9 @@ if mc in ('1.19.2','1.19.3'):
 _pv=tuple(int(x) for x in mc.split('.'))
 _pf=J/'mixin/PopMixin.java'; _s=_pf.read_text(encoding='utf-8')
 _cab=_s[:_s.index('@Mixin(')]
-if _pv<(1,21):  # (largura, altura, tempo): o item monta a própria matriz, então move a do modelo
-    _a,_b,_c=('pushMatrix','popMatrix','var') if _pv>=(1,20,5) else ('push','pop','var')
-    _s=_cab+'''@Mixin(net.minecraft.client.render.GameRenderer.class)
-abstract class PopMixin {
-    @Unique private boolean peaceful$moved;
-
-    @Inject(method = "renderFloatingItem", at = @At("HEAD"), cancellable = true, require = 0)
-    private void peaceful$popStart(int w, int h, float delta, CallbackInfo ci) {
-        if (PopTweaks.hidden()) { ci.cancel(); return; }
-        float s = PopTweaks.scale(), cx = w / 2f, cy = h / 2f;
-        if (s == 1 && PopTweaks.side() == 0 && PopTweaks.down() == 0) return;
-        var view = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
-        view.'''+_a+'''();
-        view.translate(cx * (1 + .6f * PopTweaks.side()), cy * (1 + .6f * PopTweaks.down()), 0);
-        view.scale(s, s, 1);
-        view.translate(-cx, -cy, 0);
-        com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
-        peaceful$moved = true;
-    }
-
-    @Inject(method = "renderFloatingItem", at = @At("RETURN"), require = 0)
-    private void peaceful$popEnd(int w, int h, float delta, CallbackInfo ci) {
-        if (!peaceful$moved) return;
-        peaceful$moved = false;
-        com.mojang.blaze3d.systems.RenderSystem.getModelViewStack().'''+_b+'''();
-        com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
-    }
-}
-'''
+if _pv==(1,19,2):
+    # Nesta versão a sobrecarga de translate recebe apenas doubles.
+    _s=_s[:_s.index('    @ModifyArgs',_s.index('private void peaceful$placeD'))]+'}\n'
     _pf.write_text(_s,encoding='utf-8')
 elif _pv>=(1,21,6):  # passou para InGameOverlayRenderer, em perspectiva
     _extra=', net.minecraft.client.render.command.OrderedRenderCommandQueue queue' if _pv>=(1,21,9) else ''
@@ -498,7 +472,7 @@ elif _pv>=(1,21,6):  # passou para InGameOverlayRenderer, em perspectiva
 abstract class PopMixin {
     @Unique private boolean peaceful$moved;
 
-    @Inject(method = "renderFloatingItem", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "renderFloatingItem", at = @At("HEAD"), cancellable = true, require = 1)
     private void peaceful$popStart('''+_args+''') {
         if (PopTweaks.hidden()) { ci.cancel(); return; }
         float s = PopTweaks.scale();
@@ -508,7 +482,7 @@ abstract class PopMixin {
         peaceful$moved = true;
     }
 
-    @Inject(method = "renderFloatingItem", at = @At("RETURN"), require = 0)
+    @Inject(method = "renderFloatingItem", at = @At("RETURN"), require = 1)
     private void peaceful$popEnd('''+_args+''') {
         if (!peaceful$moved) return;
         peaceful$moved = false;
@@ -517,10 +491,10 @@ abstract class PopMixin {
 
     // o deslocamento acompanha a profundidade, para ficar no mesmo ponto da tela
     @org.spongepowered.asm.mixin.injection.ModifyArgs(method = "renderFloatingItem",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;translate(FFF)V"), require = 0)
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;translate(FFF)V", ordinal = 0), require = 0)
     private void peaceful$popPlace(org.spongepowered.asm.mixin.injection.invoke.arg.Args args) {
         float s = PopTweaks.scale(), z = args.get(2);
-        if (s == 0) return;
+        if (s == 0 || PopTweaks.unchanged()) return;
         args.set(0, (float) args.get(0) - PopTweaks.side() * .6f * z / s);
         args.set(1, (float) args.get(1) + PopTweaks.down() * .4f * z / s);
     }
@@ -537,3 +511,116 @@ if tuple(int(x) for x in mc.split('.'))>=(1,21,2):
 if tuple(int(x) for x in mc.split('.'))<(1,20):
     troca('mixin/SlotMixin.java','(DrawContext ctx, int x, int y, int z, CallbackInfo ci) {\n','(net.minecraft.client.util.math.MatrixStack pilha, int x, int y, int z, CallbackInfo ci) {\n        var ctx = new peaceful.DrawContext(pilha);\n')
     _f=J/'mixin/SlotMixin.java'; _f.write_text(_f.read_text(encoding='utf-8').replace('import net.minecraft.client.gui.DrawContext;\n',''),encoding='utf-8')
+
+# 13d.97. Não depender da prioridade do pack sobre os sprites do Minecraft.
+if _pv >= (1,20,2):
+    _assets=root/'src/main/resources/assets'
+    _dst=_assets/'peaceful/textures/gui/sprites/hud'
+    _dst.mkdir(exist_ok=True,parents=True)
+    _fields=[]; _assign=[]
+    _id='net.minecraft.util.Identifier'
+    _create=_id+'.of' if _pv>=(1,21) else 'new '+_id
+    for _name in ('hotbar','hotbar_selection','hotbar_offhand_left','hotbar_offhand_right'):
+        _origin=_assets/'minecraft/textures/gui/sprites/hud'/(_name+'.png')
+        (_dst/_origin.name).write_bytes(_origin.read_bytes())
+        _field=_name.upper()+'_TEXTURE'
+        _fields.append('    @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final @org.spongepowered.asm.mixin.Mutable private static '+_id+' '+_field+';')
+        _assign.append('        '+_field+' = '+_create+'("peaceful", "hud/'+_name+'");')
+    _file=J/'mixin/InGameHudMixin.java'
+    _body=_file.read_text('utf8').rstrip()
+    assert _body.endswith('}')
+    _file.write_text(_body[:-1]+'\n'.join(_fields)+'''
+    @Inject(method = "<clinit>", at = @At("TAIL"))
+    private static void peaceful$hotbar(CallbackInfo ci) {
+'''+'\n'.join(_assign)+'''
+    }
+}
+''','utf8')
+if mc in ('1.19.2','1.19.3'):
+    # O título é desenhado diretamente em y=40 antes dos botões.
+    (J/'mixin/PauseTitleMixin.java').write_text('''package peaceful.mixin;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+@Mixin(net.minecraft.client.gui.screen.GameMenuScreen.class)
+abstract class PauseTitleMixin {
+    @ModifyConstant(method = "render", constant = @Constant(intValue = 40, ordinal = 0), require = 0)
+    private int peaceful$titleY(int y) {
+        return peaceful.Module.MENUS.active() ? -100 : y;
+    }
+}
+''','utf8')
+    _j=root/'src/main/resources/peaceful.mixins.json'
+    _d=json.loads(_j.read_text('utf8'))
+    _d['client'].append('PauseTitleMixin')
+    _j.write_text(json.dumps(_d),'utf8')
+    troca('PauseMenu.java','if (titleHidden) center(ctx,','center(ctx,')
+
+# 13d.98 — aplicar só depois de concluir as transformações específicas.
+p=J/'World.java'
+t=p.read_text('utf8').replace('!SATURATION.active()', '!(SATURATION.active() || Pulse.moving())')
+t=t.replace('Math.round(SATURATION.number("n"))','Pulse.shader()').replace('SATURATION.number("n") / 100f','Pulse.shader() / 100f')
+t=t.replace('SATURATION.on = false;', 'SATURATION.on = false; Module.MOTION.on = false;')
+t=t.replace('if (saturation != null) { saturation.close();', 'if (Module.MOTION.active()) return; if (saturation != null) { saturation.close();')
+assert 'Pulse.shader()'  in t and 'Pulse.moving()' in t
+p.write_text(t,'utf8')
+p=J/'Pulse.java'
+t=p.read_text('utf8')
+if _pv < (1,20): t=t.replace('net.minecraft.client.gui.DrawContext','peaceful.DrawContext')
+if _pv >= (1,21,5): t=t.replace('getInventory().selectedSlot','getInventory().getSelectedSlot()')
+if _pv >= (1,21,6):
+    t=t.replace('Module.SATURATION.number("n"):100','Math.round(Module.SATURATION.number("n")/10f)*10:100')
+    import json
+    folder=res/'minecraft/post_effect'
+    data=json.loads((folder/'peaceful_sat_100.json').read_text('utf8'))
+    for motion in range(7):
+        for color in range(0,301,10):
+            key=motion*400+color
+            data['passes'][0]['uniforms']['SatConfig'][0]['value']=key/100
+            (folder/f'peaceful_sat_{key}.json').write_text(json.dumps(data),'utf8')
+p.write_text(t,'utf8')
+
+# Cape local. O método da skin usa records diferentes desde 1.21.9.
+if _pv >= (1,21,5):
+    troca('CapeLocal.java','new NativeImageBackedTexture(image)','new NativeImageBackedTexture(() -> "peaceful-local",image)')
+_head='''package peaceful.mixin;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+'''
+if _pv < (1,20,2):
+    _code='''@Mixin(net.minecraft.client.network.AbstractClientPlayerEntity.class)
+abstract class CapeLocalMixin {
+    @Inject(method="getCapeTexture",at=@At("RETURN"),cancellable=true)
+    private void peaceful$cape(CallbackInfoReturnable<Identifier> cir){
+        if((Object)this != MinecraftClient.getInstance().player)return;
+        Identifier id=peaceful.CapeLocal.get();
+        if(id!=null)cir.setReturnValue(id);
+    }
+}
+'''
+else:
+    _modern=_pv>=(1,21,9)
+    _head+='import net.minecraft.'+('entity.player' if _modern else 'client.util')+'.SkinTextures;\n'
+    _code='''@Mixin(net.minecraft.client.network.PlayerListEntry.class)
+abstract class CapeLocalMixin {
+    @Inject(method="getSkinTextures",at=@At("RETURN"),cancellable=true)
+    private void peaceful$cape(CallbackInfoReturnable<SkinTextures> cir){
+        Identifier id=peaceful.CapeLocal.get();
+        if(id==null)return;
+        var mc=MinecraftClient.getInstance();
+        var network=mc.getNetworkHandler();
+        if(mc.player==null || network==null || network.getPlayerListEntry(mc.player.getUuid())!=(Object)this)return;
+        var s=cir.getReturnValue();
+        if(s!=null) cir.setReturnValue(new SkinTextures(ARGS));
+    }
+}
+'''.replace('ARGS','s.body(),new net.minecraft.util.AssetInfo.TextureAssetInfo(id,id),s.elytra(),s.model(),s.secure()' if _modern else 's.texture(),s.textureUrl(),id,s.elytraTexture(),s.model(),s.secure()')
+(J/'mixin/CapeLocalMixin.java').write_text(_head+_code,'utf8')
+_file=root/'src/main/resources/peaceful.mixins.json'
+_mix=json.loads(_file.read_text('utf8'))
+_mix['client'].append("CapeLocalMixin")
+_file.write_text(json.dumps(_mix),'utf8')

@@ -73,7 +73,18 @@ public enum Module {
     SATURATION("Color Saturation", "Visual", "Saturação do mundo", false, 0, 0),
     HITBOX("HITBOX", "Visual", "Caixas de colisão", false, 0, 0),
     BLOCKOUTLINE("Contorno de bloco", "Visual", "Destaca o bloco mirado", false, 0, 0),
-    KILLSOUND("Kill Sound", "PvP", "Som quando seu alvo morre", false, 0, 0);
+    KILLSOUND("Kill Sound", "PvP", "Som quando seu alvo morre", false, 0, 0),
+    KILLCOUNT("Abates", "HUD", "Abates estimados nesta sessão", false, .5f, .08f),
+    MEDIA("Spotify HUD", "HUD", "Mídia do Windows", false, .5f, .17f),
+    ISLAND("Dynamic Island", "HUD", "Avisos animados", false, 0, 0),
+    FRAMES("FPS Graph", "FPS", "Tempo por quadro", false, 0, 0),
+    SMOOTHSLOT("Hotbar Animations", "Visual", "Seleção animada", false, 0, 0),
+    STREAMER("Streamer Mode", "Visual", "Ocultar dados do Peaceful", false, 0, 0),
+    JUMPCIRCLE("Jump Circle", "Visual", "Anel no salto", false, 0, 0),
+    HITSPARK("Hit Particles", "PvP", "Partículas ao atacar", false, 0, 0),
+    DAMAGENUM("Damage Numbers", "PvP", "Variação da vida do alvo", false, 0, 0),
+    MOTION("Motion Blur", "Visual", "Desfoque ao girar a câmera", false, 0, 0),
+    CAPESTUDIO("Cape Studio", "Visual", "Capa local em terceira pessoa", false, 0, 0);
 
     public record Opt(String key, String label, String[] values) {}
 
@@ -159,6 +170,17 @@ public enum Module {
                 case NODISTORT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case NODARKPULSE -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case HURTCOLOR -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("alpha", "Opacidade", "50%", "70%", "30%"); }
+                case KILLCOUNT -> m.opt("players","Jogadores",yes);
+                case MEDIA -> m.opt("artist","Artista",yes);
+                case ISLAND -> m.opt("time","Duração","3 s","2 s","5 s");
+                case FRAMES -> m.opt("side","Posição","alto","baixo");
+                case SMOOTHSLOT -> m.opt("duration","Duração","140 ms","80 ms","220 ms");
+                case STREAMER -> m.opt("target","Ocultar alvo",yes);
+                case JUMPCIRCLE -> m.opt("radius","Raio","100%","75%","150%");
+                case HITSPARK -> m.opt("density","Partículas","14","8","24");
+                case DAMAGENUM -> m.opt("decimal","Casas decimais",yes);
+                case MOTION -> m.opt("level","Intensidade","2","1","3");
+                case CAPESTUDIO -> m.opt("cape","Capa","preta","branca","personalizada");
                 case SATURATION -> m.opt("n", "Saturação", "150%", "200%", "100%", "50%", "0%");
                 case HITBOX -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("players", "Jogadores", "sim", "não"); m.opt("mobs", "Mobs", "sim", "não"); m.opt("items", "Itens", "não", "sim"); }
                 case BLOCKOUTLINE -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "2", "3", "1"); m.opt("fill", "Preenchimento", "não", "sim"); }
@@ -205,8 +227,10 @@ public enum Module {
     /** Ligado e permitido no lugar atual. Nos menus vale só o ligado. */
     public boolean active() {
         if (!on) return false;
-        int when = values.get("when"), now = place.getAsInt();
-        return when == 0 || now == 0 || when == now;
+        int when = values.get("when");
+        if (when == 0) return true;
+        int now = place.getAsInt();
+        return now == 0 || when == now;
     }
 
     // Índices iniciais preservam perfis antigos. Posições em centésimos de bloco.
@@ -267,11 +291,13 @@ public enum Module {
 
     /** Tem algo para desenhar na tela (e portanto aparece no editor). */
     boolean isHud() {
+        if (this==KILLCOUNT || this==MEDIA) return true;
         return ordinal() < RENDERDIST.ordinal() && switch (name()) { case "FREELOOK", "ZOOM", "BRIGHT", "WAYPOINTS", "ONLINE", "MENUS", "THEMES", "TARGETRING", "KILLFX", "HITSOUND", "KILLSOUND", "POPTWEAKS" -> false; default -> true; };
     }
 
     void toggle() {
         on = !on;
+        Pulse.message(title + (on ? "  ·  ON" : "  ·  OFF"));
         if (!on) return;
         if (this == SPRINT) TSPRINT.on = false;
         if (this == TSPRINT) SPRINT.on = false;

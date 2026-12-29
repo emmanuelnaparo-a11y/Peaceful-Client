@@ -1,0 +1,48 @@
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+Add-Type -AssemblyName System.Drawing
+$manager=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]
+$props=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]
+$streamType=[Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime]
+$task=[System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {$_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq ('IAsyncOperation' + [char]96 + '1')} | Select-Object -First 1
+function Wait-PeaceResult($op,$kind){
+ $t=$task.MakeGenericMethod($kind).Invoke($null,@($op))
+ if(!$t.Wait(2200)){throw 'timeout'}
+ return $t.Result
+}
+function Convert-PeaceString([string]$v){[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($v))}
+$mgr=Wait-PeaceResult ($manager::RequestAsync()) $manager
+$last=''
+while($null -ne ($cmd=[Console]::ReadLine())){
+ try{
+  $s=$mgr.GetSessions()|Where-Object {$_.SourceAppUserModelId -like '*Spotify*'}|Select-Object -First 1
+  if(!$s){$s=$mgr.GetCurrentSession()}
+  if(!$s){$last='';[Console]::WriteLine('::');continue}
+  if($cmd -eq '1'){$null=Wait-PeaceResult ($s.TrySkipPreviousAsync()) ([bool])}
+  if($cmd -eq '2'){$null=Wait-PeaceResult ($s.TryTogglePlayPauseAsync()) ([bool])}
+  if($cmd -eq '3'){$null=Wait-PeaceResult ($s.TrySkipNextAsync()) ([bool])}
+  $track=Wait-PeaceResult ($s.TryGetMediaPropertiesAsync()) $props
+  $line=(Convert-PeaceString $track.Title)+':'+(Convert-PeaceString $track.Artist)
+  $art='-'
+  if($last -ne $line){
+   $last=$line;$art=''
+   if($track.Thumbnail){
+    try{
+     $raw=Wait-PeaceResult ($track.Thumbnail.OpenReadAsync()) $streamType
+     if($raw.Size -lt 8388608){
+      $stream=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($raw)
+      $img=[Drawing.Image]::FromStream($stream)
+      $small=[Drawing.Bitmap]::new($img,64,64)
+      $bytes=[IO.MemoryStream]::new()
+      $small.Save($bytes,[Drawing.Imaging.ImageFormat]::Png)
+      $art=[Convert]::ToBase64String($bytes.ToArray())
+     }
+    }catch{}finally{
+     foreach($item in @($bytes,$small,$img,$stream,$raw)){if($item){$item.Dispose()}}
+     $bytes=$small=$img=$stream=$raw=$null
+    }
+   }
+  }
+  [Console]::WriteLine($line+':'+$art)
+ }catch{$last='';[Console]::WriteLine('::')}
+}
