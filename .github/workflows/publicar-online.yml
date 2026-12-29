@@ -1,0 +1,46 @@
+name: Peaceful - publicar o online
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Conferir os segredos
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Falta o segredo CLOUDFLARE_API_TOKEN"; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Falta o segredo CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+      - name: Testar o servidor
+        working-directory: online
+        run: node teste.mjs
+      - name: Criar o banco, publicar e conferir
+        working-directory: online
+        run: |
+          set -euo pipefail
+          W="npx --yes wrangler@4"
+          achar() { $W d1 list --json | jq -r '.[] | select(.name=="peaceful") | .uuid'; }
+          ID=$(achar)
+          if [ -z "$ID" ]; then $W d1 create peaceful; ID=$(achar); fi
+          [ -n "$ID" ] || { echo "::error::Não achei o banco peaceful"; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
+          $W d1 execute peaceful --remote --file schema.sql --yes
+          $W deploy 2>&1 | tee deploy.log
+          URL=$(grep -om1 'https://[A-Za-z0-9.-]*\.workers\.dev' deploy.log || true)
+          [ -n "$URL" ] || { echo "::error::Sem endereço workers.dev. Crie o subdomínio em Workers & Pages na Cloudflare e rode de novo"; exit 1; }
+          echo "URL=$URL" >> "$GITHUB_ENV"
+          echo "Endereço do online: $URL" >> "$GITHUB_STEP_SUMMARY"
+          curl -fsS --retry 12 --retry-delay 10 --retry-all-errors "$URL/saude"
+      - name: Guardar o endereço no config.json
+        run: |
+          jq -c --arg u "$URL" '.onlineUrl=$u' config.json > c.tmp && mv c.tmp config.json
+          git diff --quiet config.json && exit 0
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -m "Endereço do online" config.json
+          git push

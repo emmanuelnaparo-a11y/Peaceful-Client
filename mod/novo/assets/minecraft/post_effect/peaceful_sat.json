@@ -1,0 +1,1 @@
+{"targets": {"swap": {}}, "passes": [{"program": "minecraft:post/peaceful_sat", "inputs": [{"sampler_name": "In", "target": "minecraft:main"}], "output": "swap"}, {"program": "minecraft:post/blit", "inputs": [{"sampler_name": "In", "target": "swap"}], "output": "minecraft:main"}]}

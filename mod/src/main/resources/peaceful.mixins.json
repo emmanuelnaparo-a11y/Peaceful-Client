@@ -1,0 +1,40 @@
+{
+  "required": true,
+  "package": "peaceful.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MouseMixin",
+    "TotemMixin",
+    "GameRendererMixin",
+    "EntityMixin",
+    "CameraMixin",
+    "OptionAccessor",
+    "InGameHudMixin",
+    "BossBarHudMixin",
+    "OverlayMixin",
+    "HeldItemMixin",
+    "TextBgMixin",
+    "OverlayTextureAccessor",
+    "ItemRendererMixin",
+    "ModelElementMixin",
+    "MenuBgMixin",
+    "MenuButtonMixin",
+    "MenuSliderMixin",
+    "MenuListMixin",
+    "MenuTextFieldMixin",
+    "DeathVisualMixin",
+    "MenuTabMixin",
+    "BlocoFillMixin",
+    "ChatBlocoMixin",
+    "PlacarBlocoMixin",
+    "TabBlocoMixin",
+    "TooltipMixin",
+    "PopMixin",
+    "PopParticleMixin",
+    "SplashMixin",
+    "HandledScreenAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

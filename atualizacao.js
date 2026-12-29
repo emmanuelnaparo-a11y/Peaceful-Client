@@ -1,0 +1,27 @@
+// Compara a versão instalada com o último release do GitHub configurado em config.json ("repo": "usuario/nome").
+const REPO=/^[\w-]+\/[\w.-]+$/;
+const partes=v=>/^v?(\d+)\.(\d+)(?:\.(\d+))?$/.exec(v)?.slice(1).map(x=>+(x||0));
+const maisNova=(a,b)=>{const x=partes(a),y=partes(b);if(!x||!y)return false;for(let i=0;i<3;i++)if(x[i]!=y[i])return x[i]>y[i];return false};
+async function procurar(repo,atual,get=fetch){
+  if(!REPO.test(repo||''))return{sem:true};
+  const r=await get(`https://api.github.com/repos/${repo}/releases/latest`,{headers:{accept:'application/vnd.github+json','user-agent':'peaceful-client'},signal:AbortSignal.timeout(8000)});
+  if(r.status==404)return{nova:null};
+  if(!r.ok)throw new Error('GitHub respondeu '+r.status);
+  const d=await r.json(),tag=String(d.tag_name||'');
+  // o endereço é montado aqui; nada que venha da resposta é aberto direto
+  if(!maisNova(tag,atual))return{nova:null};
+  const nova=tag.replace(/^v/,''),res={nova,url:`https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`};
+  const nome=`PeacefulClient-Instalador-${nova}.exe`,a=(d.assets||[]).find(x=>x.name===nome);
+  if(a)res.instalador={nome,url:`https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${nome}`,tamanho:a.size,digest:a.digest||''};
+  return res;
+}
+// baixa o instalador e só devolve o caminho se o arquivo chegou inteiro
+async function baixar(inst,pasta,get=fetch){
+  const r=await get(inst.url,{headers:{'user-agent':'peaceful-client'},signal:AbortSignal.timeout(600000)});
+  if(!r.ok)throw new Error('GitHub respondeu '+r.status);
+  const dados=Buffer.from(await r.arrayBuffer());
+  const sha='sha256:'+require('crypto').createHash('sha256').update(dados).digest('hex');
+  if(dados.length!==inst.tamanho||(inst.digest&&inst.digest!==sha))throw new Error('download incompleto ou alterado');
+  const destino=require('path').join(pasta,inst.nome);require('fs').writeFileSync(destino,dados);return destino;
+}
+module.exports={procurar,maisNova,baixar};

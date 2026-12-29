@@ -1,0 +1,356 @@
+package peaceful;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.text.Style;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+final class Hud {
+    private static final Style FONT = Style.EMPTY.withFont(Identifier.of("peaceful", "medium"));
+
+    private static final java.util.EnumMap<Module, long[]> SEEN = new java.util.EnumMap<>(Module.class);
+
+    /** 0 a 1: entrada suave sempre que o item reaparece na tela. */
+    private static float appear(Module m) {
+        long now = System.currentTimeMillis();
+        long[] t = SEEN.computeIfAbsent(m, k -> new long[2]);
+        if (now - t[1] > 200) t[0] = now;
+        t[1] = now;
+        float a = 1 - Math.min(1, (now - t[0]) / 220f);
+        return 1 - a * a * a;
+    }
+
+    private record Row(ItemStack item, Sprite sprite, String text) {}
+
+    private static Row row(String text) { return new Row(null, null, text); }
+
+    private static String label(Module m, String name) { return m.is("label") ? name + "  " : ""; }
+
+    private static List<Row> rows(MinecraftClient mc, Module m) {
+        var p = mc.player;
+        var out = new ArrayList<Row>();
+        var net = mc.getNetworkHandler();
+        var server = mc.getCurrentServerEntry();
+        long now = System.currentTimeMillis();
+        switch (m) {
+            case FPS -> out.add(row(label(m, "FPS") + mc.getCurrentFps()));
+            case PING -> {
+                var e = net == null ? null : net.getPlayerListEntry(p.getUuid());
+                if (e != null && !mc.isInSingleplayer()) out.add(row(label(m, "Ping") + e.getLatency() + " ms"));
+            }
+            case CPS -> out.add(row(label(m, "CPS") + Game.cps(Game.LEFT) + (m.get("buttons").equals("os dois") ? " | " + Game.cps(Game.RIGHT) : "")));
+            case COORDS -> {
+                String f = "%." + m.get("dec") + "f";
+                String px = m.get("dec").equals("0") ? "" + p.getBlockX() : String.format(f, p.getX()),
+                        py = m.get("dec").equals("0") ? "" + p.getBlockY() : String.format(f, p.getY()),
+                        pz = m.get("dec").equals("0") ? "" + p.getBlockZ() : String.format(f, p.getZ());
+                String[] c = {"X " + px, "Y " + py, "Z " + pz};
+                if (m.is("column")) for (String s : c) out.add(row(s));
+                else out.add(row(label(m, "XYZ") + px + " " + py + " " + pz));
+                if (m.is("dir")) out.add(row("Direção " + p.getHorizontalFacing().asString()));
+                if (m.is("biome")) mc.world.getBiome(p.getBlockPos()).getKey().ifPresent(k -> out.add(row(k.getValue().getPath())));
+            }
+            case CLOCK -> out.add(row(LocalTime.now().format(DateTimeFormatter.ofPattern(
+                    (m.get("h").equals("24h") ? "HH:mm" : "hh:mm") + (m.is("sec") ? ":ss" : "") + (m.get("h").equals("24h") ? "" : " a")))));
+            case DATE -> out.add(row(LocalDate.now().format(DateTimeFormatter.ofPattern(switch (m.get("fmt")) {
+                case "MM/DD" -> "MM/dd/yyyy";
+                case "extenso" -> "d 'de' MMMM";
+                default -> "dd/MM/yyyy";
+            }, new Locale("pt", "BR")))));
+            case MEMORY -> {
+                var r = Runtime.getRuntime();
+                long used = r.totalMemory() - r.freeMemory(), max = r.maxMemory(), pct = used * 100 / max;
+                String v = switch (m.get("unit")) {
+                    case "GB" -> String.format("%.1f / %.1f GB", used / 1073741824.0, max / 1073741824.0);
+                    case "%" -> pct + "%";
+                    default -> used / 1048576 + " / " + max / 1048576 + " MB";
+                };
+                out.add(row(label(m, "RAM") + v + (pct > 90 ? "  !" : "")));
+            }
+            case SERVER -> { if (server != null) out.add(row(label(m, "IP") + (m.is("hide") ? "oculto" : server.address))); }
+            case SERVERNAME -> { if (!mc.isInSingleplayer()) out.add(row(label(m, "Servidor") + (server == null ? "Conexão direta" : server.name))); }
+            case PLAYERS -> { if (net != null) out.add(row(label(m, "Online") + net.getPlayerList().size())); }
+            case PLAYTIME -> {
+                long s = (now - Game.STARTED) / 1000;
+                out.add(row(m.get("fmt").equals("minutos") ? s / 60 + " min" : String.format("%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)));
+            }
+            case SPEED -> {
+                double v = Extra.speed(m.is("vert"));
+                boolean km = m.get("unit").equals("km/h");
+                out.add(row(label(m, "Velocidade") + String.format("%.1f", km ? v * 3.6 : v) + (km ? " km/h" : " b/s")));
+            }
+            case GAMETIME -> {
+                long t = mc.world.getTimeOfDay(), day = t / 24000 + 1;
+                int h = (int) ((t / 1000 + 6) % 24), min = (int) (t % 1000 * 60 / 1000);
+                String hora = m.get("h").equals("24h") ? String.format("%02d:%02d", h, min)
+                        : String.format("%d:%02d %s", h % 12 == 0 ? 12 : h % 12, min, h < 12 ? "AM" : "PM");
+                out.add(row((m.is("dia") ? "Dia " + day + "  " : "") + hora));
+            }
+            case ITEMS -> {
+                if (m.is("totem")) count(out, p, Items.TOTEM_OF_UNDYING);
+                if (m.is("maca")) count(out, p, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
+                if (m.is("perola")) count(out, p, Items.ENDER_PEARL);
+                if (m.is("flecha")) count(out, p, Items.ARROW, Items.SPECTRAL_ARROW, Items.TIPPED_ARROW);
+            }
+            case COMBO -> { int c = Extra.combo(now); if (c > 0) out.add(row(label(m, "Combo") + c)); }
+            case REACH -> { if (now - Game.hitAt < m.number("time") * 1000L) out.add(row(label(m, "Alcance") + String.format("%.2f", Game.reach))); }
+            case ARMOR -> {
+                for (var slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND}) {
+                    ItemStack it = p.getEquippedStack(slot);
+                    if (it.isEmpty()) continue;
+                    int left = it.getMaxDamage() - it.getDamage();
+                    String v = !it.isDamageable() ? "" : m.get("num").equals("%") ? left * 100 / it.getMaxDamage() + "%" : "" + left;
+                    out.add(new Row(it, null, v));
+                }
+            }
+            case ARMORWARN -> {
+                long t = now - Game.warnAt;
+                if (t < 4000 && (!m.is("blink") || t / 250 % 2 == 0)) out.add(row("Armadura quase quebrando!"));
+            }
+            case POTIONS -> p.getStatusEffects().stream()
+                    .sorted(m.get("order").equals("nome")
+                            ? Comparator.comparing(e -> e.getEffectType().value().getName().getString())
+                            : Comparator.comparingInt(e -> e.isInfinite() ? Integer.MAX_VALUE : e.getDuration()))
+                    .forEach(e -> {
+                        int s = e.getDuration() / 20;
+                        if (m.is("blink") && !e.isInfinite() && s < 10 && now / 250 % 2 == 0) return;
+                        out.add(new Row(null, m.is("badge") ? mc.getStatusEffectSpriteManager().getSprite(e.getEffectType()) : null,
+                                e.getEffectType().value().getName().getString() + " " + (e.getAmplifier() + 1) + "  "
+                                        + (e.isInfinite() ? "∞" : String.format("%d:%02d", s / 60, s % 60))));
+                    });
+            case SPRINT, SNEAK -> { if (m.is("ind")) out.add(row(Lang.t(m.title))); }
+            case TSPRINT -> { if (m.is("ind") && p != null && (mc.options.sprintKey.isPressed() || p.isSprinting())) out.add(row(Lang.t("Correndo (alternado)"))); }
+            case TSNEAK -> { if (m.is("ind") && p != null && (mc.options.sneakKey.isPressed() || p.isSneaking())) out.add(row(Lang.t("Agachado (alternado)"))); }
+            default -> {}
+        }
+        return out;
+    }
+
+    /** Soma no inventário; só aparece se o jogador tiver algum. */
+    private static void count(List<Row> out, net.minecraft.entity.player.PlayerEntity p, net.minecraft.item.Item... kinds) {
+        var inv = p.getInventory();
+        net.minecraft.item.Item found = null;
+        int total = 0;
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack s = inv.getStack(i);
+            for (var k : kinds) if (s.isOf(k)) { total += s.getCount(); found = k; }
+        }
+        if (total > 0) out.add(new Row(new ItemStack(found), null, "" + total));
+    }
+
+    private static boolean shadow = true;
+
+    private static int width(String s) { return MinecraftClient.getInstance().textRenderer.getWidth(Text.literal(s).setStyle(FONT)); }
+
+    private static void text(DrawContext ctx, String s, int x, int y, int color) {
+        ctx.drawText(MinecraftClient.getInstance().textRenderer, Text.literal(s).setStyle(FONT), x, y, Theme.tint(color), shadow);
+    }
+
+    /** Desenha um item e devolve {x, y, largura, altura}, ou null se não há nada. No editor sempre desenha. */
+    static int[] draw(DrawContext ctx, Module m, boolean editing) { return draw(ctx, m, editing, null); }
+
+    /** preview = {centro x, centro y, altura máxima}: desenha dentro do Click GUI. */
+    static int[] draw(DrawContext ctx, Module m, boolean editing, int[] preview) {
+        shadow = m.is("shadow");
+        var mc = MinecraftClient.getInstance();
+        List<Row> rows = m == Module.KEYS || m == Module.COOLDOWN || m == Module.TARGET ? List.of() : rows(mc, m);
+        net.minecraft.entity.LivingEntity alvo = null;
+        int w = 0, h = 0, lineH = 11;
+        boolean sideways = m == Module.ARMOR && m.get("dirx").equals("horizontal");
+        if (m == Module.KEYS) {
+            w = 68; h = 42 + (m.is("space") ? 12 : 0) + (m.is("mouse") ? 18 : 0);
+        } else if (m == Module.TARGET) {
+            alvo = target(mc, m, editing);
+            if (alvo == null) return null;
+            w = Math.max(128, 42 + Math.max(width(fit(alvo.getName().getString())), width(info(mc, m, alvo))));
+            h = 34;
+            if (m.is("arm") || m.is("tot")) {
+                h += 22;
+                w = Math.max(w, 8 + (m.is("arm") ? 119 : 0) + (m.is("tot") ? (m.is("arm") ? 38 : 33) : 0));
+            }
+        } else if (m == Module.COOLDOWN) {
+            if (!editing && mc.player.getAttackCooldownProgress(0) >= 1) return null;
+            w = 42; h = 8;
+        } else {
+            if (rows.isEmpty()) {
+                if (!editing || (!m.isHud()) || (m.options.containsKey("ind") && !m.is("ind"))) return null;
+                rows = List.of(row(m.title));
+            }
+            for (Row r : rows) {
+                int rw = width(r.text) + (r.item != null || r.sprite != null ? 20 : 0) + 12;
+                int rh = r.item != null || r.sprite != null ? 18 : lineH;
+                if (sideways) { w += rw; h = Math.max(h, rh); }
+                else { w = Math.max(w, rw); h += rh; }
+            }
+            h += 4;
+        }
+        boolean capsule = rows.size() == 1 && rows.get(0).item == null && rows.get(0).sprite == null;
+        boolean badge = capsule && m.is("badge") && m != Module.POTIONS;
+        if (badge) w += 16;
+        if (capsule) h = Math.max(h, 15);
+        float s = m.scale / 100f;
+        int sw = Math.round(w * s), sh = Math.round(h * s);
+        int x = 4 + Math.round(m.px * (ctx.getScaledWindowWidth() - 8 - sw));
+        int y = 4 + Math.round(m.py * (ctx.getScaledWindowHeight() - 8 - sh));
+        if (preview != null) {
+            s = Math.min(s, preview[2] / (float) h);
+            sw = Math.round(w * s); sh = Math.round(h * s);
+            x = preview[0] - sw / 2; y = preview[1] - sh / 2;
+        }
+        int color = m.get("color").equals("cinza") ? 0xFFA9AFAD : 0xFFF4F6F5;
+        int bg = (m.number("bg") * 255 / 100) << 24 | 0x08090B;
+        ctx.getMatrices().push();
+        float a = editing || preview != null ? 1 : appear(m);
+        ctx.getMatrices().translate(x + (m.px < .5f ? -1 : 1) * (1 - a) * 24, y, 0);
+        ctx.getMatrices().scale(s, s, 1);
+        if (m == Module.KEYS) keys(ctx, mc, m, bg);
+        else if (alvo != null) card(ctx, mc, m, alvo, w, h, bg, color);
+        else {
+            if (m.number("bg") > 0) Ui.round(ctx, 0, 0, w, h, capsule ? h / 2 : 7, bg);
+            if (badge) {
+                Ui.round(ctx, 2, (h - 11) / 2, 11, 11, 6, 0xF0F4F4F4);
+                com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                ctx.setShaderColor(.04f, .05f, .06f, 1);
+                ctx.drawTexture(net.minecraft.util.Identifier.of("peaceful", "textures/gui/" + m.name().toLowerCase(java.util.Locale.ROOT) + ".png"),
+                        4, (h - 11) / 2 + 2, 7, 7, 0, 0, 96, 96, 96, 96);
+                ctx.setShaderColor(1, 1, 1, 1);
+            }
+            if (m == Module.COOLDOWN) {
+                float c = editing ? .6f : mc.player.getAttackCooldownProgress(0);
+                Ui.round(ctx, 2, 3, 38, 2, 1, 0x60FFFFFF);
+                Ui.round(ctx, 2, 3, (int) (38 * c), 2, 1, color);
+            }
+            int cx = 0, cy = 2;
+            for (Row r : rows) {
+                boolean icon = r.item != null || r.sprite != null;
+                if (r.item != null) ctx.drawItem(r.item, cx + 4, cy);
+                if (r.sprite != null) ctx.drawSprite(cx + 4, cy, 0, 16, 16, r.sprite);
+                text(ctx, r.text, cx + (icon ? 24 : badge ? 17 : 6), cy + (icon ? 4 : capsule ? (h - 15) / 2 + 1 : 1), color);
+                if (sideways) cx += width(r.text) + 32;
+                else cy += icon ? 18 : lineH;
+            }
+        }
+        if (m.is("border") && alvo == null) Ui.outline(ctx, 0, 0, w, h, capsule ? h / 2 : 7, 0x80FFFFFF);
+        ctx.getMatrices().pop();
+        return new int[]{x, y, sw, sh};
+    }
+
+    /** No editor e nos ajustes, sem alvo, o cartão mostra o próprio jogador como exemplo. */
+    private static net.minecraft.entity.LivingEntity target(MinecraftClient mc, Module m, boolean editing) {
+        var t = Game.target;
+        boolean recent = t != null && System.currentTimeMillis() - Game.hitAt < m.number("time") * 1000L && !Game.hypixel(mc);
+        return recent ? t : editing ? mc.player : null;
+    }
+
+    private static String fit(String name) { return name.length() > 18 ? name.substring(0, 17) + "..." : name; }
+
+    private static String info(MinecraftClient mc, Module m, net.minecraft.entity.LivingEntity t) {
+        var parts = new ArrayList<String>();
+        if (m.is("hp")) parts.add(String.format("%.1f HP", t.getHealth()));
+        if (m.is("range")) parts.add(String.format("%.1f m", mc.player.distanceTo(t)));
+        return String.join("   ", parts);
+    }
+
+    private static ItemStack totem;
+
+    /** Fileira de baixo: capacete a botas, mão principal, mão secundária e totens usados. */
+    private static void gear(DrawContext ctx, Module m, net.minecraft.entity.LivingEntity t, int color) {
+        int x = 4, y = 34;
+        if (m.is("arm")) {
+            for (var slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                slot(ctx, t.getEquippedStack(slot), x, y);
+                x += 19;
+            }
+            x += 5;
+            slot(ctx, t.getMainHandStack(), x, y);
+            slot(ctx, t.getOffHandStack(), x + 19, y);
+            x += 38;
+        }
+        if (m.is("tot")) {
+            if (totem == null) totem = new ItemStack(net.minecraft.item.Items.TOTEM_OF_UNDYING);
+            if (m.is("arm")) x += 5;
+            slot(ctx, totem, x, y);
+            text(ctx, "usou " + Totems.used(t), x + 20, y + 5, color);
+        }
+    }
+
+    /** Círculo em textura com filtro suave: sem degraus em qualquer escala de GUI. */
+    private static void slot(DrawContext ctx, ItemStack stack, int x, int y) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        ctx.drawTexture(Ui.menu("slot"), x, y, 18, 18, 0, 0, 72, 72, 72, 72);
+        if (!stack.isEmpty()) ctx.drawItem(stack, x + 1, y + 1);
+    }
+
+    private static float barNow, barTrail;
+    private static int barOwner;
+    private static long barTime;
+
+    private static void card(DrawContext ctx, MinecraftClient mc, Module m, net.minecraft.entity.LivingEntity t,
+                             int w, int h, int bg, int color) {
+        if (m.number("bg") > 0) Ui.round(ctx, 0, 0, w, h, 4, bg);
+        if (m.is("border")) Ui.outline(ctx, 0, 0, w, h, 4, 0x48FFFFFF);
+        String name = t.getName().getString();
+        if (t instanceof net.minecraft.client.network.AbstractClientPlayerEntity player) {
+            var skin = player.getSkinTextures().texture();
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            ctx.drawTexture(skin, 4, 4, 26, 26, 8, 8, 8, 8, 64, 64);
+            ctx.drawTexture(skin, 4, 4, 26, 26, 40, 8, 8, 8, 64, 64); // camada do chapéu
+        } else {
+            // criaturas não têm skin: mostra a inicial
+            Ui.round(ctx, 4, 4, 26, 26, 4, 0x40FFFFFF);
+            String first = name.isEmpty() ? "?" : name.substring(0, 1);
+            text(ctx, first, 17 - width(first) / 2, 13, color);
+        }
+        text(ctx, fit(name), 36, 5, color);
+        text(ctx, info(mc, m, t), 36, 16, 0xFFA9AFAD);
+        gear(ctx, m, t, color);
+        if (!m.is("hp")) return;
+        float real = Math.max(0, Math.min(1, t.getHealth() / Math.max(1, t.getMaxHealth())));
+        long now = System.currentTimeMillis();
+        float dt = Math.min(1, (now - barTime) / 1000f);
+        barTime = now;
+        if (barOwner != t.getId()) { barOwner = t.getId(); barNow = real; barTrail = real; }
+        barNow += (real - barNow) * Math.min(1, dt * 14);
+        barTrail = barTrail < barNow ? barNow : barTrail + (barNow - barTrail) * Math.min(1, dt * 3);
+        int end = w - 6 - 36;
+        Ui.round(ctx, 36, 27, end, 3, 1, 0x30FFFFFF);
+        Ui.round(ctx, 36, 27, Math.round(end * barTrail), 3, 1, 0x70FFFFFF);
+        Ui.round(ctx, 36, 27, Math.round(end * barNow), 3, 1, color);
+    }
+
+    private static void key(DrawContext ctx, String s, boolean down, int x, int y, int w, int h, int bg) {
+        String press = Module.KEYS.get("press");
+        Ui.round(ctx, x, y, w, h, 5, !down || press.equals("borda") ? bg : press.equals("cinza") ? 0xE0808388 : 0xE0F4F6F5);
+        if (down && press.equals("borda")) Ui.outline(ctx, x, y, w, h, 5, 0xFFF4F6F5);
+        ctx.drawText(MinecraftClient.getInstance().textRenderer, Text.literal(s).setStyle(FONT),
+                x + (w - width(s)) / 2, y + (h - 8) / 2, down && press.equals("claro") ? 0xFF0A0B0C : 0xFFF4F6F5, false);
+    }
+
+    private static void keys(DrawContext ctx, MinecraftClient mc, Module m, int bg) {
+        var o = mc.options;
+        var binds = new net.minecraft.client.option.KeyBinding[]{o.forwardKey, o.leftKey, o.backKey, o.rightKey};
+        int[][] at = {{23, 0}, {0, 21}, {23, 21}, {46, 21}};
+        for (int i = 0; i < 4; i++) {
+            String name = binds[i].getBoundKeyLocalizedText().getString().toUpperCase();
+            key(ctx, name.substring(0, Math.min(3, name.length())), binds[i].isPressed(), at[i][0], at[i][1], 22, 20, bg);
+        }
+        int y = 43;
+        if (m.is("space")) { key(ctx, "___", o.jumpKey.isPressed(), 0, y, 68, 10, bg); y += 12; }
+        if (m.is("mouse")) {
+            key(ctx, "LMB", o.attackKey.isPressed(), 0, y, 33, 16, bg);
+            key(ctx, "RMB", o.useKey.isPressed(), 35, y, 33, 16, bg);
+        }
+    }
+}

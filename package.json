@@ -1,0 +1,48 @@
+{
+ "name": "peaceful-client",
+ "version": "0.3.0",
+ "main": "main.js",
+ "scripts": {
+  "start": "electron ."
+ },
+ "devDependencies": {
+  "electron": "33.2.1"
+ },
+ "dependencies": {
+  "minecraft-launcher-core": "3.18.2"
+ },
+ "description": "Peaceful Client",
+ "author": "Peaceful",
+ "build": {
+  "appId": "com.peaceful.client",
+  "productName": "Peaceful Client",
+  "asar": false,
+  "directories": {
+   "output": "dist"
+  },
+  "files": [
+   "*.js",
+   "!teste_launcher.js",
+   "!teste_inicio.js",
+   "!teste_diagnostico.js",
+   "*.json",
+   "src/**/*",
+   "peaceful*.jar"
+  ],
+  "win": {
+   "icon": "src/img/icone.ico",
+   "target": [
+    "nsis",
+    "portable"
+   ]
+  },
+  "nsis": {
+   "artifactName": "PeacefulClient-Instalador-${version}.${ext}",
+   "oneClick": false,
+   "allowToChangeInstallationDirectory": true
+  },
+  "portable": {
+   "artifactName": "PeacefulClient-Portatil-${version}.${ext}"
+  }
+ }
+}

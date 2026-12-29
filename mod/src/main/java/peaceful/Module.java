@@ -1,0 +1,251 @@
+package peaceful;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public enum Module {
+    FPS("FPS", "HUD", "Quadros por segundo", true, 0, 0),
+    PING("Ping", "HUD", "Latência do servidor", true, 0, .07f),
+    CPS("CPS", "PvP", "Cliques por segundo", true, 0, .14f),
+    COORDS("Coordenadas", "HUD", "Sua posição X Y Z", false, 0, .21f),
+    CLOCK("Relógio", "HUD", "Hora do computador", false, 1, 0),
+    DATE("Data", "HUD", "Data de hoje", false, 1, .07f),
+    MEMORY("Memória", "HUD", "RAM usada pelo Java", false, 1, .14f),
+    SERVER("Servidor", "HUD", "Endereço conectado", false, 1, .21f),
+    SERVERNAME("Nome do servidor", "HUD", "Nome salvo na lista", false, 1, .28f),
+    PLAYERS("Jogadores", "HUD", "Quantos estão online", false, 1, .35f),
+    PLAYTIME("Tempo de jogo", "HUD", "Desde que abriu", false, 1, .42f),
+    SPEED("Velocidade", "HUD", "Quão rápido você anda", false, 1, .49f),
+    GAMETIME("Hora no jogo", "HUD", "Dia e hora do mundo", false, 1, .62f),
+    WAYPOINTS("Waypoints", "HUD", "B marca, agachado+B apaga", false, 0, .3f),
+    KEYS("Teclas", "PvP", "W A S D, espaço e mouse", false, 0, .75f),
+    REACH("Distância do golpe", "PvP", "Alcance do último ataque", false, 0, .42f),
+    ARMOR("Armadura", "PvP", "Durabilidade das peças", false, 1, .75f),
+    ARMORWARN("Aviso de armadura", "PvP", "Avisa quando vai quebrar", false, .5f, .2f),
+    COOLDOWN("Recarga de ataque", "PvP", "Força do próximo golpe", false, .5f, .58f),
+    POTIONS("Efeitos de poção", "PvP", "Nível e tempo", false, 1, .55f),
+    TARGET("Target HUD", "PvP", "Vida do último alvo", false, .65f, .55f),
+    ITEMS("Contador de itens", "PvP", "Totens, maçãs, pérolas e flechas", false, 0, .55f),
+    COMBO("Combo", "PvP", "Golpes seguidos sem levar dano", false, .5f, .68f),
+    ONLINE("Online Peaceful", "Jogo", "Contador de usuários", false, 0, 0),
+    THEMES("Temas", "Visual", "Cor dos menus, HUD e inventário", false, 0, 0),
+    MENUS("Menus Peaceful", "Visual", "Menus novos do jogo", true, 0, 0),
+    TARGETRING("Target Ring", "PvP", "Destaca quem você acertou", false, 0, 0),
+    KILLFX("Kill Effect", "PvP", "Efeito no seu abate", false, 0, 0),
+    HITSOUND("Hit Sound", "PvP", "Som ao acertar", false, 0, 0),
+    POPTWEAKS("Pop Tweaks", "PvP", "Animação do totem na tela", false, 0, 0),
+    FREELOOK("Freelook", "PvP", "Segure Alt para olhar", false, 0, 0),
+    SPRINT("Auto Sprint", "Jogo", "Corre sem segurar a tecla", false, 0, .9f),
+    SNEAK("Auto Agachar", "Jogo", "Fica agachado", false, .2f, .9f),
+    TSNEAK("Alternar agachar", "Jogo", "Um toque liga e desliga", false, .4f, .9f),
+    TSPRINT("Alternar correr", "Jogo", "Um toque liga e desliga", false, .6f, .9f),
+    ZOOM("Zoom", "Jogo", "Segure C para aproximar", false, 0, 0),
+    BRIGHT("Brilho total", "Jogo", "Enxergue no escuro", false, 0, 0),
+    RENDERDIST("Distância de render", "FPS", "Chunks visíveis", false, 0, 0),
+    SIMDIST("Simulação", "FPS", "Chunks ativos", false, 0, 0),
+    MAXFPS("Limite de FPS", "FPS", "FPS máximo", false, 0, 0),
+    NOVSYNC("Sem VSync", "FPS", "Sem sincronia vertical", false, 0, 0),
+    NOAO("Sem luz suave", "FPS", "Iluminação simples", false, 0, 0),
+    NOSHADOWS("Sem sombras", "FPS", "Sombras de entidades", false, 0, 0),
+    NOFABULOUS("Transparência simples", "FPS", "Sem transparência avançada", false, 0, 0),
+    MINIMAL("Modo minimalista", "Visual", "Menos partículas", false, 0, 0),
+    FOV("FOV", "Visual", "Campo de visão fixo", false, 0, 0),
+    LOWFIRE("Low Fire", "Visual", "Fogo mais baixo", false, 0, 0),
+    LOWSHIELD("Low Shield", "Visual", "Escudo mais baixo", false, 0, 0),
+    VIEWMODEL("Viewmodel", "Visual", "Posição das mãos", false, 0, 0),
+    CROSSHAIR("Mira", "Visual", "Mira personalizada", false, 0, 0),
+    STRETCH("Esticada", "Visual", "Imagem esticada", false, 0, 0),
+    NOTILT("Damage Tilt", "Visual", "Sem inclinar no dano", false, 0, 0),
+    NOBOB("Sem balanço", "Visual", "Câmera firme", false, 0, 0),
+    NOFOVFX("Sem efeito de FOV", "Visual", "FOV estável", false, 0, 0),
+    NOVIGNETTE("Sem vinheta", "Visual", "Sem bordas escuras", false, 0, 0),
+    NODISTORT("Sem distorção", "Visual", "Náusea e portal", false, 0, 0),
+    NODARKPULSE("Sem pulso escuro", "Visual", "Efeito Darkness", false, 0, 0),
+    NOGLINT("Sem brilho", "Visual", "Itens encantados", false, 0, 0),
+    NOLIGHTNING("Sem clarão", "Visual", "Céu não pisca", false, 0, 0),
+    NOBLUR("Sem desfoque", "Visual", "Menu nítido", false, 0, 0),
+    LESSDEBUG("Debug reduzido", "Visual", "F3 essencial", false, 0, 0),
+    NOTEXTBG("Texto sem fundo", "Visual", "Mantém o do chat", false, 0, 0),
+    NOSCORE("Esconder placar", "Visual", "Sem scoreboard", false, 0, 0),
+    NOBOSSBAR("Esconder bossbar", "Visual", "Sem barra de chefe", false, 0, 0),
+    NOEFFECTICONS("Esconder efeitos", "Visual", "Sem ícones no topo", false, 0, 0),
+    HURTCOLOR("Cor de dano", "Visual", "Flash de quem apanha", false, 0, 0),
+    SATURATION("Color Saturation", "Visual", "Saturação do mundo", false, 0, 0),
+    HITBOX("HITBOX", "Visual", "Caixas de colisão", false, 0, 0),
+    BLOCKOUTLINE("Contorno de bloco", "Visual", "Destaca o bloco mirado", false, 0, 0);
+
+    public record Opt(String key, String label, String[] values) {}
+
+    public final String title, category, about;
+    private final boolean defOn;
+    private final float defX, defY;
+    public boolean on, fav;
+    public int scale = 100, hotkey = 0;
+    public float px, py;
+    final Map<String, Opt> options = new LinkedHashMap<>();
+    final Map<String, Integer> values = new LinkedHashMap<>();
+
+    Module(String title, String category, String about, boolean on, float x, float y) {
+        this.title = title; this.category = category; this.about = about; this.on = defOn = on;
+        px = defX = x; py = defY = y;
+    }
+
+    static {
+        String[] yes = {"sim", "não"}, no = {"não", "sim"};
+        for (Module m : values()) {
+            if (m.isHud() && m!=KEYS && m!=TARGET && m!=ARMOR && m!=ITEMS) m.opt("badge","Ícone",no);
+            if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("color", "Texto", "branco", "cinza"); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
+            if (m == TARGETRING) m.opt("estilo", "Estilo", "bolinha", "trio", "atomo", "sobe", "vagalumes", "orbita", "anel", "quadrado", "losango", "espiral");
+            if (m == THEMES) { m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); }
+            if (m == TARGETRING) m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa");
+            if (m == KILLFX) m.opt("estilo", "Estilo", "abismo", "raio", "petalas", "buraco", "almas", "laminas", "galaxia", "sortear", "gelo", "inferno", "glitch");
+            if (m == KILLFX) { m.opt("tam", "Tamanho", "100%", "125%", "150%", "75%"); m.opt("dur", "Duração", "normal", "longa", "curta"); m.opt("players", "Só em jogadores", no); }
+            if (m == TARGETRING) { m.opt("esp", "Espessura", "100%", "150%", "60%"); m.opt("op", "Opacidade", "100%", "70%", "40%"); m.opt("vel", "Velocidade", "100%", "150%", "50%"); m.opt("glow", "Brilho", yes); }
+            if (m == HITSOUND) {
+                m.opt("som", "Acerto", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "taiko", "proprio");
+                m.opt("crit", "Crítico", "sino", "cristal", "pop", "madeira", "lamina", "bolha", "synth", "taiko", "proprio");
+                m.opt("abate", "Abate", "taiko", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "proprio");
+                m.opt("vol", "Volume", "80%", "100%", "60%", "40%"); m.opt("tom", "Tom", "normal", "grave", "agudo"); m.opt("var", "Variar o tom", yes);
+            }
+            if (m == MENUS) { m.opt("idioma", "Idioma · Language", "English", "Español", "Português"); m.opt("painel", "Opacidade do Click GUI", "75%", "90%", "100%", "55%"); m.opt("escuro", "Escurecer o jogo", "médio", "forte", "leve"); }
+            switch (m) {
+                case FPS, PING, COORDS, MEMORY, PLAYERS, REACH, CPS, SERVER, SERVERNAME, SPEED, COMBO -> m.opt("label", "Rótulo", yes);
+                default -> {}
+            }
+            switch (m) {
+                case COORDS -> { m.opt("dir", "Direção", no); m.opt("biome", "Bioma", no); m.opt("column", "Coluna", no); m.opt("dec", "Casas decimais", "0", "1", "2"); }
+                case SPEED -> { m.opt("unit", "Unidade", "blocos/s", "km/h"); m.opt("vert", "Contar subida e queda", no); }
+                case GAMETIME -> { m.opt("dia", "Mostrar o dia", yes); m.opt("h", "Formato", "24h", "12h"); }
+                case ITEMS -> { m.opt("totem", "Totens", yes); m.opt("maca", "Maçãs douradas", yes); m.opt("perola", "Pérolas", yes); m.opt("flecha", "Flechas", yes); }
+                case COMBO -> m.opt("time", "Zera após", "3 s", "5 s", "2 s");
+                case POPTWEAKS -> { m.opt("tam", "Tamanho", "50%", "25%", "75%", "100%", "0%"); m.opt("pos", "Posição", "centro", "cima", "baixo", "esquerda", "direita"); m.opt("part", "Partículas", yes); }
+                case CLOCK -> { m.opt("h", "Formato", "24h", "12h"); m.opt("sec", "Segundos", no); }
+                case PLAYTIME -> m.opt("fmt", "Formato", "hh:mm:ss", "minutos");
+                case DATE -> m.opt("fmt", "Formato", "DD/MM", "MM/DD", "extenso");
+                case MEMORY -> m.opt("unit", "Unidade", "MB", "GB", "%");
+                case SERVER -> m.opt("hide", "Ocultar IP", no);
+                case CPS -> m.opt("buttons", "Botões", "os dois", "esquerdo");
+                case KEYS -> { m.opt("mouse", "Mouse", yes); m.opt("space", "Espaço", yes); m.opt("press", "Ao pressionar", "claro", "cinza", "borda"); }
+                case REACH -> m.opt("time", "Visível", "3 s", "5 s", "10 s");
+                case ARMOR -> { m.opt("num", "Mostrar", "número", "%"); m.opt("dirx", "Posição", "vertical", "horizontal"); }
+                case ARMORWARN -> { m.opt("limit", "Limite", "15%", "25%", "10%", "5%"); m.opt("sound", "Som", yes); m.opt("blink", "Piscar", yes); }
+                case POTIONS -> { m.opt("order", "Ordem", "tempo", "nome"); m.opt("blink", "Piscar no fim", yes); }
+                case TARGET -> { m.opt("time", "Visível", "3 s", "5 s", "10 s"); m.opt("hp", "Vida", yes); m.opt("arm", "Armadura e mãos", yes); m.opt("tot", "Totens usados", yes); m.opt("range", "Distância", yes); }
+                case FREELOOK -> { m.opt("sens", "Sensibilidade", "100%", "150%", "50%"); m.opt("invert", "Inverter", no); }
+                case WAYPOINTS -> { m.opt("max", "Distância máxima", "sem limite", "100 m", "500 m", "2000 m"); m.opt("meters", "Mostrar metros", yes);
+                    m.opt("wtam", "Tamanho", "100%", "150%", "75%"); m.opt("wtom", "Tom", "branco", "cinza", "preto"); m.opt("wfundo", "Fundo", yes); }
+                case SPRINT, SNEAK -> m.opt("ind", "Indicador", no);
+                case TSNEAK, TSPRINT -> m.opt("ind", "Indicador", yes);
+                case ZOOM -> { m.opt("level", "Nível", "4x", "6x", "8x", "2x"); m.opt("smooth", "Suave", yes); m.opt("slow", "Mira lenta", yes); }
+                case BRIGHT -> m.opt("power", "Intensidade", "máxima", "média");
+                case RENDERDIST -> { m.opt("n", "Chunks", "8", "12", "16", "32", "4"); }
+                case SIMDIST -> { m.opt("n", "Chunks", "8", "12", "16", "32", "5"); }
+                case MAXFPS -> { m.opt("n", "Máximo", "120", "60", "144", "240", "260"); }
+                case MINIMAL -> { m.opt("n", "Partículas", "menos", "mínimas"); }
+                case FOV -> { m.opt("n", "Graus", "90", "100", "110", "70", "30"); }
+                case LOWFIRE -> { m.opt("h", "Altura", "baixo", "mínimo"); }
+                case LOWSHIELD -> { m.opt("h", "Altura", "baixo", "mínimo"); }
+                case VIEWMODEL -> {
+                    for (String key : new String[]{"x","y","z"})
+                        m.axis(key, key.equals("x") ? "Lados" : key.equals("y") ? "Altura" : "Distância", -150, 150, 0,10,20,-20,-10);
+                    m.axis("size","Escala",10,250,100,80,60,120);
+                    m.axis("rot","Rotação",-180,180,0,15,30,-15);
+                    m.axis("flat","Altura da espada",1,100,100);
+                }
+                case CROSSHAIR -> { m.opt("shape", "Formato", "cruz", "bolinha", "quadrado"); m.opt("len", "Tamanho", "4", "6", "8", "2"); m.opt("gap", "Espaço", "0", "2", "4"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("out", "Contorno", "sim", "não"); m.opt("dot", "Ponto", "não", "sim"); }
+                case STRETCH -> { m.opt("r", "Proporção", "4:3", "5:4", "16:10"); }
+                case NOTILT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
+                case NODISTORT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
+                case NODARKPULSE -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
+                case HURTCOLOR -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("alpha", "Opacidade", "50%", "70%", "30%"); }
+                case SATURATION -> m.opt("n", "Saturação", "150%", "200%", "100%", "50%", "0%");
+                case HITBOX -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("players", "Jogadores", "sim", "não"); m.opt("mobs", "Mobs", "sim", "não"); m.opt("items", "Itens", "não", "sim"); }
+                case BLOCKOUTLINE -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "2", "3", "1"); m.opt("fill", "Preenchimento", "não", "sim"); }
+                case NOVIGNETTE -> m.opt("border", "Aviso da borda", yes);
+                case NOSCORE, NOBOSSBAR, NOEFFECTICONS -> m.opt("tab", "Mostrar no Tab", no);
+                default -> {}
+            }
+            // todo módulo tem este ajuste; ver active()
+            m.opt("when", "Ativar em", "sempre", "um jogador", "multijogador");
+        }
+    }
+
+    /** Onde o jogador está: 0 menus, 1 um jogador, 2 multijogador. */
+    static java.util.function.IntSupplier place = () -> 0;
+
+    /** Ligado e permitido no lugar atual. Nos menus vale só o ligado. */
+    public boolean active() {
+        if (!on) return false;
+        int when = values.get("when"), now = place.getAsInt();
+        return when == 0 || now == 0 || when == now;
+    }
+
+    // Índices iniciais preservam perfis antigos. Posições em centésimos de bloco.
+    private final Map<String,int[]> ranges = new LinkedHashMap<>();
+    private void axis(String key,String label,int lo,int hi,int... legacy) {
+        int[] table = new int[hi-lo+1];
+        java.util.Arrays.fill(table,-1);
+        String[] labels = new String[table.length];
+        int index=0;
+        for(int n:legacy) { table[n-lo]=index; labels[index++]=Integer.toString(n); }
+        for(int n=lo;n<=hi;n++) if(table[n-lo]<0) { table[n-lo]=index; labels[index++]=Integer.toString(n); }
+        ranges.put(key,table);
+        opt(key,label,labels);
+    }
+    boolean slider(String key) { return ranges.containsKey(key); }
+    int minimum(String key) { return switch(key) { case "rot" -> -180; case "hue" -> 0; case "forca" -> 20; case "size" -> 10; case "flat" -> 1; default -> -150; }; }
+    float fraction(String key) { return (Integer.parseInt(get(key))-minimum(key))/(float)(ranges.get(key).length-1); }
+    void drag(String key,double fraction) {
+        int[] table=ranges.get(key);
+        values.put(key,table[(int)Math.round(Math.max(0,Math.min(1,fraction))*(table.length-1))]);
+    }
+    String displayValue(String key) {
+        return switch(key) {
+            case "size","flat","forca" -> get(key)+"%";
+            case "hue" -> get(key)+"°";
+            case "rot" -> get(key)+"°";
+            default -> java.math.BigDecimal.valueOf(Integer.parseInt(get(key)),2).toPlainString().replace('.',',');
+        };
+    }
+
+    private void opt(String key, String label, String... v) { options.put(key, new Opt(key, label, v)); values.put(key, 0); }
+
+    String get(String key) { Opt o = options.get(key); return o == null ? "" : o.values[Math.floorMod(values.get(key), o.values.length)]; }
+    public boolean is(String key) { return get(key).equals("sim"); }
+    public int number(String key) {
+        String text=get(key);
+        int n=0;
+        for(int i=0;i<text.length();i++) {
+            char c=text.charAt(i);
+            if(c>='0' && c<='9') n=n*10+c-'0';
+        }
+        return n;
+    }
+
+    int signed(String key) { return Integer.parseInt(get(key).replaceAll("[^-0-9]", "")); }
+
+    /** Tem algo para desenhar na tela (e portanto aparece no editor). */
+    boolean isHud() {
+        return ordinal() < RENDERDIST.ordinal() && switch (name()) { case "FREELOOK", "ZOOM", "BRIGHT", "WAYPOINTS", "ONLINE", "MENUS", "THEMES", "TARGETRING", "KILLFX", "HITSOUND", "POPTWEAKS" -> false; default -> true; };
+    }
+
+    void toggle() {
+        on = !on;
+        if (!on) return;
+        if (this == SPRINT) TSPRINT.on = false;
+        if (this == TSPRINT) SPRINT.on = false;
+        if (this == SNEAK) TSNEAK.on = false;
+        if (this == TSNEAK) SNEAK.on = false;
+    }
+
+    void resetPosition() { px = defX; py = defY; scale = 100; }
+
+    /** Volta liga/desliga, ajustes e posição; não mexe em atalho nem favorito. */
+    void resetLook() { resetPosition(); on = defOn; values.replaceAll((k, v) -> 0); }
+
+    boolean isDefault(boolean on, int scale, float x, float y, boolean noValues) {
+        return on == defOn && scale == 100 && x == defX && y == defY && noValues;
+    }
+
+    void reset() { resetPosition(); on = defOn; hotkey = 0; values.replaceAll((k, v) -> 0); }
+}

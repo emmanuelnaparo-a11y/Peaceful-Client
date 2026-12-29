@@ -1,0 +1,63 @@
+package peaceful;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
+import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
+import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
+
+/** Transição entre telas e indicador de carregamento. */
+final class MenuFx {
+    private static Class<?> last;
+    private static long changed;
+
+    static void register() {
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen.getClass() != last) { last = screen.getClass(); changed = System.currentTimeMillis(); }
+            if (screen instanceof net.minecraft.client.gui.screen.GameMenuScreen) {
+                PauseMenu.titleHidden = false;
+                if (Module.MENUS.active())
+                    for (var widget : net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen))
+                        if (!(widget instanceof net.minecraft.client.gui.widget.PressableWidget)) {
+                            widget.visible = false;
+                            PauseMenu.titleHidden = true;
+                        }
+            }
+            ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> {
+                if (Module.THEMES.active() && s instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) { // moldura do inventário
+                    var inv = (peaceful.mixin.HandledScreenAccessor) s;
+                    int left = inv.peaceful$x(), top = inv.peaceful$y(), iw = inv.peaceful$width(), ih = inv.peaceful$height();
+                    ctx.getMatrices().push();
+                    ctx.getMatrices().translate(0, 0, 500);
+                    Ui.outline(ctx, left - 1, top - 1, iw + 2, ih + 2, 9, 0xFFFFFFFF);
+                    Ui.outline(ctx, left - 2, top - 2, iw + 4, ih + 4, 10, 0x80FFFFFF);
+                    ctx.getMatrices().pop();
+                }
+                if (!Module.MENUS.active()) return;
+                boolean loading = s instanceof ConnectScreen || s instanceof LevelLoadingScreen || s instanceof DownloadingTerrainScreen;
+                if (loading) spinner(ctx, ctx.getScaledWindowWidth() / 2, ctx.getScaledWindowHeight() - 36);
+                long age = System.currentTimeMillis() - changed;
+                if (client.world == null && age < 220) { // o fundo é igual em todas, então só o conteúdo parece surgir
+                    int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+                    ctx.getMatrices().push();
+                    ctx.getMatrices().translate(0, 0, 500);
+                    RenderSystem.enableBlend();
+                    ctx.setShaderColor(1, 1, 1, 1 - age / 220f);
+                    ctx.drawTexture(MainMenu.FUNDO, 0, 0, w, h, 0, 0, 960, 540, 960, 540);
+                    ctx.setShaderColor(1, 1, 1, 1);
+                    ctx.getMatrices().pop();
+                }
+            });
+        });
+    }
+
+    private static void spinner(DrawContext ctx, int cx, int cy) {
+        double t = System.currentTimeMillis() % 100000 / 1000.0;
+        for (int i = 0; i < 10; i++) {
+            double a = t * 4 - i * .38;
+            int x = cx + (int) Math.round(Math.cos(a) * 12), y = cy + (int) Math.round(Math.sin(a) * 12);
+            Ui.round(ctx, x - 2, y - 2, 4, 4, 2, (255 - i * 23) << 24 | 0xFFFFFF);
+        }
+    }
+}

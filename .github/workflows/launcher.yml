@@ -1,0 +1,75 @@
+name: Peaceful - 22 mods e launcher
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      mc: ${{ steps.list.outputs.mc }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          jq -e 'length==22 and (unique|length)==22' versions.json
+          echo "mc=$(jq -c . versions.json)" >> "$GITHUB_OUTPUT"
+  mod:
+    needs: versions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ${{ fromJSON(needs.versions.outputs.mc) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: >-
+            ${{ matrix.mc == '1.21.11' && '9.2.1' || contains(fromJSON('["1.21.9","1.21.10"]'), matrix.mc) && '8.14' || contains(fromJSON('["1.21.5","1.21.6","1.21.7","1.21.8"]'), matrix.mc) && '8.12' || '8.10.2' }}
+      - name: Compilar
+        working-directory: mod
+        run: |
+          set -euo pipefail
+          python3 adaptar.py ${{ matrix.mc }}
+          YARN=$(curl --retry 3 -fsS https://meta.fabricmc.net/v2/versions/yarn/${{ matrix.mc }} | jq -er '.[0].version')
+          API=$(curl --retry 3 -fsSG https://api.modrinth.com/v2/project/fabric-api/version --data-urlencode 'game_versions=["${{ matrix.mc }}"]' | jq -er '.[0].version_number')
+          gradle --no-daemon build -Pmc=${{ matrix.mc }} -Pyarn=$YARN -Papi=$API
+      - name: Validar e renomear
+        run: python3 check_jars.py ${{ matrix.mc }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mod-${{ matrix.mc }}', path: saida/*.jar, if-no-files-found: error }
+  launcher:
+    needs: mod
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'mod-*', path: saida, merge-multiple: true }
+      - run: python check_jars.py
+      - run: Copy-Item saida/* -Destination .
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node teste_inicio.js
+      - run: npm install
+      - name: Numerar a versão e apontar para este repositório
+        run: |
+          npm version "0.3.$env:GITHUB_RUN_NUMBER" --no-git-tag-version
+          node -e "const fs=require('fs'),c=require('./config.json');c.repo=process.env.GITHUB_REPOSITORY;fs.writeFileSync('config.json',JSON.stringify(c))"
+      - run: npx --yes electron-builder@25.1.8 --win --publish never
+      - name: Verificar os JARs dentro do aplicativo
+        run: python check_jars.py --app
+      - uses: actions/upload-artifact@v4
+        with: { name: peaceful-todas, path: saida/, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        with: { name: PeacefulClient-Windows, path: dist/*.exe, if-no-files-found: error }
+      - name: Publicar a versão para o botão Atualizar
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v="0.3.$env:GITHUB_RUN_NUMBER"
+          gh release create "v$v" "dist/PeacefulClient-Instalador-$v.exe" --title "Peaceful Client $v" --notes "Atualização automática" --target $env:GITHUB_SHA --latest

@@ -1,0 +1,290 @@
+FPS	FPS	FPS
+Quadros por segundo	Frames per second	Cuadros por segundo
+Ping	Ping	Ping
+Latência do servidor	Server latency	Latencia del servidor
+CPS	CPS	CPS
+Cliques por segundo	Clicks per second	Clics por segundo
+Coordenadas	Coordinates	Coordenadas
+Sua posição X Y Z	Your X Y Z position	Tu posición X Y Z
+Relógio	Clock	Reloj
+Hora do computador	Computer time	Hora del ordenador
+Data	Date	Fecha
+Data de hoje	Today's date	Fecha de hoy
+Memória	Memory	Memoria
+RAM usada pelo Java	RAM used by Java	RAM usada por Java
+Servidor	Server	Servidor
+Endereço conectado	Connected address	Dirección conectada
+Nome do servidor	Server name	Nombre del servidor
+Nome salvo na lista	Name saved in your list	Nombre guardado en la lista
+Jogadores	Players	Jugadores
+Quantos estão online	How many are online	Cuántos hay en línea
+Tempo de jogo	Play time	Tiempo de juego
+Desde que abriu	Since you opened the game	Desde que abriste
+Velocidade	Speed	Velocidad
+Quão rápido você anda	How fast you move	Qué tan rápido andas
+Hora no jogo	Game time	Hora del juego
+Dia e hora do mundo	World day and time	Día y hora del mundo
+Waypoints	Waypoints	Waypoints
+B marca, agachado+B apaga	B marks, sneak+B erases	B marca, agachado+B borra
+Teclas	Keystrokes	Teclas
+W A S D, espaço e mouse	W A S D, space and mouse	W A S D, espacio y ratón
+Distância do golpe	Reach	Alcance
+Alcance do último ataque	Range of your last hit	Alcance del último golpe
+Armadura	Armor	Armadura
+Durabilidade das peças	Durability of each piece	Durabilidad de las piezas
+Aviso de armadura	Armor warning	Aviso de armadura
+Avisa quando vai quebrar	Warns before it breaks	Avisa antes de romperse
+Recarga de ataque	Attack cooldown	Recarga de ataque
+Força do próximo golpe	Power of the next hit	Fuerza del próximo golpe
+Efeitos de poção	Potion effects	Efectos de poción
+Nível e tempo	Level and time left	Nivel y tiempo
+Target HUD	Target HUD	Target HUD
+Vida do último alvo	Health of your last target	Vida del último objetivo
+Contador de itens	Item counter	Contador de objetos
+Totens, maçãs, pérolas e flechas	Totems, apples, pearls, arrows	Tótems, manzanas, perlas y flechas
+Combo	Combo	Combo
+Golpes seguidos sem levar dano	Hits landed without taking damage	Golpes seguidos sin recibir daño
+Online Peaceful	Peaceful Online	Online Peaceful
+Contador de usuários	User counter	Contador de usuarios
+Temas	Themes	Temas
+Cor dos menus, HUD e inventário	Menu, HUD and inventory colour	Color de menús, HUD e inventario
+Menus Peaceful	Peaceful Menus	Menús Peaceful
+Menus novos do jogo	New game menus	Menús nuevos del juego
+Target Ring	Target Ring	Target Ring
+Destaca quem você acertou	Highlights who you hit	Resalta a quien golpeaste
+Kill Effect	Kill Effect	Kill Effect
+Efeito no seu abate	Effect on your kill	Efecto al eliminar
+Hit Sound	Hit Sound	Hit Sound
+Som ao acertar	Sound on hit	Sonido al golpear
+Pop Tweaks	Pop Tweaks	Pop Tweaks
+Animação do totem na tela	Totem animation on screen	Animación del tótem en pantalla
+Freelook	Freelook	Freelook
+Segure Alt para olhar	Hold Alt to look around	Mantén Alt para mirar
+Auto Sprint	Auto Sprint	Auto Sprint
+Corre sem segurar a tecla	Sprint without holding the key	Corre sin mantener la tecla
+Auto Agachar	Auto Sneak	Auto Agachar
+Fica agachado	Stay sneaking	Permanece agachado
+Alternar agachar	Toggle sneak	Alternar agacharse
+Um toque liga e desliga	One tap on, one tap off	Un toque activa y desactiva
+Alternar correr	Toggle sprint	Alternar correr
+Zoom	Zoom	Zoom
+Segure C para aproximar	Hold C to zoom in	Mantén C para acercar
+Brilho total	Fullbright	Brillo total
+Enxergue no escuro	See in the dark	Ve en la oscuridad
+Distância de render	Render distance	Distancia de renderizado
+Chunks visíveis	Visible chunks	Chunks visibles
+Simulação	Simulation	Simulación
+Chunks ativos	Active chunks	Chunks activos
+Limite de FPS	FPS limit	Límite de FPS
+FPS máximo	Maximum FPS	FPS máximo
+Sem VSync	No VSync	Sin VSync
+Sem sincronia vertical	No vertical sync	Sin sincronización vertical
+Sem luz suave	No smooth light	Sin luz suave
+Iluminação simples	Simple lighting	Iluminación simple
+Sem sombras	No shadows	Sin sombras
+Sombras de entidades	Entity shadows	Sombras de entidades
+Transparência simples	Fast transparency	Transparencia simple
+Sem transparência avançada	No advanced transparency	Sin transparencia avanzada
+Modo minimalista	Minimal mode	Modo minimalista
+Menos partículas	Fewer particles	Menos partículas
+FOV	FOV	FOV
+Campo de visão fixo	Fixed field of view	Campo de visión fijo
+Low Fire	Low Fire	Low Fire
+Fogo mais baixo	Lower fire overlay	Fuego más bajo
+Low Shield	Low Shield	Low Shield
+Escudo mais baixo	Lower shield	Escudo más bajo
+Viewmodel	Viewmodel	Viewmodel
+Posição das mãos	Hand position	Posición de las manos
+Mira	Crosshair	Mira
+Mira personalizada	Custom crosshair	Mira personalizada
+Esticada	Stretched	Estirada
+Imagem esticada	Stretched image	Imagen estirada
+Damage Tilt	Damage Tilt	Damage Tilt
+Sem inclinar no dano	No tilt when hurt	Sin inclinar al recibir daño
+Sem balanço	No bobbing	Sin balanceo
+Câmera firme	Steady camera	Cámara firme
+Sem efeito de FOV	No FOV effects	Sin efecto de FOV
+FOV estável	Stable FOV	FOV estable
+Sem vinheta	No vignette	Sin viñeta
+Sem bordas escuras	No dark edges	Sin bordes oscuros
+Sem distorção	No distortion	Sin distorsión
+Náusea e portal	Nausea and portal	Náusea y portal
+Sem pulso escuro	No dark pulse	Sin pulso oscuro
+Efeito Darkness	Darkness effect	Efecto Oscuridad
+Sem brilho	No glint	Sin brillo
+Itens encantados	Enchanted items	Objetos encantados
+Sem clarão	No flash	Sin destello
+Céu não pisca	Sky does not flash	El cielo no parpadea
+Sem desfoque	No blur	Sin desenfoque
+Menu nítido	Sharp menu background	Menú nítido
+Debug reduzido	Reduced debug	Debug reducido
+F3 essencial	Essential F3 only	F3 esencial
+Texto sem fundo	No text background	Texto sin fondo
+Mantém o do chat	Keeps the chat one	Mantiene el del chat
+Esconder placar	Hide scoreboard	Ocultar marcador
+Sem scoreboard	No sidebar	Sin marcador lateral
+Esconder bossbar	Hide bossbar	Ocultar bossbar
+Sem barra de chefe	No boss bar	Sin barra de jefe
+Esconder efeitos	Hide effects	Ocultar efectos
+Sem ícones no topo	No icons at the top	Sin iconos arriba
+Cor de dano	Hurt colour	Color de daño
+Flash de quem apanha	Flash on whoever is hit	Destello en quien recibe
+Color Saturation	Color Saturation	Color Saturation
+Saturação do mundo	World saturation	Saturación del mundo
+HITBOX	Hitbox	Hitbox
+Caixas de colisão	Collision boxes	Cajas de colisión
+Contorno de bloco	Block outline	Contorno de bloque
+Destaca o bloco mirado	Highlights the targeted block	Resalta el bloque apuntado
+Todos	All	Todos
+Jogo	Game	Juego
+Armas	Weapons	Armas
+Editar HUD	Edit HUD	Editar HUD
+Ligado	On	Activado
+Desligado	Off	Apagado
+Buscar	Search	Buscar
+Voltar	Back	Volver
+Nome do perfil	Profile name	Nombre del perfil
+Perfis	Profiles	Perfiles
+Clique para trocar · Esc cancela	Click to change · Esc cancels	Clic para cambiar · Esc cancela
+Salve, use e compartilhe por código	Save, use and share by code	Guarda, usa y comparte por código
+ módulos ligados	 modules on	 módulos activos
+  ·  botão direito: ajustes	  ·  right click: settings	  ·  clic derecho: ajustes
+Nenhum módulo com esse nome	No module with that name	Ningún módulo con ese nombre
+DO MÓDULO	THIS MODULE	DEL MÓDULO
+Testar no mundo	Test in world	Probar en el mundo
+Ativado	Enabled	Activado
+Tecla de atalho	Hotkey	Tecla de atajo
+Restaurar padrão	Restore defaults	Restaurar
+APARÊNCIA	APPEARANCE	APARIENCIA
+Tamanho	Size	Tamaño
+Ouvir acerto	Hear hit	Oír golpe
+Ouvir crítico	Hear crit	Oír crítico
+Ouvir abate	Hear kill	Oír baja
+Abrir pasta do som próprio (hit.ogg)	Open own sound folder (hit.ogg)	Abrir carpeta del sonido propio (hit.ogg)
+não	no	no
+pétalas	petals	pétalos
+lâminas	blades	cuchillas
+lâmina	blade	cuchilla
+galáxia	galaxy	galaxia
+órbita	orbit	órbita
+átomo	atom	átomo
+próprio	own	propio
+Prévia	Preview	Vista previa
+Sem item na tela	No item on screen	Sin objeto en pantalla
+Clique de novo para restaurar	Click again to restore	Clic de nuevo para restaurar
+aperte uma tecla (Esc limpa)	press a key (Esc clears)	pulsa una tecla (Esc borra)
+ATALHOS DE MÓDULO	MODULE HOTKEYS	ATAJOS DE MÓDULOS
+Novo atalho: botão direito no card do módulo	New hotkey: right click the module card	Nuevo atajo: clic derecho en la tarjeta
+aperte uma tecla	press a key	pulsa una tecla
+Salvar atual	Save current	Guardar actual
+Colar código	Paste code	Pegar código
+Nenhum perfil salvo ainda	No saved profile yet	Aún no hay perfiles
+Certeza?	Sure?	¿Seguro?
+Apagar	Delete	Borrar
+Atualizar	Update	Actualizar
+Usar	Use	Usar
+Código	Code	Código
+Digite um nome	Type a name	Escribe un nombre
+Limite de 	Limit of 	Límite de 
+Salvo	Saved	Guardado
+Não deu para salvar	Could not save	No se pudo guardar
+Aplicado	Applied	Aplicado
+Não deu para abrir	Could not open	No se pudo abrir
+Não deu para gerar o código	Could not create the code	No se pudo generar el código
+Código copiado, é só colar e mandar	Code copied, paste and send it	Código copiado, pégalo y envíalo
+Copie um código de perfil antes	Copy a profile code first	Copia antes un código de perfil
+ perfis, apague um	 profiles, delete one	 perfiles, borra uno
+Recebido: toque em Usar no 	Received: tap Use on 	Recibido: toca Usar en 
+média	medium	media
+os dois	both	ambos
+Ícone	Icon	Icono
+Fundo	Background	Fondo
+Texto	Text	Texto
+Borda	Border	Borde
+Sombra do texto	Text shadow	Sombra del texto
+Estilo	Style	Estilo
+Cor	Colour	Color
+Minha cor	My colour	Mi color
+Força da cor	Colour strength	Fuerza del color
+Duração	Duration	Duración
+Só em jogadores	Players only	Solo jugadores
+Espessura	Thickness	Grosor
+Opacidade	Opacity	Opacidad
+Brilho	Glow	Brillo
+Acerto	Hit	Golpe
+Crítico	Critical	Crítico
+Abate	Kill	Baja
+Volume	Volume	Volumen
+Tom	Pitch	Tono
+Variar o tom	Vary pitch	Variar tono
+Opacidade do Click GUI	Click GUI opacity	Opacidad del Click GUI
+Escurecer o jogo	Darken the game	Oscurecer el juego
+médio	medium	medio
+Rótulo	Label	Etiqueta
+Direção	Direction	Dirección
+Bioma	Biome	Bioma
+Coluna	Column	Columna
+Casas decimais	Decimals	Decimales
+Unidade	Unit	Unidad
+Contar subida e queda	Count climb and fall	Contar subida y bajada
+Mostrar o dia	Show the day	Mostrar el día
+Formato	Format	Formato
+Totens	Totems	Tótems
+Maçãs douradas	Golden apples	Manzanas doradas
+Pérolas	Pearls	Perlas
+Flechas	Arrows	Flechas
+Zera após	Reset after	Reiniciar tras
+Posição	Position	Posición
+Partículas	Particles	Partículas
+Segundos	Seconds	Segundos
+Ocultar IP	Hide IP	Ocultar IP
+Botões	Buttons	Botones
+Mouse	Mouse	Ratón
+Espaço	Gap	Espacio
+Ao pressionar	On press	Al pulsar
+Visível	Visible	Visible
+Mostrar	Show	Mostrar
+número	number	número
+Limite	Limit	Límite
+Som	Sound	Sonido
+Piscar	Blink	Parpadeo
+Ordem	Order	Orden
+Piscar no fim	Blink at the end	Parpadear al final
+Vida	Health	Vida
+Armadura e mãos	Armour and hands	Armadura y manos
+Totens usados	Totems used	Tótems usados
+Distância	Distance	Distancia
+Sensibilidade	Sensitivity	Sensibilidad
+Inverter	Invert	Invertir
+Distância máxima	Max distance	Distancia máxima
+sem limite	no limit	sin límite
+Mostrar metros	Show metres	Mostrar metros
+Indicador	Indicator	Indicador
+Nível	Level	Nivel
+Suave	Smooth	Suave
+Mira lenta	Slow aim	Mira lenta
+Intensidade	Intensity	Intensidad
+máxima	maximum	máxima
+Chunks	Chunks	Chunks
+Máximo	Maximum	Máximo
+mínimas	minimal	mínimas
+Graus	Degrees	Grados
+Altura	Height	Altura
+mínimo	minimum	mínimo
+Lados	Sides	Lados
+Escala	Scale	Escala
+Rotação	Rotation	Rotación
+Altura da espada	Sword height	Altura de la espada
+Contorno	Outline	Contorno
+Ponto	Dot	Punto
+Proporção	Ratio	Proporción
+Saturação	Saturation	Saturación
+Mobs	Mobs	Mobs
+Itens	Items	Objetos
+Preenchimento	Fill	Relleno
+Aviso da borda	Border warning	Aviso del borde
+Mostrar no Tab	Show in Tab	Mostrar en Tab
+Ativar em	Enable in	Activar en
+um jogador	singleplayer	un jugador
+Correndo (alternado)	Sprinting (toggled)	Corriendo (alternado)
+Agachado (alternado)	Sneaking (toggled)	Agachado (alternado)

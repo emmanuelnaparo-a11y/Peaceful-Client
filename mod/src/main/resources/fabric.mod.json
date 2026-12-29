@@ -1,0 +1,2 @@
+{"schemaVersion":1,"id":"peaceful","version":"0.6.0","name":"Peaceful","environment":"client","mixins":["peaceful.mixins.json"],
+"entrypoints":{"client":["peaceful.Peaceful"]},"depends":{"minecraft":"1.21.1","fabric-api":"*","java":">=21"}}

@@ -1,0 +1,147 @@
+package peaceful;
+
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.*;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.*;
+import java.util.*;
+
+/** Alvo na hitbox, Kill Effect (Abismo) e Hit Sound. */
+public final class Combat {
+    private record Kill(Vec3d pos, long at, String style, double speed, double size, Echo echo, boolean demo) {}
+    private static final String[] ALL = {"abismo", "raio", "petalas", "buraco", "almas", "laminas", "galaxia", "gelo", "inferno", "glitch"};
+    private static long lastSound;
+    private static final List<Kill> FX = new ArrayList<>();
+    static LivingEntity victim;
+    static long hitAt;
+
+    static void hit(LivingEntity e, boolean crit) {
+        victim = e; hitAt = System.currentTimeMillis();
+        Extra.hit(e);
+        if (Module.HITSOUND.active() && hitAt - lastSound > 60) { lastSound = hitAt; sound(crit ? "crit" : "som"); }
+    }
+
+    /** Toca o som escolhido para "som" (acerto), "crit" ou "abate". */
+    static void sound(String key) {
+        Module m = Module.HITSOUND;
+        String name = m.get(key), tone = m.get("tom");
+        float pitch = tone.equals("grave") ? .8f : tone.equals("agudo") ? 1.25f : 1;
+        if (m.is("var")) pitch *= .95f + (float) Math.random() * .1f;
+        if (name.equals("proprio")) OwnSound.play(pitch, m.number("vol") / 100f);
+        else play(name, pitch, m.number("vol") / 100f);
+    }
+
+    private static void play(String id, float pitch, float volume) {
+        MinecraftClient.getInstance().getSoundManager().play(
+                PositionedSoundInstance.master(SoundEvent.of(Identifier.of("peaceful", id)), pitch, volume));
+    }
+
+    private static void spawn(Vec3d pos, Echo echo, boolean demo) {
+        Module m = Module.KILLFX;
+        String style = m.get("estilo");
+        if (style.equals("sortear")) style = ALL[(int) (Math.random() * ALL.length)];
+        String d = m.get("dur");
+        if (FX.size() == 3) FX.remove(0);
+        FX.add(new Kill(pos, System.currentTimeMillis(), style, d.equals("longa") ? 1 / 1.5 : d.equals("curta") ? 1 / .7 : 1, m.number("tam") / 100.0, echo, demo));
+    }
+
+    /** Botão Testar: o efeito aparece 3 blocos à frente. */
+    static void test(MinecraftClient mc) {
+        if (mc.player == null) return;
+        spawn(mc.player.getPos().add(Vec3d.fromPolar(0, mc.player.getYaw()).multiply(3)), Echo.capture(mc.player), true);
+    }
+
+    private static double length(Kill k) { return (k.style.equals("abismo") ? 2.65 : 3.0) / k.speed; }
+
+    private static Object scene;
+    public static boolean replaces(net.minecraft.entity.Entity entity) {
+        if (FX.isEmpty() || !(entity instanceof PlayerEntity player) || !player.isDead() || !Module.KILLFX.active()) return false;
+        for (Kill k:FX) if (!k.demo && k.echo!=null && k.echo.id==player.getId()) return true;
+        return false;
+    }
+
+    // O pacote pode chegar antes da vida atualizada ou no mesmo tick da remoção.
+    public static void deathNotice(net.minecraft.entity.Entity target) {
+        if (target==null || target!=victim || System.currentTimeMillis()-hitAt>5000) return;
+        if (Module.KILLFX.active() && (!Module.KILLFX.is("players") || victim instanceof PlayerEntity))
+            spawn(victim.getPos(),Echo.capture(victim),false);
+        victim=null;
+        if (Module.HITSOUND.active()) sound("abate");
+    }
+
+    static void tick(MinecraftClient mc) {
+        if (scene!=mc.world) { scene=mc.world; FX.clear(); victim=null; }
+        if (mc.world == null) { victim = null; FX.clear(); return; }
+        if (!FX.isEmpty()) {
+            long now = System.currentTimeMillis();
+            FX.removeIf(f -> (!f.demo && !Module.KILLFX.active()) || (now-f.at)/1000.0 > length(f));
+        }
+        if (victim == null) return;
+        if (System.currentTimeMillis() - hitAt > 5000) victim = null;
+        else if (victim.isDead() || victim.getHealth() <= 0) deathNotice(victim);
+    }
+
+    /** Prévia com a skin local, só com a tela aberta, sem som. */
+    static void preview(DrawContext ctx, int cx, int ground, float alpha) {
+        Module m = Module.KILLFX;
+        long now = System.currentTimeMillis();
+        String style = m.get("estilo"), d = m.get("dur");
+        if (style.equals("sortear")) style = ALL[(int) (now / 5000 % ALL.length)];
+        double speed = d.equals("longa") ? 1 / 1.5 : d.equals("curta") ? 1 / .7 : 1, end = style.equals("abismo") ? 2.65 : 3.0;
+        double t = now % (long) ((end / speed + .4) * 1000) / 1000.0 * speed;
+        if (t >= end) return;
+        var self=MinecraftClient.getInstance().player;
+        if (self!=null) {
+            Echo previewBody=Echo.capture(self);
+            if(previewBody!=null) previewBody.preview(ctx,style,t,cx,ground);
+        }
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(cx, ground, 0);
+        ctx.getMatrices().scale(22, 22, 1);
+        Fx.buf = ctx.getVertexConsumers().getBuffer(RenderLayer.getGui());
+        Fx.mat = ctx.getMatrices().peek().getPositionMatrix();
+        Fx.right = new org.joml.Vector3f(1, 0, 0);
+        Fx.up = new org.joml.Vector3f(0, 1, 0);
+        Fx.ox = Fx.oy = Fx.oz = 0;
+        Fx.sc = m.number("tam") / 100.0; Fx.esp = 1; Fx.al = alpha; Fx.glow = false; Fx.mode = -2; Fx.flat = true;
+        Fx.play(style, t, Math.max(0, Math.min(1, Math.min(t * 4, (end - t) * 2))));
+        Fx.flat = false;
+        ctx.draw();
+        ctx.getMatrices().pop();
+    }
+
+    static void render(WorldRenderContext ctx) {
+        if (ctx.consumers() == null || (FX.isEmpty() && (victim==null || !Module.TARGETRING.active()))) return;
+        Fx.mat = ctx.matrixStack().peek().getPositionMatrix();
+        Vec3d cam = ctx.camera().getPos();
+        long now = System.currentTimeMillis();
+        for (Kill k:FX) if (k.echo!=null) {
+            double age=(now-k.at)*.001*k.speed;
+            k.echo.draw(ctx.consumers(),k.style,age,k.pos.x-cam.x,k.pos.y-cam.y,k.pos.z-cam.z);
+        }
+        Fx.buf = ctx.consumers().getBuffer(RenderLayer.getDebugQuads());
+        Fx.right = ctx.camera().getRotation().transform(new org.joml.Vector3f(1, 0, 0));
+        Fx.up = ctx.camera().getRotation().transform(new org.joml.Vector3f(0, 1, 0));
+        var e = victim;
+        if (Module.TARGETRING.active() && e != null && !e.isInvisible()) {
+            Vec3d p = e.getLerpedPos(ctx.tickCounter().getTickDelta(false)).subtract(cam);
+            Fx.ox = p.x; Fx.oy = p.y; Fx.oz = p.z;
+            Fx.mode = switch (Module.TARGETRING.get("cor")) { case "branco" -> -2f; case "vermelho" -> 0f; case "laranja" -> .07f; case "amarelo" -> .15f; case "verde" -> .33f; case "ciano" -> .5f; case "azul" -> .62f; case "roxo" -> .76f; case "rosa" -> .9f; default -> -1f; };
+            Module r = Module.TARGETRING;
+            Fx.sc = 1; Fx.esp = r.number("esp") / 100.0; Fx.al = r.number("op") / 100.0; Fx.glow = r.is("glow");
+            Fx.play(r.get("estilo"), now % 100000 / 1000.0 * r.number("vel") / 100.0, 1);
+        }
+        for (Kill k : FX) {
+            double t = (now - k.at) / 1000.0 * k.speed, dur = k.style.equals("abismo") ? 2.65 : 3.0;
+            Fx.sc = k.size; Fx.esp = 1; Fx.al = 1; Fx.glow = true; Fx.mode = -2;
+            Fx.ox = k.pos.x - cam.x; Fx.oy = k.pos.y - cam.y; Fx.oz = k.pos.z - cam.z;
+            if (t < dur) Fx.play(k.style, t, Math.max(0, Math.min(1, Math.min(t * 4, (dur - t) * 2))));
+        }
+    }
+}

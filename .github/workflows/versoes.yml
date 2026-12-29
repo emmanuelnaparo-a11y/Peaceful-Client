@@ -1,0 +1,17 @@
+name: Diagnostico - Yarn
+on: workflow_dispatch
+jobs:
+  mappings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir com os mapeamentos
+        run: |
+          set -euo pipefail
+          for v in $(jq -r '.[]' versions.json); do
+            git clone -q --branch "$v" --single-branch --depth 1 https://github.com/FabricMC/yarn.git "yarn/$v"
+            test -d "yarn/$v/mappings"
+          done
+          python3 mod/conferir.py yarn | tee yarn-atual.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: relatorio-yarn, path: yarn-atual.txt }
