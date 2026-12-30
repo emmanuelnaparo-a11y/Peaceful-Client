@@ -11,6 +11,36 @@ static double sc=1,esp=1,al=1; static boolean glow=true,flat;
 static void cor(double h){ if(mode==-2){tr=tg=tb=1;return;} int v=java.awt.Color.HSBtoRGB((float)(mode<0?h:mode),.75f,1); tr=(v>>16&255)/255.0; tg=(v>>8&255)/255.0; tb=(v&255)/255.0; }
 static void bola(double x,double y,double z,double s,double h){ cor(h); dot(x,y,z,s,1,1); dot(x-s*.25,y+s*.3,z,s*.3,2,.9); }
 static void play(String n,double t,double f){tr=tg=tb=1; switch(n){case "abismo" -> abismo(t,f);case "raio" -> raio(t,f);case "petalas" -> petalas(t,f);case "buraco" -> buraco(t,f);case "almas" -> almas(t,f);case "laminas" -> laminas(t,f);case "galaxia" -> galaxia(t,f);case "orbita" -> orbita(t,f);case "anel" -> anel(t,f);case "quadrado" -> quadrado(t,f);case "losango" -> losango(t,f);case "espiral" -> espiral(t,f);case "bolinha" -> bolinha(t,f);case "trio" -> trio(t,f);case "atomo" -> atomo(t,f);case "sobe" -> sobe(t,f);case "vagalumes" -> vagalumes(t,f);case "gelo" -> gelo(t,f);case "inferno" -> inferno(t,f);case "glitch" -> glitch(t,f);default -> {}}}
+static void finish(String style,double t,double fade){
+    // A shock wave followed by trails that converge or disperse with the body.
+    double hue=switch(style){
+        case "inferno" -> .055; case "petalas" -> .94; case "laminas" -> .99;
+        case "raio","gelo" -> .55; case "almas" -> .46; case "glitch" -> .34;
+        case "galaxia" -> .75; default -> .69;
+    };
+    boolean inward=style.equals("abismo")||style.equals("buraco");
+    double burst=min(1,t/.82), radius=1.24*(1-pow(1-burst,3));
+    float prev=mode; mode=-1;
+    if(burst<1)for(int i=0;i<80;i++){
+        double a=i*PI/40;
+        cor(hue+.065*sin(a*3-t*6));
+        dot(radius*cos(a),.055+.045*sin(4*a+t*6),radius*sin(a),.045-.022*burst,1,fade*(1-burst));
+    }
+    for(int i=0;i<34;i++){
+        double u=(t-(i%7)*.105)/(1.45+.09*(i%8));
+        if(u<=0||u>=1)continue;
+        cor(hue+.036*sin(i*7+t*2));
+        for(int j=0;j<5;j++){
+            double v=max(0,u-j*.013), a=i*2.39996+v*(inward?5:1.5)+.16*sin(v*6+i);
+            double r=inward?(1-v)*.96:.12+(.54+.09*(i%5))*(1-pow(1-v,3));
+            double y=inward?(1-v)*(1.6+.3*sin(i)):.18+v*(1.3+.29*(i%6))+.22*sin(PI*v*2+i);
+            double light=sin(PI*v)*fade*(1-j*.19);
+            dot(r*cos(a),y,r*sin(a),.034*(1-j*.14),1,light);
+            if(j==0)dot(r*cos(a),y,r*sin(a),.013,2,light);
+        }
+    }
+    mode=prev;tr=tg=tb=1;
+}
 static void dot(double x,double y,double z,double s,double c,double a){
  if(s<=0||a<=0)return; disc(x,y,z,s*esp,c,a*al); if(c>.5&&glow)disc(x,y,z,s*esp*2.2,c,a*al*.18);}
 static void disc(double x,double y,double z,double s,double c,double a){

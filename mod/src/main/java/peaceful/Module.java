@@ -110,6 +110,7 @@ public enum Module {
     DESIGN("HUD Studio", "HUD", "Tema, fonte e animação", false, 0f, 0.71f),
     AUTOHUD("HUD Profiles", "HUD", "Layout automático por servidor", false, 1f, 0.758f),
     PHYSICS("Item Physics", "Visual", "Giro no ar e repouso no chão", false, 0,0),
+    HANDGLOW("Hand Glow", "Visual", "Brilho nas mãos em primeira pessoa e F5", false, 0,0),
     GLINT("Custom Glint", "Visual", "Cor e animação do encantamento", false, 0,0),
     INVPHOTO("Custom Inventory", "Visual", "Fundo do inventário com foto", false, 0,0),
     BAG("Inventory HUD", "HUD", "Mochila na tela", false, 1,.62f),
@@ -178,7 +179,7 @@ public enum Module {
                 case ARMOR -> { m.opt("num", "Mostrar", "número", "%"); m.opt("dirx", "Posição", "vertical", "horizontal"); }
                 case ARMORWARN -> { m.opt("limit", "Limite", "15%", "25%", "10%", "5%"); m.opt("sound", "Som", yes); m.opt("blink", "Piscar", yes); }
                 case POTIONS -> { m.opt("order", "Ordem", "tempo", "nome"); m.opt("blink", "Piscar no fim", yes); }
-                case TARGET -> { m.opt("time", "Visível", "3 s", "5 s", "10 s"); m.opt("hp", "Vida", yes); m.opt("arm", "Armadura e mãos", yes); m.opt("tot", "Totens usados", yes); m.opt("range", "Distância", yes); }
+                case TARGET -> { m.opt("time", "Visível", "3 s", "5 s", "10 s"); m.opt("hp", "Vida", yes); m.opt("arm", "Armadura e mãos", yes); m.opt("tot", "Totens", yes); m.opt("range", "Distância", yes); }
                 case FREELOOK -> { m.opt("sens", "Sensibilidade", "100%", "150%", "50%"); m.opt("invert", "Inverter", no); }
                 case WAYPOINTS -> { m.opt("max", "Distância máxima", "sem limite", "100 m", "500 m", "2000 m"); m.opt("meters", "Mostrar metros", yes);
                     m.opt("wtam", "Tamanho", "100%", "150%", "75%"); m.opt("wtom", "Tom", "branco", "cinza", "preto"); m.opt("wfundo", "Fundo", yes); }
@@ -212,6 +213,19 @@ public enum Module {
                 case FRAMES -> m.opt("side","Posição","alto","baixo");
                 case SMOOTHSLOT -> {m.opt("duration","Duração","140 ms","80 ms","220 ms","350 ms");m.opt("look","Estilo","Frame","Line","Glow");m.axis("hue","Minha cor",0,359,205);}
                 case PHYSICS -> m.opt("spin","Velocidade","100%","50%","150%","200%");
+                case HANDGLOW -> {
+                    m.opt("style","Estilo","Neon","Plasma","Aurora","Inferno","Pulse","Spark");
+                    m.opt("palette","Cor","Cyan / Pink","Lime","Ice","Violet","Rainbow","Custom");
+                    m.axis("hue","Minha cor",0,359,105);
+                    m.axis("hue2","Segunda cor",0,359,178);
+                    m.axis("power","Intensidade","%",20,220,115);
+                    m.axis("radius","Tamanho","%",50,200,115);
+                    m.axis("speed","Velocidade","%",0,200,100);
+                    m.opt("first","Primeira pessoa",yes);
+                    m.opt("third","Terceira pessoa",yes);
+                    m.opt("items","Com item na mão",yes);
+                    m.opt("side","Mãos","Ambas","Direita","Esquerda");
+                }
                 case GLINT -> {m.axis("hue","Minha cor",0,359,282);m.opt("speed","Velocidade","100%","150%","200%");m.opt("power","Intensidade","100%","60%","140%");m.opt("rainbow","Rainbow",no);}
                 case INVPHOTO -> {m.opt("photo","Foto",yes);m.opt("opacity","Opacidade","85%","100%","65%","40%","20%");m.opt("mix","Força da foto","65%","35%","85%","100%");m.opt("border","Borda",yes);m.axis("hue","Minha cor",0,359,210);}
                 case BAG -> {m.opt("bar","Hotbar",no);m.opt("count","Quantidade",yes);m.opt("empty","Espaços vazios",yes);}
@@ -278,7 +292,16 @@ public enum Module {
     static java.util.function.IntSupplier place = () -> 0;
 
     /** Ligado e permitido no lugar atual. Nos menus vale só o ligado. */
+    // Preserve ordinal IDs for previously saved bindings and profiles.
+    boolean retired() {
+        return switch(this) {
+            case RECAP, COMBOTIME, LASTDEATH, TAG, ANNOUNCE, FOCUS, DIRECTION, STREAMER,
+                 TRAIL, SKY, AURA, STEPS, LIFE, CAPESTUDIO -> true;
+            default -> false;
+        };
+    }
     public boolean active() {
+        if (retired()) return false;
         if (!on) return false;
         int when = values.get("when");
         if (when == 0) return true;
@@ -348,7 +371,7 @@ public enum Module {
         return ordinal() < RENDERDIST.ordinal() && switch (name()) { case "FREELOOK", "ZOOM", "BRIGHT", "WAYPOINTS", "ONLINE", "MENUS", "THEMES", "TARGETRING", "KILLFX", "HITSOUND", "KILLSOUND", "POPTWEAKS" -> false; default -> true; };
     }
 
-    void toggle() {
+    void toggle() { if(retired())return;
         on = !on;
         Pulse.message(Lang.t(title) + (on ? "  ·  ON" : "  ·  OFF"));
         if (!on) return;

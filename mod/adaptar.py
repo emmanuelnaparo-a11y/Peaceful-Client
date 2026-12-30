@@ -687,3 +687,33 @@ _drop.write_text(_s,'utf8')
 if _pv<(1,21,6):
     _count="text(ctx,amount,ix+16-width(amount),iy+9,color);"
     troca("Hud.java",_count,"ctx.getMatrices().push(); ctx.getMatrices().translate(0,0,300); "+_count+" ctx.getMatrices().pop();")
+
+def adapt_handglow(folder,v):
+    for name in ['HandGlow','HandGlowFeature','mixin/GlowArmMixin','mixin/GlowItemMixin']:
+        path=folder/(name+'.java')
+        code=path.read_text('utf8')
+        if v==(1,19,2):
+            code=code.replace('org.joml.Matrix4f','net.minecraft.util.math.Matrix4f')
+        if v<(1,21):
+            code=code.replace('min(1f,alpha*power));','min(1f,alpha*power)).next();')
+        if v<(1,19,4):
+            code=code.replace('ModelTransformationMode;', 'ModelTransformation$Mode;').replace('ModelTransformationMode mode','ModelTransformation.Mode mode')
+        if v>=(1,21,2):
+            code=code.replace('net/minecraft/client/render/model/json/ModelTransformationMode','net/minecraft/item/ModelTransformationMode').replace('net.minecraft.client.render.model.json.ModelTransformationMode','net.minecraft.item.ModelTransformationMode')
+            code=code.replace('net.minecraft.client.network.AbstractClientPlayerEntity player,ModelPart arm,ModelPart sleeve','net.minecraft.util.Identifier skin,ModelPart arm,boolean sleeve')
+            code=code.replace('AbstractClientPlayerEntity,PlayerEntityModel<AbstractClientPlayerEntity>', 'net.minecraft.client.render.entity.state.PlayerEntityRenderState,PlayerEntityModel')
+            code=code.replace('AbstractClientPlayerEntity state,','net.minecraft.client.render.entity.state.PlayerEntityRenderState state,').replace('float limb,float stride,float delta,float progress,float yaw,float pitch','float yaw,float pitch').replace('state!=mc.player','state.id!=mc.player.getId()')
+        if v>=(1,21,5):
+            code=code.replace('arm.rotate(matrices);','arm.applyTransform(matrices);').replace('ModelTransformationMode;Z','ItemDisplayContext;').replace('ModelTransformationMode mode,boolean left,','ItemDisplayContext mode,')
+        if v>=(1,21,9):
+            code=code.replace('net.minecraft.client.render.VertexConsumerProvider','net.minecraft.client.render.command.OrderedRenderCommandQueue').replace('net/minecraft/client/render/VertexConsumerProvider','net/minecraft/client/render/command/OrderedRenderCommandQueue').replace('VertexConsumerProvider buffers','OrderedRenderCommandQueue buffers')
+            code=code.replace('new HandGlow(matrices.peek().getPositionMatrix(),buffers.getBuffer(RenderLayer.getLightning()),left,first,grip).emit();','buffers.submitCustom(matrices,RenderLayer.getLightning(),(entry,out)->new HandGlow(entry.getPositionMatrix(),out,left,first,grip).emit());')
+            code=code.replace('var model=getContextModel();','var model=getContextModel(); model.setAngles(state);')
+        if v>=(1,21,11):
+            code=code.replace('RenderLayer.getLightning()', 'net.minecraft.client.render.RenderLayers.lightning()')
+        path.write_text(code,'utf8')
+adapt_handglow(J,_pv)
+
+if _n<(1,20,3):
+    troca("Totems.java",'var score=board.getScore(p,objective);','var score=board.playerHasObjective(p.getEntityName(),objective)?board.getPlayerScore(p.getEntityName(),objective):null;')
+if _n>=(1,21,9): troca("Totems.java","p.getScoreboard()","MinecraftClient.getInstance().world.getScoreboard()")

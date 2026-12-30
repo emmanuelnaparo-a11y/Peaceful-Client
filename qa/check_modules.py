@@ -15,7 +15,14 @@ with tempfile.TemporaryDirectory() as temp:
   lines=sp.check_output(['java','-ea','-Dstdout.encoding=UTF-8','-cp',temp+os.pathsep+str(jar),'peaceful.Audit'],encoding='utf8').splitlines()
   with zipfile.ZipFile(jar) as z:
    assert json.loads(z.read('fabric.mod.json'))['depends']['minecraft']==v
-   assert len(lines)==115
+   assert len(lines)==102
+   assert b'pf_totems' in z.read('peaceful/Totems.class')
+   assert b'remaining' in z.read('peaceful/Hud.class')
+   assert b'peaceful/Media' in z.read('peaceful/mixin/MouseMixin.class')
+   assert b'GetTimelineProperties' in z.read('assets/peaceful/media.txt')
+   assert b'finish' in z.read('peaceful/Combat.class')
+   assert b'TARGETRING' in z.read('peaceful/ClickGui.class')
+   assert b'listFiles' in z.read('peaceful/Inventario.class')
    assert b'ClickGui' in z.read('peaceful/ClickGui.class')
    hud=z.read('peaceful/Hud.class')
    assert b'peaceful/Duel' in hud and b'Combat HUD' in z.read('peaceful/Module.class'),v
@@ -31,6 +38,11 @@ with tempfile.TemporaryDirectory() as temp:
    assert b'PHYSICS' in z.read('peaceful/mixin/DropMixin.class'),v
    assert b'peaceful/Benchmark' in z.read('peaceful/Peaceful.class'),v
    assert b'GLINT' in z.read('peaceful/Inventario.class') and b'INVPHOTO' in z.read('peaceful/Inventario.class'),v
+   assert b'HANDGLOW' in z.read('peaceful/HandGlow.class')
+   assert b'HandGlowFeature' in z.read('peaceful/Peaceful.class')
+   for hook in ['GlowArmMixin','GlowItemMixin']:
+    assert hook in json.loads(z.read('peaceful.mixins.json'))['client']
+    assert b'peaceful/HandGlow' in z.read('peaceful/mixin/'+hook+'.class')
    resources=set(z.namelist())
    symbols={}
    for name in resources:

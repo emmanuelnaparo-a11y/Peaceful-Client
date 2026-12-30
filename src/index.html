@@ -184,8 +184,8 @@ body:is([data-tema=aurora],[data-tema=brasa],[data-tema=noite]) #bg:after{conten
 <img class="seal in" style="--d:.3s" src="img/sigla.png" alt="">
 <section id="home" class="v"><h1 class="in" style="--d:.45s">PEACEFUL</h1><div class="line in" style="--d:.6s"></div><div class="in" style="--d:.75s"><button class="play"><span>JOGAR</span></button><p id="cur"></p><div id="prog"><div class="now"><span></span><small></small></div><div class="bar"><i></i></div><ol><li>Java</li><li>Fabric</li><li>Arquivos</li><li>Jogo</li></ol><button class="btn" id="cancel">Cancelar</button></div><div id="err"><pre></pre><button class="btn" id="copy">Copiar erro</button></div></div></section>
 <button id="acc" class="in" style="--d:.5s">Entrar com Microsoft</button>
-<section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
-<dialog id="dlg"><h2 id="dt"></h2><label class="foto" id="prev" title="Escolher foto"></label><input type="file" id="file" accept="image/*" hidden><input id="nm" placeholder="Nome da instância" maxlength="32"><select id="ver"></select><select id="ram"></select><div id="manut"><button class="btn" id="rep">Reparar instância</button><button class="btn" id="ver1">Diagnóstico</button><button class="btn" id="vlog">Ver registro</button><button class="btn" id="dup">Duplicar</button><button class="btn" id="bkp">Fazer backup</button><button class="btn" id="rst">Restaurar backup</button><button class="btn" id="imp">Importar pasta</button><button class="btn" id="pexp">Exportar perfil</button><button class="btn" id="pimp">Importar perfil</button></div><div id="diag" style="max-height:170px;overflow:auto"></div><div class="acts"><button class="btn" id="nofoto">Tirar foto</button><button class="btn" id="fechar">Cancelar</button><button class="btn" id="add">Salvar</button></div></dialog>
+<section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><button id="importCode" class="btn">Import Profile</button><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
+<dialog id="dlg"><h2 id="dt"></h2><label class="foto" id="prev" title="Escolher foto"></label><input type="file" id="file" accept="image/*" hidden><input id="nm" placeholder="Nome da instância" maxlength="32"><select id="ver"></select><select id="ram"></select><div id="manut"><button class="btn" id="shareCode">Copy Profile Code</button><button class="btn" id="rep">Reparar instância</button><button class="btn" id="ver1">Diagnóstico</button><button class="btn" id="vlog">Ver registro</button><button class="btn" id="dup">Duplicar</button><button class="btn" id="bkp">Fazer backup</button><button class="btn" id="rst">Restaurar backup</button><button class="btn" id="imp">Importar pasta</button><button class="btn" id="pexp">JSON ↑</button><button class="btn" id="pimp">JSON ↓</button></div><div id="diag" style="max-height:170px;overflow:auto"></div><div class="acts"><button class="btn" id="nofoto">Tirar foto</button><button class="btn" id="fechar">Cancelar</button><button class="btn" id="add">Salvar</button></div></dialog>
 <dialog id="painel98"><h2></h2><article></article><form method="dialog"><button class="btn">Fechar</button></form></dialog>
 <dialog id="dlog"><h2>REGISTRO</h2><pre></pre><div class="acts"><button class="btn" id="lcopy">Copiar</button><button class="btn" id="lfechar">Fechar</button></div></dialog>
 <dialog id="dmods"><h2>MODS</h2><div id="mods"></div><div class="acts"><button class="btn" id="fmods">Fechar</button></div></dialog>
@@ -230,7 +230,7 @@ setTimeout(()=>$('#ola').classList.add('v'),2100)}
 function skip(){if($('#gate').classList.contains('fora')===false)return;clearTimeout(timer);$('#intro').classList.add('off');document.body.classList.add('on')}
 $('#intro').onclick=skip;onkeydown=e=>{if(e.key=='Escape')skip()};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('v');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('v'),4000)}
-function go(p){document.querySelectorAll('section').forEach(s=>s.classList.toggle('v',s.id==p));document.body.classList.toggle('browse',p=='explore');document.body.classList.toggle('other',p!='home');document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',b.dataset.p==p);if(b.dataset.p==p)$('nav i').style.transform=`translateX(${i*84}px)`})}
+function go(p){if(p==="inst")window.profileLabels?.();document.querySelectorAll('section').forEach(s=>s.classList.toggle('v',s.id==p));document.body.classList.toggle('browse',p=='explore');document.body.classList.toggle('other',p!='home');document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',b.dataset.p==p);if(b.dataset.p==p)$('nav i').style.transform=`translateX(${i*84}px)`})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{go(b.dataset.p);if(b.dataset.p=='explore')find();if(b.dataset.p=='cfg'){padrao=false;telaCfg(true)}});
 const api=window.peace;let S={instances:[]},sel,busy=false;try{sel=localStorage.sel}catch{}
 const el=(t,c,x)=>{const e=document.createElement(t);e.className=c||'';e.textContent=x||'';return e};
@@ -247,7 +247,7 @@ t.append(el('b','',i.name),el('small','',i.version));d.append(capa(i.foto,i.name
 if(s.error)toast(s.error)}
 // ajustes: cada escolha é salva na hora
 let aba=0,padrao=false;const CATS=['Geral','Jogo','Java','Sobre','Recursos'];
-function cfg(c){if(!c)return;window.peaceLanguage?.(c.idioma);S.cfg=c;document.body.dataset.tema=c.tema||'original';if($('#cfg').classList.contains('v'))telaCfg()}
+function cfg(c){if(!c)return;window.peaceLanguage?.(c.idioma);S.cfg=c;window.profileLabels?.();document.body.dataset.tema=c.tema||'original';if($('#cfg').classList.contains('v'))telaCfg()}
 const salvar=async(k,v)=>{cfg(await api.cfg({k,v}));toast('Salvo')};
 function linha(titulo,texto,botoes){const d=el('div','op'),t=el('div'),a=el('div','esc');t.append(el('b','',titulo),el('small','',texto));
   for(const[nome,on,fn]of botoes){const b=el('button','btn'+(on?' on':''),nome);b.onclick=()=>fn(b);a.append(b)}d.append(t,a);return d}
@@ -440,4 +440,6 @@ const P=Array.from({length:30},()=>({x:R(),y:R(),z:.3+R(),a:R()*6}));
 for(const p of P){p.y=(p.y+p.z*.0006)%1;p.x=(p.x+.0003*p.z+Math.sin(t/1400+p.a)*.0004)%1;g.globalAlpha=p.z*.4;g.globalAlpha=p.z>1.15?.35:p.z*.65;petal(g,p.x*c.width,p.y*c.height,p.z*p.z*6,p.a+t/1300,t/600+p.a)}
 requestAnimationFrame(loop)})(0);
 if(api)conferir();else porta('entrar');
-</script></html>
+</script>
+<dialog id="profileDialog"></dialog>
+<script src="shareUI.js"></script></html>

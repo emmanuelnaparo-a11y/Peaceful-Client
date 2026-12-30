@@ -126,6 +126,7 @@ final class ProfileCode {
             if (line.startsWith("@mover ")) { Movable.load(line); continue; }
             Entry e = parse(line);
             if (e == null) continue;
+            if(e.m.retired())continue;
             e.m.on = e.on;
             e.m.scale = e.scale;
             e.m.px = e.x;

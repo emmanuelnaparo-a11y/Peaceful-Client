@@ -37,6 +37,7 @@ def troca(J, arq, a, b):
 def jogo(J, n):
     m='mixin/MouseMixin.java'
     troca(J,m,'long window, int button, int action, int mods, CallbackInfo ci','long window, net.minecraft.client.input.MouseInput input, int action, CallbackInfo ci')
+    troca(J,m,'Media.click(button)','Media.click(input.button())')
     troca(J,m,'Game.click(button)','Game.click(input.button())')
     for arq,a in (('Waypoints.java','p.getPos()'),('Combat.java','mc.player.getPos()'),('Combat.java','victim.getPos()'),('World.java','e.getPos()')):
         troca(J,arq,a,a.replace('getPos','getEntityPos'))

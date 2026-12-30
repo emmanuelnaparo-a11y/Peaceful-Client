@@ -237,3 +237,53 @@ rota('studio',async(_,{action,id,month,name})=>{
    return 'OK • '+path.basename(f)
  });
 });
+
+const share=require('./shareProfile')
+let pendingProfile
+rota('shareProfile',async(_,req)=>{
+ if(game||copiando)return {error:'busy'}
+ copiando=true
+ try{
+  const dir=path.join(app.getPath('userData'),'game','instances')
+  const filters=[{name:'Peaceful Profile',extensions:['txt']}]
+  if(req.op==='clear'){pendingProfile=null;return {}}
+  if(req.op==='new'||req.op==='read'||req.op==='file'){
+   pendingProfile=null
+   let code=req.code
+   if(req.op==='new'){
+    const i=list().find(i=>i.id===req.id)
+    if(!i)throw Error('invalid')
+    code=await share.create(path.join(dir,i.id),i,req.offline===true)
+   }
+   if(req.op==='file'){
+    const d=await dialog.showOpenDialog(win,{filters,properties:['openFile']})
+    if(d.canceled)return {cancel:true}
+    if(fs.statSync(d.filePaths[0]).size>=130*1024*1024)throw Error('large')
+    code=await fs.promises.readFile(d.filePaths[0],'utf8')
+   }
+   const p=share.decode(code),key=require('crypto').randomUUID()
+   pendingProfile={key,code,output:req.op==='new'}
+   return {key,name:p.name,version:p.version,ram:Math.min(maxRam,Math.max(2,Math.round(p.ram))),len:code.length,
+    files:p.files.map(([k,n])=>share.dirs[k]+'/'+n),embedded:p.files.filter(a=>a[0]!==3&&a.length===5).length}
+  }
+  const entry=pendingProfile
+  if(!entry||entry.key!==req.key)throw Error('invalid')
+  if(req.op==='install'&&!entry.output){
+   const selectedId=await share.install(dir,share.decode(entry.code),maxRam,i=>write([...list(),i]))
+   pendingProfile=null
+   return {state:state(),selectedId}
+  }
+  if(req.op==='copy'&&entry.output){
+   require('electron').clipboard.writeText(entry.code)
+   return {ok:true}
+  }
+  if(req.op==='save'&&entry.output){
+   const d=await dialog.showSaveDialog(win,{filters,defaultPath:'Peaceful-Profile.txt'})
+   if(d.canceled)return {cancel:true}
+   await fs.promises.writeFile(d.filePath,entry.code)
+   return {ok:true}
+  }
+  return {error:'invalid'}
+ }catch(e){return {error:['network','large','invalid'].includes(e.message)?e.message:req.op==='install'?'network':'invalid'}}
+ finally{copiando=false}
+})

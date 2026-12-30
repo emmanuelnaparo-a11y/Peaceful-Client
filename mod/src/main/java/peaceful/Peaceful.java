@@ -36,6 +36,7 @@ public class Peaceful implements ClientModInitializer {
         net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(context ->
                 Guarda.models().forEach(n -> context.addModels(Guarda.id(n))));
         Waypoints.load();
+        HandGlowFeature.register();
         MenuFx.register();
         KeyBinding menu = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT), zoom = key("zoom", GLFW.GLFW_KEY_C),
                 look = key("freelook", GLFW.GLFW_KEY_LEFT_ALT), mark = key("waypoint", GLFW.GLFW_KEY_B);
@@ -53,6 +54,7 @@ public class Peaceful implements ClientModInitializer {
             Game.tick(mc, zoom.isPressed(), look.isPressed());
             Visual.tick(mc);
             Inventario.glint(mc);
+            if(mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen) Inventario.watch(mc);
             World.tick(mc);
             Arena.tick(mc);
             Combat.tick(mc);
@@ -109,6 +111,7 @@ public class Peaceful implements ClientModInitializer {
     static List<String> lines() {
         List<String> lines = new ArrayList<>();
         for (Module m : Module.values()) {
+            if(m.retired())continue;
             StringBuilder b = new StringBuilder(m.name() + " " + m.on + " " + m.fav + " " + m.hotkey + " " + m.scale + " " + m.px + " " + m.py);
             m.values.forEach((k, v) -> b.append(' ').append(k).append('=').append(v));
             lines.add(b.toString());
@@ -128,7 +131,7 @@ public class Peaceful implements ClientModInitializer {
             if (line.startsWith("@mover ")) { Movable.load(line); continue; }
             String[] v = line.split(" ");
             try {
-                Module m = Module.valueOf(v[0]);
+                Module m = Module.valueOf(v[0]); if(m.retired()) continue;
                 // formato da etapa 5: nome ligado rótulo fundo 24h extra tamanho x y
                 boolean old = v.length == 9 && !v[8].contains("=") && (v[3].equals("true") || v[3].equals("false"));
                 m.on = Boolean.parseBoolean(v[1]);

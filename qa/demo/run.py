@@ -3,13 +3,18 @@ import json,os,sys,shutil,subprocess as sp,zipfile
 import tempfile
 root=Path(__file__).resolve().parent
 case=sys.argv[1]
-assert case in ("legacy","combat","modern","plus")
+assert case in ("legacy","combat","modern","plus","glow","player")
 v="1.21.1" if case=="modern" else "1.19.2"
 g=Path(sys.argv[2]).resolve()
 jar=Path(sys.argv[3]).resolve()
+if case in ("glow","player"):v=jar.stem.removeprefix("peaceful-")
 assert jar.name=="peaceful-"+v+".jar"
 dest=Path(tempfile.mkdtemp(prefix="peaceful-demo-"))
 print(dest,flush=True)
+if case=="player":
+ folder=dest/'config/peaceful'
+ folder.mkdir(parents=True)
+ shutil.copyfile(root.parents[1]/'src/img/fundo.png',folder/'inventory.png')
 d=dest/'mods'
 d.mkdir(exist_ok=True,parents=True)
 shutil.copyfile(jar,d/'peaceful.jar')
@@ -41,6 +46,15 @@ with (dest/'test.log').open('w') as f:
  print(r.returncode)
 
 log=(dest/"test.log").read_text("utf8",errors="replace")
+if case=="player":
+ assert r.returncode==0 and "PLAYER COMPLETE" in log, dest
+ for name in ("inventory","music","142","167","185","204"):
+  assert (dest/"screenshots"/("player-"+name+".png")).is_file()
+ sys.exit()
+if case=="glow":
+ assert r.returncode==0 and "GLOW COMPLETE" in log, dest
+ assert all((dest/"screenshots"/f"glow-{i}.png").exists() for i in range(15))
+ sys.exit()
 assert r.returncode==0 and "WORLD COMPLETE" in log, dest
 if case=="plus":assert "CREDITS OK" in log and (dest/"config/peaceful-bench.tsv").is_file()
 elif case=="legacy":assert log.count("LEGACY VERIFIED")==2

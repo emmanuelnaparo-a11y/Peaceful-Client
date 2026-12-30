@@ -13,15 +13,22 @@ public final class Inventario {
     private static String escolha() { return Module.THEMES.active()?Module.THEMES.get("inv"):"original"; }
     private static String lastPhoto="";
     private static final java.io.File folder=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("peaceful").toFile();
+    private static int ticks;
+    static void watch(MinecraftClient mc){
+        if(Module.INVPHOTO.active() && ++ticks%15==0) aplicar(mc);
+    }
     private static java.io.File photo(){
-        for(String ext:new String[]{"png","jpg","jpeg"}){
-            var f=new java.io.File(folder,"inventory."+ext);
-            if(f.isFile())return f;
-        }
-        return null;
+        var files=folder.listFiles(f -> {
+            String n=f.getName().toLowerCase(java.util.Locale.ROOT);
+            return f.isFile()&&!n.equals("elytra.png")&&!n.equals("cape.png")&&!n.equals("capa.png")
+                    &&(n.endsWith(".png")||n.endsWith(".jpg")||n.endsWith(".jpeg"));
+        });
+        if(files==null)return null;
+        return java.util.Arrays.stream(files).max(java.util.Comparator.comparingLong(java.io.File::lastModified)
+            .thenComparing(java.io.File::getName)).orElse(null);
     }
     private static java.awt.image.BufferedImage crop(java.io.File f,int w,int h) throws Exception {
-        if(f==null||f.length()>24000000)return null;
+        if(f==null||f.length()>24000000)throw new java.io.IOException("Photo too large");
         try(var in=javax.imageio.ImageIO.createImageInputStream(f)){
             var reader=javax.imageio.ImageIO.getImageReaders(in).next();
             try{
@@ -127,7 +134,7 @@ public final class Inventario {
         String cor = escolha();
         var mod=Module.INVPHOTO;
         var file=mod.active()&&mod.is("photo")?photo():null;
-        String key=mod.active()?mod.number("opacity")+":"+mod.number("mix")+":"+(file==null?"":file.getName()+file.lastModified()):"";
+        String key=mod.active()?mod.number("opacity")+":"+mod.number("mix")+":"+(file==null?"":file.getName()+":"+file.length()+":"+file.lastModified()):"";
         if(cor.equals(aplicada)&&key.equals(lastPhoto))return;
         boolean onlyInventory=cor.equals(aplicada);
         lastPhoto=key;

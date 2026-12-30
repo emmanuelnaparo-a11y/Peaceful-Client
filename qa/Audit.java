@@ -5,6 +5,7 @@ public class Audit {
  public static void main(String[] args) {
   var titles=new HashSet<String>();
   for(Module m:Module.values()){
+   if(m.retired()){m.on=true;assert !m.active();m.on=false;continue;}
    assert titles.add(m.title):m;
    assert !m.about.isBlank()&&!m.category.isBlank();
    assert !Lang.t(m.about).equals(m.about):m.about;

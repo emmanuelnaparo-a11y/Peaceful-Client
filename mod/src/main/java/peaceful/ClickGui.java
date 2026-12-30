@@ -86,7 +86,7 @@ public class ClickGui extends Screen {
         if (filtered != null && language.equals(lastLanguage) && tab.equals(lastTab) && q.equals(lastQuery)) return filtered;
         lastQuery=q; lastTab=tab;lastLanguage=language;
         return filtered=Arrays.stream(Module.values())
-                .filter(m -> m != Module.THEMES && (tab.equals("Todos") || m.category.equals(tab))) // o tema fica nas Configurações
+                .filter(m -> !m.retired() && m != Module.THEMES && (tab.equals("Todos") || m.category.equals(tab))) // o tema fica nas Configurações
                 .filter(m -> (m.title.toLowerCase().contains(q) || Lang.t(m.title).toLowerCase().contains(q)))
                 .sorted(Comparator.comparing((Module m) -> !m.fav)).toList();
     }
@@ -240,7 +240,7 @@ public class ClickGui extends Screen {
         if (list.isEmpty()) center(ctx, "Nenhum módulo com esse nome", x + w / 2 + shift, y + up + h / 2, 0xFFA9AFAD, MEDIUM);
     }
 
-    private int top() { return picked == Module.KILLFX ? 134 : shown != null && picked != null && (picked.isHud() || picked == Module.CROSSHAIR) ? 100 : 46; }
+    private int top() { return (picked == Module.KILLFX || picked == Module.TARGETRING) ? 134 : shown != null && picked != null && (picked.isHud() || picked == Module.CROSSHAIR) ? 100 : 46; }
 
     /** {id, nome}. id "#" é título de seção. */
     private final java.util.Map<Module,List<String[]>> cachedRows = new java.util.EnumMap<>(Module.class);
@@ -358,12 +358,12 @@ public class ClickGui extends Screen {
     private void options(DrawContext ctx, int mx, int my, int shift) {
         Module m = shown;
         int rx = x + 12 + shift, rw = w - 24;
-        if (m == Module.KILLFX) {
+        if (m == Module.KILLFX || m == Module.TARGETRING) {
             int by = y + up + 44;
             round(ctx, rx, by, rw, 84, 10, 0x24FFFFFF);
             text(ctx, "Prévia", rx + 8, by + 5, 0xFF7C8280, MEDIUM);
             ctx.enableScissor(Math.round(rx * k), Math.round(by * k), Math.round((rx + rw) * k), Math.round((by + 84) * k));
-            Combat.preview(ctx, rx + rw / 2, by + 74, fade);
+            Combat.preview(m, ctx, rx + rw / 2, by + 74, fade);
             ctx.disableScissor();
         } else if (m == Module.CROSSHAIR) {
             round(ctx, rx, y + up + 44, rw, 50, 10, 0x50000000);

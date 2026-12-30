@@ -21,6 +21,14 @@ for v in versions:
         java=root/"src/main/java/peaceful"
         assets=root/"src/main/resources/assets"
         version=tuple(map(int,v.split(".")))
+        glow=(java/'HandGlow.java').read_text('utf8')
+        feature=(java/'HandGlowFeature.java').read_text('utf8')
+        assert ('submitCustom' in glow)==(version>=(1,21,9))
+        assert ('arm.applyTransform' in glow)==(version>=(1,21,5))
+        assert ('state.id' in feature)==(version>=(1,21,2))
+        assert 'HandGlowFeature.register()' in (java/'Peaceful.java').read_text('utf8')
+        assert 'GlowArmMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
+        assert 'GlowItemMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
         assert (java/'Match.java').is_file()
         assert 'peaceful$feed' in (java/'mixin/TotemMixin.java').read_text('utf8')
         assert 'DropMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')

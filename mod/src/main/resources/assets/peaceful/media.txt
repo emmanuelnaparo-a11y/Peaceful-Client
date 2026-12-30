@@ -16,8 +16,8 @@ $last=''
 while($null -ne ($cmd=[Console]::ReadLine())){
  try{
   $s=$mgr.GetSessions()|Where-Object {$_.SourceAppUserModelId -like '*Spotify*'}|Select-Object -First 1
-  if(!$s){$s=$mgr.GetCurrentSession()}
-  if(!$s){$last='';[Console]::WriteLine('::');continue}
+
+  if(!$s){$last='';[Console]::WriteLine(':::0:0:0');continue}
   if($cmd -eq '1'){$null=Wait-PeaceResult ($s.TrySkipPreviousAsync()) ([bool])}
   if($cmd -eq '2'){$null=Wait-PeaceResult ($s.TryTogglePlayPauseAsync()) ([bool])}
   if($cmd -eq '3'){$null=Wait-PeaceResult ($s.TrySkipNextAsync()) ([bool])}
@@ -43,6 +43,15 @@ while($null -ne ($cmd=[Console]::ReadLine())){
     }
    }
   }
-  [Console]::WriteLine($line+':'+$art)
- }catch{$last='';[Console]::WriteLine('::')}
+  if(!$art){$last=''}
+  $playing=[int]($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing')
+  $pos=0;$end=0
+  try{
+   $tl=$s.GetTimelineProperties()
+   $pos=$tl.Position.TotalSeconds
+   $end=[int]$tl.EndTime.TotalSeconds
+   if($playing){$pos+=[Math]::Max(0,([DateTimeOffset]::Now-$tl.LastUpdatedTime).TotalSeconds)}
+  }catch{}
+  [Console]::WriteLine($line+':'+$art+':'+$playing+':'+[int]$pos+':'+$end)
+ }catch{$last='';[Console]::WriteLine(':::0:0:0')}
 }

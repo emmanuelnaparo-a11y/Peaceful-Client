@@ -5,7 +5,27 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
 import java.util.Base64;
 
-final class Media {
+public final class Media {
+    static volatile boolean playing;
+    static volatile int position,duration;
+    static String title(){return song.isEmpty()?Lang.t(status):song;}
+    static String subtitle(){return artist.isBlank()?"Spotify":artist;}
+    static int left,top;
+    static float scale;
+    static long drawn;
+    public static boolean click(int button){
+        var mc=net.minecraft.client.MinecraftClient.getInstance();
+        if(button!=0||!(mc.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen)
+           ||!enabled||song.isEmpty()||mc.options.hudHidden||System.nanoTime()-drawn>250000000L||scale<=0)return false;
+        var win=mc.getWindow();
+        double[] x={0}, y={0};
+        org.lwjgl.glfw.GLFW.glfwGetCursorPos(win.getHandle(),x,y);
+        double px=(x[0]*win.getScaledWidth()/win.getWidth()-left)/scale;
+        double py=(y[0]*win.getScaledHeight()/win.getHeight()-top)/scale;
+        if(py<28||py>48||px<86||px>=158)return false;
+        action(1+(int)((px-86)/24));
+        return true;
+    }
     static final Identifier COVER=Identifier.of("peaceful","dynamic/cover");
     static boolean cover;
     private static final BlockingQueue<Integer> commands=new ArrayBlockingQueue<>(4);
@@ -52,14 +72,16 @@ final class Media {
             process=p;
             try(var read=p.inputReader(StandardCharsets.US_ASCII);var out=p.outputWriter(StandardCharsets.US_ASCII)){
                 while(enabled && p.isAlive()){
-                    Integer cmd=commands.poll(song.isEmpty()?450:1200,TimeUnit.MILLISECONDS);
+                    Integer cmd=commands.poll(800,TimeUnit.MILLISECONDS);
                     out.write((cmd==null?0:cmd)+"\n");out.flush();
                     long until=System.currentTimeMillis()+7000;
                     while(enabled && !read.ready()&&p.isAlive()&&System.currentTimeMillis()<until) Thread.sleep(50);
                     if(!enabled||!read.ready())break;
                     String row=read.readLine();if(row==null)break;
                     String[] fields=row.split(":",-1);
-                    if(fields.length!=3)continue;
+                    if(fields.length!=6)continue;
+                    playing=fields[3].equals("1");
+                    position=Integer.parseInt(fields[4]);duration=Integer.parseInt(fields[5]);
                     String title=decode(fields[0]),who=decode(fields[1]);
                     if(!enabled)break;
                     if(!fields[2].equals("-"))art=Base64.getDecoder().decode(fields[2]);

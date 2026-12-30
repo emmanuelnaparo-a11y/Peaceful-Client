@@ -122,18 +122,31 @@ public final class Combat {
     }
 
     /** Prévia com a skin local, só com a tela aberta, sem som. */
-    static void preview(DrawContext ctx, int cx, int ground, float alpha) {
-        Module m = Module.KILLFX;
+    private static void kill(String style,double t,double duration){
+        double f=Math.max(0,Math.min(1,Math.min(t*5,(duration-t)*2)));
+        f=f*f*(3-2*f);
+        Fx.play(style,t,f);
+        Fx.finish(style,t,f);
+    }
+    private static Module ring(){
+            Fx.mode = switch (Module.TARGETRING.get("cor")) { case "branco" -> -2f; case "vermelho" -> 0f; case "laranja" -> .07f; case "amarelo" -> .15f; case "verde" -> .33f; case "ciano" -> .5f; case "azul" -> .62f; case "roxo" -> .76f; case "rosa" -> .9f; default -> -1f; };
+            Module r = Module.TARGETRING;
+            Fx.sc = 1; Fx.esp = r.number("esp") / 100.0; Fx.al = r.number("op") / 100.0; Fx.glow = r.is("glow");
+            return r;
+    }
+    static void preview(Module m, DrawContext ctx, int cx, int ground, float alpha) {
+        boolean targetRing=m==Module.TARGETRING;
         long now = System.currentTimeMillis();
-        String style = m.get("estilo"), d = m.get("dur");
+        String style = m.get("estilo"), d = targetRing?"":m.get("dur");
         if (style.equals("sortear")) style = ALL[(int) (now / 5000 % ALL.length)];
         double speed = d.equals("longa") ? 1 / 1.5 : d.equals("curta") ? 1 / .7 : 1, end = style.equals("abismo") ? 2.65 : 3.0;
         double t = now % (long) ((end / speed + .4) * 1000) / 1000.0 * speed;
-        if (t >= end) return;
+        if(targetRing)t=now%100000/1000.0*m.number("vel")/100.;
+        else if (t >= end) return;
         var self=MinecraftClient.getInstance().player;
         if (self!=null) {
             Echo previewBody=Echo.capture(self);
-            if(previewBody!=null) previewBody.preview(ctx,style,t,cx,ground);
+            if(previewBody!=null) previewBody.preview(ctx,style,targetRing?0:t,cx,ground);
         }
         ctx.getMatrices().push();
         ctx.getMatrices().translate(cx, ground, 0);
@@ -143,8 +156,11 @@ public final class Combat {
         Fx.right = new org.joml.Vector3f(1, 0, 0);
         Fx.up = new org.joml.Vector3f(0, 1, 0);
         Fx.ox = Fx.oy = Fx.oz = 0;
+        if(targetRing){ring(); Fx.flat=true;Fx.al*=alpha; Fx.play(style,t,1);}
+        else {
         Fx.sc = m.number("tam") / 100.0; Fx.esp = 1; Fx.al = alpha; Fx.glow = false; Fx.mode = -2; Fx.flat = true;
-        Fx.play(style, t, Math.max(0, Math.min(1, Math.min(t * 4, (end - t) * 2))));
+        kill(style,t,end);
+        }
         Fx.flat = false;
         ctx.draw();
         ctx.getMatrices().pop();
@@ -168,16 +184,14 @@ public final class Combat {
         if (Module.TARGETRING.active() && e != null && !e.isInvisible()) {
             Vec3d p = e.getLerpedPos(ctx.tickCounter().getTickDelta(false)).subtract(cam);
             Fx.ox = p.x; Fx.oy = p.y; Fx.oz = p.z;
-            Fx.mode = switch (Module.TARGETRING.get("cor")) { case "branco" -> -2f; case "vermelho" -> 0f; case "laranja" -> .07f; case "amarelo" -> .15f; case "verde" -> .33f; case "ciano" -> .5f; case "azul" -> .62f; case "roxo" -> .76f; case "rosa" -> .9f; default -> -1f; };
-            Module r = Module.TARGETRING;
-            Fx.sc = 1; Fx.esp = r.number("esp") / 100.0; Fx.al = r.number("op") / 100.0; Fx.glow = r.is("glow");
+            Module r = ring();
             Fx.play(r.get("estilo"), now % 100000 / 1000.0 * r.number("vel") / 100.0, 1);
         }
         for (Kill k : FX) {
             double t = (now - k.at) / 1000.0 * k.speed, dur = k.style.equals("abismo") ? 2.65 : 3.0;
             Fx.sc = k.size; Fx.esp = 1; Fx.al = 1; Fx.glow = true; Fx.mode = -2;
             Fx.ox = k.pos.x - cam.x; Fx.oy = k.pos.y - cam.y; Fx.oz = k.pos.z - cam.z;
-            if (t < dur) Fx.play(k.style, t, Math.max(0, Math.min(1, Math.min(t * 4, (dur - t) * 2))));
+            if (t < dur) kill(k.style,t,dur);
         }
     }
 }

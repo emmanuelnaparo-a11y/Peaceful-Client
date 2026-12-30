@@ -201,6 +201,16 @@ final class Hud {
         LABELS.put(s, value);
         return value;
     }
+    private static String clipSong(String s){
+        if(width(s)<=123)return s;
+        int end=0;
+        while(end<s.length()){
+            int next=s.offsetByCodePoints(end,1);
+            if(width(s.substring(0,next)+"…")>123)break;
+            end=next;
+        }
+        return s.substring(0,end)+"…";
+    }
     private static int width(String s) { return labelFor(s).width(); }
 
     private static int ink(int color) {
@@ -259,7 +269,7 @@ final class Hud {
             h = 34;
             if (m.is("arm") || m.is("tot")) {
                 h += 22;
-                w = Math.max(w, 8 + (m.is("arm") ? 119 : 0) + (m.is("tot") ? (m.is("arm") ? 38 : 33) : 0));
+                w = Math.max(w, 8 + (m.is("arm") ? 119 : 0) + (m.is("tot") ? (m.is("arm") ? 56 : 51) : 0));
             }
         } else if (m == Module.COOLDOWN) {
             if (!editing && mc.player.getAttackCooldownProgress(0) >= 1) return null;
@@ -280,7 +290,7 @@ final class Hud {
         boolean capsule = rows.size() == 1 && rows.get(0).item == null && rows.get(0).sprite == null;
         boolean badge = capsule && m.is("badge") && m != Module.POTIONS;
         boolean cover = m==Module.MEDIA && Media.cover && !Pulse.streamer();
-        if(cover){w+=20;h=Math.max(22,h);badge=false;}
+        if(m==Module.MEDIA){w=190;h=58;badge=capsule=false;}
         if (badge) w += 16;
         if (capsule) h = Math.max(h, 15);
         float s = m.scale / 100f;
@@ -311,7 +321,35 @@ final class Hud {
         }
         ctx.getMatrices().translate(x + (m.px < .5f ? -1 : 1) * (1 - a) * 24, y, 0);
         ctx.getMatrices().scale(s, s, 1);
-        if(m==Module.BAG){
+        if(m==Module.MEDIA){
+            if(!editing && preview==null){
+                Media.left=x;Media.top=y;Media.scale=s;Media.drawn=System.nanoTime();
+            }
+            Ui.round(ctx,0,0,w,h,8,0xF4121514);
+            int green=0xFF1ED760;
+            if(cover) ctx.drawTexture(Media.COVER,6,6,46,46,0,0,64,64,64,64);
+            else {
+                Ui.round(ctx,6,6,46,46,5,0xFF23342D);
+                Ui.round(ctx,18,18,22,22,11,green);
+                for(int i=0;i<3;i++)Ui.round(ctx,22+i,25+i*4,14-i*2,2,1,0xFF101914);
+            }
+            text(ctx,clipSong(Media.title()),59,6,0xFFFFFFFF);
+            text(ctx,m.is("artist")?clipSong(Media.subtitle()):"Spotify",59,17,0xFFB4BEB7);
+            Ui.round(ctx,113,29,18,18,9,green);
+            for(int dir:new int[]{-1,1}){
+                int mid=122+dir*24;
+                for(int j=0;j<6;j++){
+                    int dx=mid+dir*(j-3);
+                    ctx.fill(dx,34+j/2,dx+1,42-j/2,0xFFFFFFFF);
+                }
+                ctx.fill(mid+dir*4,34,mid+dir*4+1,42,0xFFFFFFFF);
+            }
+            if(Media.playing){
+                ctx.fill(119,34,121,42,0xFF101914);ctx.fill(123,34,125,42,0xFF101914);
+            }else for(int j=0;j<7;j++)ctx.fill(120+j,34+j/2,121+j,42-j/2,0xFF101914);
+            ctx.fill(59,51,183,53,0xFF505552);
+            if(Media.duration>0)ctx.fill(59,51,59+(int)(124*Math.min(1,Math.max(0,Media.position/(double)Media.duration))),53,green);
+        } else if(m==Module.BAG){
             Ui.round(ctx,0,0,w,h,5,bg);
             if(m.is("border"))Ui.outline(ctx,0,0,w,h,5,color);
             for(int i=0;i<(m.is("bar")?36:27);i++){
@@ -364,8 +402,7 @@ final class Hud {
                 Ui.round(ctx, 2, 3, 38, 2, 1, 0x60FFFFFF);
                 Ui.round(ctx, 2, 3, (int) (38 * c), 2, 1, color);
             }
-            if(cover) ctx.drawTexture(Media.COVER,3,3,16,16,0,0,64,64,64,64);
-            int cx = cover?20:0, cy = 2;
+            int cx = 0, cy = 2;
             for (Row r : rows) {
                 boolean icon = r.item != null || r.sprite != null;
                 if (r.item != null) ctx.drawItem(r.item, cx + 4, cy);
@@ -402,7 +439,7 @@ final class Hud {
 
     private static ItemStack totem;
 
-    /** Fileira de baixo: capacete a botas, mão principal, mão secundária e totens usados. */
+    /** Fileira de baixo: capacete a botas, mão principal, mão secundária e totens restantes. */
     private static void gear(DrawContext ctx, Module m, net.minecraft.entity.LivingEntity t, int color) {
         int x = 4, y = 34;
         if (m.is("arm")) {
@@ -419,7 +456,7 @@ final class Hud {
             if (totem == null) totem = new ItemStack(net.minecraft.item.Items.TOTEM_OF_UNDYING);
             if (m.is("arm")) x += 5;
             slot(ctx, totem, x, y);
-            text(ctx, "usou " + Totems.used(t), x + 20, y + 5, color);
+            text(ctx, Totems.remaining(t), x + 20, y + 5, color);
         }
     }
 

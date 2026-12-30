@@ -10,9 +10,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Mouse.class)
 abstract class MouseMixin {
-    @Inject(method = "onMouseButton", at = @At("HEAD"))
+    @Inject(method = "onMouseButton", at = @At("HEAD"), cancellable=true)
     private void peaceful$click(long window, int button, int action, int mods, CallbackInfo ci) {
         var mc = MinecraftClient.getInstance();
+        if(action==1 && window==mc.getWindow().getHandle() && peaceful.Media.click(button)){ci.cancel();return;}
         if (action == 1 && window == mc.getWindow().getHandle() && mc.currentScreen == null) Game.click(button);
     }
 

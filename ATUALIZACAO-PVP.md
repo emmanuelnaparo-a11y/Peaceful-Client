@@ -1,3 +1,33 @@
+# Peaceful 0.3.103
+
+## Spotify HUD
+Ative em HUD. Abra o chat com T para clicar em anterior, pausa/reprodução ou próxima. Os mesmos comandos estão nas configurações do módulo. A sessão do Spotify para Windows fornece título, artista, capa, estado e posição quando disponíveis. Se a sessão não aparecer, abra o aplicativo de desktop e inicie uma faixa. O client não baixa áudio. A captura de exemplo usa dados simulados.
+
+## Custom Inventory
+Ative o módulo e Foto. Use Abrir pasta da foto e coloque um JPG, JPEG ou PNG de até 24 MB e 64 megapixels. O arquivo mais recente vence, sem precisar renomear. Os nomes cape.png, capa.png e elytra.png ficam reservados. A foto é recortada no centro para preencher o painel. Ajuste a força da foto e a opacidade.
+
+## Target HUD
+O número simples indica um total confirmado. Na prévia do próprio jogador, são 36 espaços de inventário e barra rápida, mais a mão secundária. Para adversários, o servidor precisa sincronizar o objetivo pf_totems com valores atualizados. Sem ele, 1+ ou 2+ indicam apenas o mínimo nas mãos. ? indica que o total é desconhecido. O Totem Tracker continua separado e conta usos.
+
+### Integração opcional para administradores de servidores Java
+Se desejar tornar as contagens públicas, crie o objetivo uma vez e sincronize em um espaço de placar livre. O exemplo substitui a exibição da lista de jogadores.
+
+```
+scoreboard objectives add pf_totems dummy
+scoreboard objectives setdisplay list pf_totems
+```
+
+Execute a linha abaixo a cada tick, por exemplo em um bloco de comando repetitivo sempre ativo. O limite zero conta sem remover itens. O servidor atualizará o total após uso, descarte ou coleta.
+
+```
+execute as @a store result score @s pf_totems run clear @s minecraft:totem_of_undying 0
+```
+
+## Efeitos
+Abra as configurações de Target Ring para visualizar os estilos, cor, brilho, velocidade, opacidade e espessura. Kill Effect recebeu ondas, rastros e transições graduais. Os 14 módulos retirados ficam desativados mesmo ao carregar perfis antigos.
+
+## Histórico de versões anteriores
+
 # Peaceful • PvP e HUD
 
 ## Instalação
@@ -5,6 +35,26 @@
 No Windows, abra o executável portátil. Ele usa o mesmo nome de aplicativo do Peaceful e pode encontrar suas instâncias anteriores. Antes de abrir uma instância antiga, use **Editar → Fazer backup**. A instalação do mod ocorre ao jogar. O executável local não tem assinatura digital.
 
 Para uma instalação manual do mod, escolha somente o JAR que corresponde exatamente à sua versão do Minecraft. Use Fabric Loader e Fabric API compatíveis. Mantenha uma única cópia de Peaceful na pasta de mods. O índice JSON serve ao launcher.
+
+## Hand Glow
+
+Abra o Click GUI com Shift direito. Em **Visual → Hand Glow**, clique com o botão esquerdo para ligar e com o direito para ajustar. A tecla F5 alterna as câmeras. O módulo vem desligado para preservar o visual dos perfis salvos.
+
+| Estilo | Efeito | Paleta sugerida |
+|---|---|---|
+| Neon | Contorno branco e duas cores nas bordas | Cyan / Pink |
+| Plasma | Halo intenso com partículas em movimento | Lime |
+| Aurora | Duas faixas que giram em torno das mãos | Rainbow |
+| Inferno | Partículas que sobem como chamas | Violet |
+| Pulse | Brilho que cresce e diminui | Ice |
+| Spark | Pontos de luz em forma de faísca | Cyan / Pink |
+
+Para destacar o contorno, comece com Neon, intensidade de 115% e tamanho de 115%. Para um brilho verde maior, escolha Plasma e Lime com tamanho de 150% e intensidade de 140%. Em Custom, use Minha cor e Segunda cor. A velocidade vai de 0% a 200%, a intensidade de 20% a 220% e o tamanho de 50% a 200%.
+
+- Escolha ambas as mãos ou só a direita ou esquerda. É possível ligar e desligar separadamente a primeira e a terceira pessoa.
+- Em primeira pessoa, o efeito acompanha as mãos que o jogo desenha. Quando o Minecraft mostra só o item, a opção **Com item na mão** adiciona o brilho junto à empunhadura. O módulo não força a exibição de uma segunda mão vazia.
+- No F5, o brilho segue a posição dos braços do próprio personagem. O efeito é visual e local. Não muda as poses, o alcance, a iluminação dos blocos ou a visão de outros jogadores.
+- O efeito funciona sem shaders externos. Shaders que alteram a camada de luz do Minecraft podem mudar o resultado.
 
 ## Peaceful Plus
 
@@ -84,12 +134,13 @@ A auditoria verifica o cadastro, nomes, descrições, ativação, opções, esca
 No Windows com JDK 21 e os arquivos de jogo do Peaceful já baixados, execute este comando em PowerShell a partir da pasta do código. Cada execução abre o Minecraft com jogadores simulados, cria uma pasta temporária própria, registra imagens em screenshots e fecha o jogo ao terminar.
 
 ```powershell
+python qa/demo/run.py glow "$env:APPDATA/peaceful-client/game" saida/peaceful-1.21.1.jar
 python qa/demo/run.py plus "$env:APPDATA/peaceful-client/game" saida/peaceful-1.19.2.jar
 python qa/demo/run.py combat "$env:APPDATA/peaceful-client/game" saida/peaceful-1.19.2.jar
 python qa/demo/run.py legacy "$env:APPDATA/peaceful-client/game" saida/peaceful-1.19.2.jar
 python qa/demo/run.py modern "$env:APPDATA/peaceful-client/game" saida/peaceful-1.21.1.jar
 ```
 
-O caso plus confere o benchmark e o crédito de abates com troca de alvo. O caso combat verifica a troca de alvo, o tempo do painel e a contagem de mortes repetidas. O caso legacy simula um aviso de dano com dois possíveis agressores e depois com um único agressor. O caso modern envia pacotes simulados de dano ao cliente. As classes de teste ficam fora dos JARs distribuídos.
+O caso glow registra os seis estilos em primeira e terceira pessoa, F5 frontal e duas capturas com espada. O caso plus confere o benchmark e o crédito de abates com troca de alvo. O caso combat verifica a troca de alvo, o tempo do painel e a contagem de mortes repetidas. O caso legacy simula um aviso de dano com dois possíveis agressores e depois com um único agressor. O caso modern envia pacotes simulados de dano ao cliente. As classes de teste ficam fora dos JARs distribuídos.
 
 Para validar os pontos de renderização do Item Physics, use python qa/verify_drop.py seguido do caminho de GRADLE_USER_HOME contendo os caches do Fabric Loom das 22 versões.
