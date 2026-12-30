@@ -4,12 +4,14 @@ import subprocess as sp, base64
 src=(Path(__file__).resolve().parents[1]/"mod/src/main/resources/assets/peaceful/media.txt").read_text("utf8")
 mock="""
 function Wait-PeaceResult($op,$kind){return $op}
+$badCover=[pscustomobject]@{}
+$badCover|Add-Member ScriptMethod OpenReadAsync {return [pscustomobject]@{Size=42}}
 $sess=[pscustomobject]@{SourceAppUserModelId='Spotify';state='Paused';ix=1}
 $sess|Add-Member ScriptMethod TrySkipPreviousAsync {$this.ix--;return $true}
 $sess|Add-Member ScriptMethod TrySkipNextAsync {$this.ix++;return $true}
 $sess|Add-Member ScriptMethod TryTogglePlayPauseAsync {if($this.state -eq 'Playing'){$this.state='Paused'}else{$this.state='Playing'};return $true}
 $sess|Add-Member ScriptMethod GetPlaybackInfo {return @{PlaybackStatus=$this.state}}
-$sess|Add-Member ScriptMethod TryGetMediaPropertiesAsync {return @{Title=('Demo '+$this.ix);Artist='Teste'}}
+$sess|Add-Member ScriptMethod TryGetMediaPropertiesAsync {return @{Title=('Demo '+$this.ix);Artist='Teste';Thumbnail=$badCover}}
 $sess|Add-Member ScriptMethod GetTimelineProperties {return @{Position=[TimeSpan]::FromSeconds(51);EndTime=[TimeSpan]::FromSeconds(120);LastUpdatedTime=[DateTimeOffset]::Now}}
 $mgr=[pscustomobject]@{}
 $mgr|Add-Member ScriptMethod GetSessions {return @($sess)}

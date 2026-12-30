@@ -295,7 +295,8 @@ public enum Module {
     // Preserve ordinal IDs for previously saved bindings and profiles.
     boolean retired() {
         return switch(this) {
-            case RECAP, COMBOTIME, LASTDEATH, TAG, ANNOUNCE, FOCUS, DIRECTION, STREAMER,
+            case CINEMA, HANDGLOW, ISLAND, WATERMARK, HISTORY,
+                 RECAP, COMBOTIME, LASTDEATH, TAG, ANNOUNCE, FOCUS, DIRECTION, STREAMER,
                  TRAIL, SKY, AURA, STEPS, LIFE, CAPESTUDIO -> true;
             default -> false;
         };

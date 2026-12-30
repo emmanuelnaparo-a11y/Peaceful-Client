@@ -15,7 +15,9 @@ $mgr=Wait-PeaceResult ($manager::RequestAsync()) $manager
 $last=''
 while($null -ne ($cmd=[Console]::ReadLine())){
  try{
-  $s=$mgr.GetSessions()|Where-Object {$_.SourceAppUserModelId -like '*Spotify*'}|Select-Object -First 1
+  $sessions=@($mgr.GetSessions()|Where-Object {$_.SourceAppUserModelId -like '*Spotify*'})
+  $s=$sessions|Where-Object {$_.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing'}|Select-Object -First 1
+  if(!$s){$s=$sessions|Select-Object -First 1}
 
   if(!$s){$last='';[Console]::WriteLine(':::0:0:0');continue}
   if($cmd -eq '1'){$null=Wait-PeaceResult ($s.TrySkipPreviousAsync()) ([bool])}
@@ -29,8 +31,11 @@ while($null -ne ($cmd=[Console]::ReadLine())){
    if($track.Thumbnail){
     try{
      $raw=Wait-PeaceResult ($track.Thumbnail.OpenReadAsync()) $streamType
-     if($raw.Size -lt 8388608){
-      $stream=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($raw)
+     $random=[Windows.Storage.Streams.IRandomAccessStream,Windows.Storage.Streams,ContentType=WindowsRuntime]
+     $size=$random.GetProperty('Size').GetValue($raw,$null)
+     if($size -gt 0 -and $size -lt 8388608){
+      $inputStream=$random.GetMethod('GetInputStreamAt').Invoke($raw,@([uint64]0))
+      $stream=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($inputStream)
       $img=[Drawing.Image]::FromStream($stream)
       $small=[Drawing.Bitmap]::new($img,64,64)
       $bytes=[IO.MemoryStream]::new()
@@ -38,8 +43,9 @@ while($null -ne ($cmd=[Console]::ReadLine())){
       $art=[Convert]::ToBase64String($bytes.ToArray())
      }
     }catch{}finally{
-     foreach($item in @($bytes,$small,$img,$stream,$raw)){if($item){$item.Dispose()}}
-     $bytes=$small=$img=$stream=$raw=$null
+     foreach($item in @($bytes,$small,$img,$stream,$raw)){if($item -is [IDisposable]){try{([IDisposable]$item).Dispose()}catch{}}}
+     if($raw -and [Runtime.InteropServices.Marshal]::IsComObject($raw)){try{$null=[Runtime.InteropServices.Marshal]::ReleaseComObject($raw)}catch{}}
+     $bytes=$small=$img=$stream=$inputStream=$raw=$null
     }
    }
   }
