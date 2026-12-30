@@ -87,7 +87,7 @@ public enum Module {
     HITBOX("HITBOX", "Visual", "Caixas de colisão", false, 0, 0),
     BLOCKOUTLINE("Contorno de bloco", "Visual", "Destaca o bloco mirado", false, 0, 0),
     KILLSOUND("Kill Sound", "PvP", "Som quando seu alvo morre", false, 0, 0),
-    KILLCOUNT("Abates", "HUD", "Abates estimados nesta sessão", false, .5f, .08f),
+    KILLCOUNT("Abates", "HUD", "Abates confirmados nesta sessão", false, .5f, .08f),
     MEDIA("Spotify HUD", "HUD", "Mídia do Windows", false, .5f, .17f),
     ISLAND("Dynamic Island", "HUD", "Avisos animados", false, 0, 0),
     FRAMES("FPS Graph", "FPS", "Tempo por quadro", false, 0, 0),
@@ -119,6 +119,8 @@ public enum Module {
     ANNOUNCE("Kill Announcer", "PvP", "Avisos de abates rápidos", false, 0,0),
     FOCUS("Combat Mode", "PvP", "Simplifica o HUD em combate", false, 0,0),
     BENCH("FPS Benchmark", "FPS", "Meça e compare o desempenho", false, 1,.32f),
+    NSTUFF("Outline NStuff","Visual","Contorno dos itens nas mãos",false,0,0),
+    SHULKERTIPS("ShulkerBox Tips","Jogo","Conteúdo da shulker ao apontar",false,0,0),
     CAPESTUDIO("Cape Studio", "Visual", "Capa local em terceira pessoa", false, 0, 0);
 
     public record Opt(String key, String label, String[] values) {}
@@ -149,9 +151,9 @@ public enum Module {
             if (m == KILLFX) { m.opt("tam", "Tamanho", "100%", "125%", "150%", "75%"); m.opt("dur", "Duração", "normal", "longa", "curta"); m.opt("players", "Só em jogadores", no); }
             if (m == TARGETRING) { m.opt("esp", "Espessura", "100%", "150%", "60%"); m.opt("op", "Opacidade", "100%", "70%", "40%"); m.opt("vel", "Velocidade", "100%", "150%", "50%"); m.opt("glow", "Brilho", yes); }
             if (m == HITSOUND) {
-                m.opt("som", "Acerto", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "taiko", "proprio");
-                m.opt("crit", "Crítico", "sino", "cristal", "pop", "madeira", "lamina", "bolha", "synth", "taiko", "proprio");
-                m.opt("abate", "Abate", "taiko", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "proprio");
+                m.opt("som", "Acerto", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "taiko", "proprio","Bell","Chime","Flute","Harp","Pling","Snare","Bass","Cowbell");
+                m.opt("crit", "Crítico", "sino", "cristal", "pop", "madeira", "lamina", "bolha", "synth", "taiko", "proprio","Bell","Chime","Flute","Harp","Pling","Snare","Bass","Cowbell");
+                m.opt("abate", "Abate", "taiko", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "proprio","Bell","Chime","Flute","Harp","Pling","Snare","Bass","Cowbell");
                 m.opt("vol", "Volume", "80%", "100%", "60%", "40%"); m.opt("tom", "Tom", "normal", "grave", "agudo"); m.opt("var", "Variar o tom", yes);
             }
             if (m == MENUS) { m.opt("idioma", "Idioma · Language", "English", "Español", "Português"); m.opt("painel", "Opacidade do Click GUI", "75%", "90%", "100%", "55%"); m.opt("escuro", "Escurecer o jogo", "médio", "forte", "leve"); }
@@ -207,7 +209,7 @@ public enum Module {
                 case NODISTORT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case NODARKPULSE -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case HURTCOLOR -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("alpha", "Opacidade", "50%", "70%", "30%"); }
-                case KILLCOUNT -> {m.opt("players","Jogadores",yes);m.opt("strict","Só confirmação do servidor",no);}
+                case KILLCOUNT -> {m.opt("players","Jogadores",yes);}
                 case MEDIA -> m.opt("artist","Artista",yes);
                 case ISLAND -> m.opt("time","Duração","3 s","2 s","5 s");
                 case FRAMES -> m.opt("side","Posição","alto","baixo");
@@ -235,8 +237,10 @@ public enum Module {
                 case FOCUS -> {m.opt("fps","FPS / Ping",no);m.opt("bag","Inventory HUD",yes);}
                 case BENCH -> m.opt("time","Duração","30 s","15 s","60 s","120 s");
                 case STREAMER -> m.opt("target","Ocultar alvo",yes);
-                case JUMPCIRCLE -> m.opt("radius","Raio","100%","75%","150%");
-                case HITSPARK -> m.opt("density","Partículas","14","8","24");
+                case NSTUFF -> {m.opt("rainbow","Rainbow",no);m.axis("r","Red",0,255,0);m.axis("g","Green",0,255,255);m.axis("b","Blue",0,255,255);m.axis("width","Espessura","%",20,180,68);m.opt("ench","Só encantados",no);}
+                case MARKER -> {m.opt("shape","Estilo","X","Plus","Diamond","Ring","Brackets","Star");m.axis("size","Tamanho","%",50,220,100);}
+                case JUMPCIRCLE -> {m.axis("radius","Raio","%",40,220,100,75,150);m.opt("shape","Estilo","Nova","Orbit","Lotus","Pulse");m.opt("rainbow","Rainbow",yes);}
+                case HITSPARK -> {m.axis("density","Partículas",1,96,14,8,24);m.axis("size","Tamanho","%",30,350,110);m.opt("shape","Estilo","Spark","Star","Heart","Ring","Comet","Snow");m.opt("rainbow","Rainbow",yes);}
                 case DAMAGENUM -> m.opt("decimal","Casas decimais",yes);
                 case MOTION -> m.opt("level","Intensidade","2","1","3");
                 case DESIGN -> {
@@ -256,7 +260,7 @@ public enum Module {
                 default -> {}
             }
             if (m == KILLSOUND) {
-                m.opt("som", "Som", "taiko", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "proprio");
+                m.opt("som", "Som", "taiko", "cristal", "sino", "pop", "madeira", "lamina", "bolha", "synth", "proprio","Bell","Chime","Flute","Harp","Pling","Snare","Bass","Cowbell");
                 m.opt("vol", "Volume", "80%", "100%"); m.opt("tom", "Tom", "normal", "grave", "agudo"); m.opt("var", "Variar o tom", no);
             }
             // todo ajuste de número é livre
@@ -295,7 +299,7 @@ public enum Module {
     // Preserve ordinal IDs for previously saved bindings and profiles.
     boolean retired() {
         return switch(this) {
-            case CINEMA, HANDGLOW, ISLAND, WATERMARK, HISTORY,
+            case RIVAL, REVENGE, VICTORY, MILESTONE, CINEMA, HANDGLOW, ISLAND, WATERMARK, HISTORY,
                  RECAP, COMBOTIME, LASTDEATH, TAG, ANNOUNCE, FOCUS, DIRECTION, STREAMER,
                  TRAIL, SKY, AURA, STEPS, LIFE, CAPESTUDIO -> true;
             default -> false;

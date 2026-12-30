@@ -70,7 +70,7 @@ final class Pulse {
         yaw=p.getYaw(); pitch=p.getPitch();
         int level=Module.MOTION.active()?Math.min(Module.MOTION.number("level"),Math.round(Math.max(dx,dy)/2f)):0;
         blur=level==0?0:level+(dy>dx?3:0);
-        waves.removeIf(w->now-w.at>(w.jump?720:420)||!(w.jump?Module.JUMPCIRCLE:Module.HITSPARK).active());
+        waves.removeIf(w->now-w.at>(w.jump?1050:420)||!(w.jump?Module.JUMPCIRCLE:Module.HITSPARK).active());
         pops.removeIf(n->now-n.at>850||!Module.DAMAGENUM.active());
         for(int i=marks.size()-1;i>=0;i--){
             Mark m=marks.get(i);
@@ -98,13 +98,9 @@ final class Pulse {
         for(Wave w:waves){
             Vec3d p=w.pos.subtract(cam);
             Fx.ox=p.x;Fx.oy=p.y;Fx.oz=p.z;
-            double t=Math.min(1,Math.max(0,(now-w.at)/(w.jump?720.:420.)));
-            int n=w.jump?96:w.size;
-            for(int i=0;i<n;i++){
-                double angle=i*2*Math.PI/n+t*.6;
-                double r=w.jump?(.15+1.15*(1-(1-t)*(1-t)))*w.size/100.:.12+t*(.32+i%5*.09);
-                Fx.dot(r*Math.cos(angle),w.jump?0:t*(.75+i%7*.12)-1.1*t*t,r*Math.sin(angle),w.jump?.026:.034*(1-t),1,1-t*t);
-            }
+            double t=Math.min(1,Math.max(0,(now-w.at)/(w.jump?1050.:420.)));
+            if(w.jump)Burst.jump(t,w.size);else Burst.sparks(t,w.size);
+            Fx.tr=(c>>16&255)/255.;Fx.tg=(c>>8&255)/255.;Fx.tb=(c&255)/255.;
         }
         for(NumberPop n:pops){
             Vec3d p=n.pos.subtract(cam);

@@ -43,6 +43,11 @@ public final class Combat {
     }
 
     private static void play(String id, float pitch, float volume) {
+        if(java.util.Set.of("Bell","Chime","Flute","Harp","Pling","Snare","Bass","Cowbell").contains(id)){
+            MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(
+                SoundEvent.of(Identifier.of("minecraft","block.note_block."+id.toLowerCase(java.util.Locale.ROOT))),pitch,volume));
+            return;
+        }
         MinecraftClient.getInstance().getSoundManager().play(
                 PositionedSoundInstance.master(SoundEvent.of(Identifier.of("peaceful", id)), pitch, volume));
     }
@@ -135,16 +140,17 @@ public final class Combat {
             return r;
     }
     static void preview(Module m, DrawContext ctx, int cx, int ground, float alpha) {
-        boolean targetRing=m==Module.TARGETRING;
+        boolean extra=Burst.previewed(m),targetRing=m==Module.TARGETRING||extra;
         long now = System.currentTimeMillis();
-        String style = m.get("estilo"), d = targetRing?"":m.get("dur");
+        String style = extra?"":m.get("estilo"), d = targetRing?"":m.get("dur");
         if (style.equals("sortear")) style = ALL[(int) (now / 5000 % ALL.length)];
         double speed = d.equals("longa") ? 1 / 1.5 : d.equals("curta") ? 1 / .7 : 1, end = style.equals("abismo") ? 2.65 : 3.0;
         double t = now % (long) ((end / speed + .4) * 1000) / 1000.0 * speed;
-        if(targetRing)t=now%100000/1000.0*m.number("vel")/100.;
+        if(extra)t=(now%1200)/1200.;
+        else if(targetRing)t=now%100000/1000.0*m.number("vel")/100.;
         else if (t >= end) return;
         var self=MinecraftClient.getInstance().player;
-        if (self!=null) {
+        if (self!=null&&!extra) {
             Echo previewBody=Echo.capture(self);
             if(previewBody!=null) previewBody.preview(ctx,style,targetRing?0:t,cx,ground);
         }
@@ -156,7 +162,11 @@ public final class Combat {
         Fx.right = new org.joml.Vector3f(1, 0, 0);
         Fx.up = new org.joml.Vector3f(0, 1, 0);
         Fx.ox = Fx.oy = Fx.oz = 0;
-        if(targetRing){ring(); Fx.flat=true;Fx.al*=alpha; Fx.play(style,t,1);}
+        if(extra){
+            Fx.flat=true;Fx.sc=1.5;Fx.al=alpha;Fx.esp=1;Fx.glow=false;
+            if(m==Module.HITSPARK)Burst.sparks(t,m.number("density"));else Burst.jump(t,m.number("radius"));
+        }
+        else if(targetRing){ring(); Fx.flat=true;Fx.al*=alpha; Fx.play(style,t,1);}
         else {
         Fx.sc = m.number("tam") / 100.0; Fx.esp = 1; Fx.al = alpha; Fx.glow = false; Fx.mode = -2; Fx.flat = true;
         kill(style,t,end);
@@ -167,13 +177,14 @@ public final class Combat {
     }
 
     static void render(WorldRenderContext ctx) {
-        if (ctx.consumers() == null || (!Arena.effects() && !Pulse.hasWorld() && FX.isEmpty() && (victim==null || !Module.TARGETRING.active()))) return;
+        if (ctx.matrixStack() == null || (!Arena.effects() && !Pulse.hasWorld() && FX.isEmpty() && (victim==null || !Module.TARGETRING.active()))) return;
         Fx.mat = ctx.matrixStack().peek().getPositionMatrix();
         Vec3d cam = ctx.camera().getPos();
         long now = System.currentTimeMillis();
+        var late=MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
         for (Kill k:FX) if (k.echo!=null) {
             double age=(now-k.at)*.001*k.speed;
-            k.echo.draw(ctx.consumers(),k.style,age,k.pos.x-cam.x,k.pos.y-cam.y,k.pos.z-cam.z);
+            k.echo.draw(late,k.style,age,k.pos.x-cam.x,k.pos.y-cam.y,k.pos.z-cam.z);
         }
         Fx.buf = ctx.consumers().getBuffer(RenderLayer.getDebugQuads());
         Fx.right = ctx.camera().getRotation().transform(new org.joml.Vector3f(1, 0, 0));
@@ -193,5 +204,6 @@ public final class Combat {
             Fx.ox = k.pos.x - cam.x; Fx.oy = k.pos.y - cam.y; Fx.oz = k.pos.z - cam.z;
             if (t < dur) kill(k.style,t,dur);
         }
+        late.draw();
     }
 }

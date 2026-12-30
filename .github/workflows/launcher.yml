@@ -61,6 +61,7 @@ jobs:
       - run: node teste_studio.js
       - run: node teste_inicio.js
       - run: python -X utf8 qa/player_media.py
+      - run: python -X utf8 qa/test_match.py
       - run: node teste_share.js
       - run: node teste_plus.js
       - run: node teste98.js

@@ -240,7 +240,7 @@ public class ClickGui extends Screen {
         if (list.isEmpty()) center(ctx, "Nenhum módulo com esse nome", x + w / 2 + shift, y + up + h / 2, 0xFFA9AFAD, MEDIUM);
     }
 
-    private int top() { return (picked == Module.KILLFX || picked == Module.TARGETRING) ? 134 : shown != null && picked != null && (picked.isHud() || picked == Module.CROSSHAIR) ? 100 : 46; }
+    private int top() { return (Burst.previewed(picked) || picked == Module.KILLFX || picked == Module.TARGETRING) ? 134 : shown != null && picked != null && (picked.isHud() || picked == Module.CROSSHAIR) ? 100 : 46; }
 
     /** {id, nome}. id "#" é título de seção. */
     private final java.util.Map<Module,List<String[]>> cachedRows = new java.util.EnumMap<>(Module.class);
@@ -358,12 +358,13 @@ public class ClickGui extends Screen {
     private void options(DrawContext ctx, int mx, int my, int shift) {
         Module m = shown;
         int rx = x + 12 + shift, rw = w - 24;
-        if (m == Module.KILLFX || m == Module.TARGETRING) {
+        if (Burst.previewed(m) || m == Module.KILLFX || m == Module.TARGETRING) {
             int by = y + up + 44;
             round(ctx, rx, by, rw, 84, 10, 0x24FFFFFF);
             text(ctx, "Prévia", rx + 8, by + 5, 0xFF7C8280, MEDIUM);
             ctx.enableScissor(Math.round(rx * k), Math.round(by * k), Math.round((rx + rw) * k), Math.round((by + 84) * k));
-            Combat.preview(m, ctx, rx + rw / 2, by + 74, fade);
+            if(m==Module.MARKER||m==Module.POPTWEAKS||m==Module.NSTUFF)Burst.preview(ctx,m,rx+rw/2,by+42);
+            else Combat.preview(m, ctx, rx + rw / 2, by + 74, fade);
             ctx.disableScissor();
         } else if (m == Module.CROSSHAIR) {
             round(ctx, rx, y + up + 44, rw, 50, 10, 0x50000000);

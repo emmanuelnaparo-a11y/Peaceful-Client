@@ -53,7 +53,7 @@ public final class Match {
         long now=System.currentTimeMillis();
         if(server && now-Math.max(x.confirmed,x.attacked)>12000)return false;
         if(!server && (now-Math.max(x.confirmed,x.attacked)>5000 ||
-            e instanceof PlayerEntity && (KILLCOUNT.is("strict") || x.confirmed==0 && now-x.attacked>1600)))return false;
+            e instanceof PlayerEntity))return false;
         x.credited=now;
         return true;
     }

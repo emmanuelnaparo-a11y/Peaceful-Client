@@ -85,7 +85,7 @@ public class Peaceful implements ClientModInitializer {
 
         WorldRenderEvents.AFTER_TRANSLUCENT.register(Waypoints::render);
         WorldRenderEvents.AFTER_ENTITIES.register(World::hitboxes);
-        WorldRenderEvents.AFTER_ENTITIES.register(Combat::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(Combat::render);
         WorldRenderEvents.BLOCK_OUTLINE.register(World::blockOutline);
         HudRenderCallback.EVENT.register((ctx, tick) -> {
             var mc = MinecraftClient.getInstance();

@@ -156,9 +156,7 @@ final class Arena {
             c.fill(0,0,w,b,0xDD030305);c.fill(0,h-b,w,h,0xDD030305);
         }
         if(MARKER.active()&&now-marker<220)
-            for(int a=-1;a<=1;a+=2)for(int b=-1;b<=1;b+=2)for(int i=4;i<8;i++){
-                int u=x+a*i,v=y+b*i;c.fill(u,v,u+2,v+2,0xFFF6F6F6);
-            }
+            Burst.marker(c,x,y,(now-marker)/220.);
         if(DIRECTION.active()&&now-hurt<1200){
             double r=angle-Math.toRadians(mc.player.getYaw());
             for(int i=-10;i<=10;i++){

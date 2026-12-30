@@ -713,7 +713,28 @@ def adapt_handglow(folder,v):
             code=code.replace('RenderLayer.getLightning()', 'net.minecraft.client.render.RenderLayers.lightning()')
         path.write_text(code,'utf8')
 adapt_handglow(J,_pv)
+_late=J/"Combat.java"
+_late.write_text(_late.read_text("utf8").replace("Fx.buf = ctx.consumers().getBuffer(","Fx.buf = late.getBuffer("),"utf8")
 
 if _n<(1,20,3):
     troca("Totems.java",'var score=board.getScore(p,objective);','var score=board.playerHasObjective(p.getEntityName(),objective)?board.getPlayerScore(p.getEntityName(),objective):null;')
 if _n>=(1,21,9): troca("Totems.java","p.getScoreboard()","MinecraftClient.getInstance().world.getScoreboard()")
+
+if _pv<(1,20,5):
+    _sh=J/'ShulkerTips.java'
+    s=_sh.read_text('utf8')
+    s=s[:s.index('        var contents=')]+'''        var data=stack.getSubNbt("BlockEntityTag");
+        if(data==null||!data.contains("Items"))return;
+        var items=net.minecraft.util.collection.DefaultedList.ofSize(27,ItemStack.EMPTY);
+        net.minecraft.inventory.Inventories.readNbt(data,items);
+'''+s[s.index('        if(items.isEmpty()'):];_sh.write_text(s,'utf8')
+if _pv==(1,19,2):
+    troca('ItemEdge.java','org.joml.Matrix4f','net.minecraft.util.math.Matrix4f')
+    troca('ItemEdge.java','net.minecraft.registry.Registries.ITEM','net.minecraft.util.registry.Registry.ITEM')
+if _pv<(1,21):troca('ItemEdge.java','.color(r,g,b,1f);','.color(r,g,b,1f).next();')
+if _pv<(1,20):troca('ItemEdge.java','RenderLayer.getDebugQuads()','RenderLayer.getLightning()')
+if _pv>=(1,21,9):
+    troca('ItemEdge.java','net.minecraft.client.render.VertexConsumerProvider','net.minecraft.client.render.command.OrderedRenderCommandQueue')
+    troca('ItemEdge.java','VertexConsumerProvider buffers','OrderedRenderCommandQueue buffers')
+    troca('ItemEdge.java','emit(matrices.peek().getPositionMatrix(),buffers.getBuffer(RenderLayer.getDebugQuads()),shape,rgb,width,left);','buffers.submitCustom(matrices,RenderLayer.getDebugQuads(),(entry,out)->emit(entry.getPositionMatrix(),out,shape,rgb,width,left));')
+if _pv>=(1,21,11):troca('ItemEdge.java','RenderLayer.getDebugQuads()','net.minecraft.client.render.RenderLayers.debugQuads()')

@@ -26,6 +26,8 @@ final class MenuFx {
             }
             if (screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) Inventario.aplicar(client);
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> {
+                if(Module.SHULKERTIPS.active() && s instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>)
+                    ShulkerTips.draw(ctx,((peaceful.mixin.HandledScreenAccessor)s).peaceful$slot(),mx,my);
                 if ((Module.THEMES.active() || Module.INVPHOTO.active() && Module.INVPHOTO.is("border") && s instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen) && s instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) { // moldura do inventário
                     var inv = (peaceful.mixin.HandledScreenAccessor) s;
                     int left = inv.peaceful$x(), top = inv.peaceful$y(), iw = inv.peaceful$width(), ih = inv.peaceful$height();
