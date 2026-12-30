@@ -4,7 +4,26 @@ const pacote=(op,d)=>{const c=Buffer.from(JSON.stringify(d)),h=Buffer.alloc(8);h
 const canais=()=>Array.from({length:10},(_,i)=>process.platform=='win32'?'\\\\?\\pipe\\discord-ipc-'+i:path.join(process.env.XDG_RUNTIME_DIR||os.tmpdir(),'discord-ipc-'+i));
 function presenca(clientId,espera=15000){
   let soc=null,pronto=false,ligado=false,texto='',desde=Date.now(),timer=null,n=0;
-  const enviar=()=>{if(pronto)soc.write(pacote(1,{cmd:'SET_ACTIVITY',args:{pid:process.pid,activity:{details:texto,timestamps:{start:desde}}},nonce:String(++n)}))};
+  let name='Peaceful Client',icon='',mode=0
+  function enviar(){
+    if(!pronto||!soc||soc.destroyed)return
+    const activity={details:texto,timestamps:{start:desde}}
+    if(mode===0)activity.name=name
+    if(mode<2&&icon)activity.assets={large_image:icon,large_text:name}
+    soc.write(pacote(1,{cmd:'SET_ACTIVITY',args:{pid:process.pid,activity},nonce:String(++n)}))
+  }
+  async function refresh(socket){
+    if(!/^\d{17,20}$/.test(clientId))return
+    try{
+      const response=await fetch('https://discord.com/api/v10/oauth2/applications/'+clientId+'/rpc',{cache:'no-store',signal:AbortSignal.timeout(6000)})
+      if(!response.ok)return
+      const app=await response.json()
+      if(socket!==soc||!ligado||app.id!==clientId||typeof app.name!=='string')return
+      name=app.name.slice(0,128)
+      icon=/^(a_)?[a-f0-9]{32}$/.test(app.icon)?'https://cdn.discordapp.com/app-icons/'+clientId+'/'+app.icon+'.png?size=512':''
+      enviar()
+    }catch{ /* A presença básica funciona mesmo sem a consulta ao ícone. */ }
+  }
   function conectar(i=0){
     if(!ligado||soc)return;
     const lista=canais();if(i>=lista.length){timer=setTimeout(conectar,espera);return}
@@ -13,8 +32,12 @@ function presenca(clientId,espera=15000){
     s.on('data',d=>{buf=Buffer.concat([buf,d]);
       while(buf.length>=8){const len=buf.readInt32LE(4);if(len<0||len>65536)return s.destroy();if(buf.length<8+len)return;
         const op=buf.readInt32LE(0),corpo=buf.subarray(8,8+len).toString();buf=buf.subarray(8+len);
-        if(op==3)s.write(pacote(4,JSON.parse(corpo||'{}')));else if(op==2)s.destroy();
-        else if(!pronto&&corpo.includes('"READY"')){pronto=true;enviar()}}});
+        if(soc!==s)return
+        let event
+        try{event=JSON.parse(corpo||'{}')}catch{return s.destroy()}
+        if(op==3)s.write(pacote(4,event));else if(op==2)s.destroy();
+        else if(!pronto&&event?.evt==='READY'){pronto=true;mode=0;enviar();refresh(s)}
+        else if(event?.evt==='ERROR'&&event.nonce===String(n)&&mode<2){mode++;enviar()}}});
     s.on('error',()=>{});
     s.on('close',()=>{if(soc!==s)return;soc=null;pronto=false;if(!ligado)return;
       if(abriu)timer=setTimeout(conectar,espera);else conectar(i+1)});

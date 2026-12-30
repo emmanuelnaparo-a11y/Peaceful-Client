@@ -54,7 +54,7 @@ function decode(code){
  }
  return p
 }
-async function create(dir,inst,offline=false){
+async function create(dir,inst,offline=true){
  const files=[];let total=0
  for(const [k,d] of dirs.entries()){
   const root=path.join(dir,d)

@@ -60,6 +60,7 @@ jobs:
       - run: node teste_idiomas.js
       - run: node teste_studio.js
       - run: node teste_inicio.js
+      - run: node teste_share.js
       - run: node teste_plus.js
       - run: node teste98.js
       - name: Numerar a versão e apontar para este repositório

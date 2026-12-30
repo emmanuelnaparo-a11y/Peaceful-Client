@@ -253,7 +253,7 @@ rota('shareProfile',async(_,req)=>{
    if(req.op==='new'){
     const i=list().find(i=>i.id===req.id)
     if(!i)throw Error('invalid')
-    code=await share.create(path.join(dir,i.id),i,req.offline===true)
+    code=await share.create(path.join(dir,i.id),i,req.offline!==false)
    }
    if(req.op==='file'){
     const d=await dialog.showOpenDialog(win,{filters,properties:['openFile']})
@@ -263,7 +263,7 @@ rota('shareProfile',async(_,req)=>{
    }
    const p=share.decode(code),key=require('crypto').randomUUID()
    pendingProfile={key,code,output:req.op==='new'}
-   return {key,name:p.name,version:p.version,ram:Math.min(maxRam,Math.max(2,Math.round(p.ram))),len:code.length,
+   return {key,prefix:code.slice(0,47),name:p.name,version:p.version,ram:Math.min(maxRam,Math.max(2,Math.round(p.ram))),len:code.length,
     files:p.files.map(([k,n])=>share.dirs[k]+'/'+n),embedded:p.files.filter(a=>a[0]!==3&&a.length===5).length}
   }
   const entry=pendingProfile

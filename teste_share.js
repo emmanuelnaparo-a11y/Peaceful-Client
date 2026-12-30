@@ -8,10 +8,10 @@ async function test(){
  put('mods/luz.jar.disabled',jar);put('mods/peaceful.jar','secret');put('resourcepacks/pack.zip','PK-pack')
  put('shaderpacks/Sun.zip','PK-shader');put('config/peaceful.txt','CPS true');put('config/peaceful-online.txt','secret')
  put('options.txt','secret');put('saves/private/level.dat','secret')
- let code=await create(src,inst,true)
+ let code=await create(src,inst)
  assert.throws(()=>decode(code+'a'))
  const p=decode(code)
- assert.equal(p.files.length,4);assert(!JSON.stringify(p).includes('SECRET'))
+ assert(p.files.every(row=>row.length===5));assert.equal(p.files.length,4);assert(!JSON.stringify(p).includes('SECRET'))
  const id=await install(root,p,6,x=>assert.equal(x.ram,6))
  assert.deepEqual(fs.readFileSync(path.join(root,id,'mods/luz.jar.disabled')),jar)
  assert(!fs.existsSync(path.join(root,id,'config/peaceful-online.txt')))
@@ -26,7 +26,7 @@ async function test(){
   }
   return {ok:true,body:[broken?Buffer.from('PK-evil'):jar]}
  }
- const compact=decode(await create(src,inst))
+ const compact=decode(await create(src,inst,false))
  assert.equal(compact.files[0].length,4)
  broken=true
  await assert.rejects(install(root,compact,8,()=>assert.fail()))

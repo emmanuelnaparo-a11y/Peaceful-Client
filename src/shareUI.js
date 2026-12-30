@@ -36,23 +36,30 @@
    const r=await api.shareProfile(req)
    if(!r||r.error)feedback.textContent=(errors[r?.error]||errors.invalid)()
    else if(r.cancel)feedback.textContent=''
-   else done(r)
+   else await done(r)
   }catch{feedback.textContent=errors.invalid()}
   finally{waiting=false;actions.querySelectorAll('button').forEach(b=>b.disabled=false)}
  }
- function preview(r,output){
+ async function preview(r,output){
   const count=r.files.length+' '+t('arquivos','files','archivos')
   const note=output?t('Envie o código ao seu amigo. Se o chat cortar a mensagem, envie o arquivo TXT.','Send the code to your friend. If chat cuts it short, send the TXT file.','Envía el código a tu amigo. Si se corta, envía el TXT.'):
    t('Cria uma nova instância. Mods executam código. Instale apenas de pessoas de confiança.','Creates a new instance. Mods run code. Install only from people you trust.','Crea una nueva instancia. Los mods ejecutan código. Usa solo fuentes de confianza.')
   page(r.name,'Minecraft '+r.version+'   ·   '+r.ram+' GB   ·   '+count+'\n'+note)
   const list=el('pre','',r.files.join('\n')||'Peaceful')
+  if(output){
+   list.style.userSelect='none'
+   const prefix=el('code','',r.prefix+'…')
+   prefix.style.cssText='font-size:11px;overflow-wrap:anywhere;color:#99e8bc;user-select:none'
+   feedback.before(prefix,el('p','',t('Arquivos incluídos','Included files','Archivos incluidos')))
+  }
   feedback.before(list,el('p','',r.len.toLocaleString()+' '+t('caracteres','characters','caracteres')+'   ·   '+r.embedded+' '+t('mods/pacotes incorporados','embedded mods/packs','mods/paquetes incluidos')))
   if(output){
-   const copy=()=>run({op:'copy',key:r.key},()=>feedback.textContent=t('Código copiado!','Code copied!','¡Código copiado!'))
+   const copy=()=>run({op:'copy',key:r.key},()=>feedback.textContent=r.len>2000?
+    t('PF1 copiado. Para enviar pelo Discord, salve o TXT.','PF1 copied. To share on Discord, save the TXT.','PF1 copiado. Para Discord, guarda el TXT.'):
+    t('Código copiado!','Code copied!','¡Código copiado!'))
    action(t('Copiar código','Copy code','Copiar código'),copy)
    action(t('Salvar TXT','Save TXT','Guardar TXT'),()=>run({op:'save',key:r.key},()=>feedback.textContent=t('Arquivo salvo','File saved','Archivo guardado')))
-   if(r.len<=1000000)copy()
-   else feedback.textContent=t('Código grande. Use Salvar TXT ou copie manualmente.','Large code. Save as TXT or copy manually.','Código grande. Guarda el TXT o copia manualmente.')
+   await copy()
   }else{
    action(t('Criar instância','Create instance','Crear instancia'),()=>run({op:'install',key:r.key},v=>{
     sel=v.selectedId;try{localStorage.sel=sel}catch{}
@@ -66,7 +73,17 @@
   page(entry.textContent,t('Cole o código PF1 ou abra o TXT enviado pelo seu amigo.','Paste the PF1 code or open the TXT from your friend.','Pega el código PF1 o abre el TXT de tu amigo.'))
   const input=el('textarea');input.spellcheck=false;input.placeholder='PF1.…'
   feedback.before(input);input.focus()
-  action(t('Conferir','Review','Revisar'),()=>run({op:'read',code:input.value.trim()},r=>preview(r,false)))
+  const read=code=>run({op:'read',code},r=>preview(r,false))
+  input.onpaste=e=>{
+   if(waiting){e.preventDefault();return}
+   const code=e.clipboardData.getData('text/plain').trim()
+   if(code.startsWith('PF1.')){
+    e.preventDefault()
+    input.value=''
+    read(code)
+   }
+  }
+  action(t('Conferir','Review','Revisar'),()=>read(input.value.trim()))
   action(t('Abrir TXT','Open TXT','Abrir TXT'),()=>run({op:'file'},r=>preview(r,false)))
   closeButton()
  }
@@ -74,8 +91,8 @@
   const id=editing.id;$('#dlg').close()
   page(button.textContent,t('Inclui mods, pacotes ZIP, shaders e ajustes do Peaceful. Não inclui conta, mundos ou fotos. O modo compacto consulta as assinaturas dos arquivos no Modrinth.','Includes mods, ZIP packs, shaders and Peaceful settings. Excludes accounts, worlds and photos. Compact mode checks file hashes with Modrinth.','Incluye mods, paquetes ZIP, shaders y ajustes de Peaceful. Excluye cuenta, mundos y fotos. El modo compacto consulta los hashes en Modrinth.'))
   const send=offline=>run({op:'new',id,offline},r=>preview(r,true))
-  action(t('Gerar e copiar','Generate & copy','Generar y copiar'),()=>send(false))
-  action(t('Código offline','Offline code','Código sin conexión'),()=>send(true))
+  action(t('Gerar e copiar • Todos os mods','Generate & copy • All mods','Generar y copiar • Todos los mods'),()=>send(true))
+  action(t('Compacto • Modrinth','Compact • Modrinth','Compacto • Modrinth'),()=>send(false))
   closeButton()
  }
 })()
