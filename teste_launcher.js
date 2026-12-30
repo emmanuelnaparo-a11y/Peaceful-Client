@@ -61,6 +61,20 @@ async function novos(d){
   assert(maisNova('v0.10.0','0.3.0')&&!maisNova('0.3.0','0.3.0')&&!maisNova('lixo','0.3.0'));
   assert.deepEqual(await procurar('','0.3.0'),{sem:true});assert.deepEqual(await procurar('a/b','0.3.0',resp('',404)),{nova:null});
   assert.deepEqual(await procurar('a/b','0.3.0',resp('v0.4.0')),{nova:'0.4.0',url:'https://github.com/a/b/releases/tag/v0.4.0'});
+  for(const status of [403,429]){
+    const fallback=(location,sha)=>async url=>{
+      if(url.startsWith('https://api.github.com/'))return {status}
+      if(url.endsWith('/latest'))return {status:302,headers:{get:()=>location}}
+      assert.equal(url,'https://github.com/a/b/releases/download/v0.3.7/PeacefulClient-Instalador-0.3.7.exe.delta.json')
+      return {ok:true,headers:{get:()=>null},json:async()=>({size:123,sha})}
+    }
+    const url='https://github.com/a/b/releases/tag/v0.3.7',sha='a'.repeat(64)
+    const found=await procurar('a/b','0.3.5',fallback(url,sha))
+    assert.equal(found.instalador.digest,'sha256:'+sha)
+    assert.deepStrictEqual(await procurar('a/b','0.3.7',fallback(url,sha)),{nova:null})
+    assert.deepStrictEqual(await procurar('a/b','0.3.5',fallback(url,'bad')),{nova:'0.3.7',url})
+    await assert.rejects(procurar('a/b','0.3.5',fallback('https://example.com/releases/tag/v0.3.7',sha)))
+  }
   await assert.rejects(procurar('a/b','0.3.0',resp('v1.0.0',500)));
   {const {baixar}=require('./atualizacao'),corpo=Buffer.from('exe'),ok=async()=>({ok:true,arrayBuffer:async()=>corpo});
    const com=await procurar('a/b','0.3.0',async()=>({status:200,ok:true,json:async()=>({tag_name:'v0.3.9',assets:[{name:'PeacefulClient-Instalador-0.3.9.exe',size:3,browser_download_url:'http://mal'}]})}));
