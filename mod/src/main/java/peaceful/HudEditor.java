@@ -20,12 +20,14 @@ public class HudEditor extends Screen {
 
     @Override
     protected void init() {
-        addDrawableChild(ButtonWidget.builder(Text.literal("Restaurar"), b -> {
-            for (Module m : Module.values()) { remember(m); m.resetPosition(); }
-            for (Movable v : Movable.values()) remember(v);
+        addDrawableChild(ButtonWidget.builder(Text.literal(Lang.t("Restaurar")), b -> {
+            var previous=new ArrayDeque<Runnable>();
+            for (Module m : Module.values()) { remember(m); previous.add(undo.pop()); m.resetPosition(); }
+            for (Movable v : Movable.values()) { remember(v);previous.add(undo.pop()); }
+            undo.push(()->previous.forEach(Runnable::run));
             Movable.resetAll();
         }).dimensions(width / 2 - 84, height - 30, 80, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Concluir"), b -> close())
+        addDrawableChild(ButtonWidget.builder(Text.literal(Lang.t("Concluir")), b -> close())
                 .dimensions(width / 2 + 4, height - 30, 80, 20).build());
     }
 
@@ -99,8 +101,16 @@ public class HudEditor extends Screen {
         if (moved != null) { moved.moveTo(mx - grabX, my - grabY, width, height); return true; }
         if (held == null) return false;
         int[] b = boxes.get(held);
-        held.px = snap((mx - grabX - 4) / Math.max(1, width - 8 - b[2]));
-        held.py = snap((my - grabY - 4) / Math.max(1, height - 8 - b[3]));
+        double ax=mx-grabX, ay=my-grabY;
+        for(var entry:boxes.entrySet()) if(entry.getKey()!=held){
+            int[] r=entry.getValue();
+            if(Math.abs(ax-r[0])<3)ax=r[0];
+            else if(Math.abs(ax+b[2]-r[0]-r[2])<3)ax=r[0]+r[2]-b[2];
+            if(Math.abs(ay-r[1])<3)ay=r[1];
+            else if(Math.abs(ay+b[3]-r[1]-r[3])<3)ay=r[1]+r[3]-b[3];
+        }
+        held.px = snap((ax - 4) / Math.max(1, width - 8 - b[2]));
+        held.py = snap((ay - 4) / Math.max(1, height - 8 - b[3]));
         return true;
     }
 

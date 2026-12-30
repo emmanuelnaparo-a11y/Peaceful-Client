@@ -23,6 +23,9 @@ public final class Combat {
 
     static void hit(LivingEntity e, boolean crit) {
         victim = e; hitAt = System.currentTimeMillis();
+        Match.attack(e);
+        Duel.attack(e);
+        Arena.attack(e);
         Extra.hit(e);
         Pulse.hit(e);
         if (Module.HITSOUND.active() && hitAt - lastSound > 60) { lastSound = hitAt; sound(crit ? "crit" : "som"); }
@@ -70,16 +73,43 @@ public final class Combat {
 
     // O pacote pode chegar antes da vida atualizada ou no mesmo tick da remoção.
     public static void deathNotice(net.minecraft.entity.Entity target) {
-        if (target==null || target!=victim || System.currentTimeMillis()-hitAt>5000) return;
+        Duel.death(target);
+        if(target instanceof LivingEntity e)credit(e,false);
+    }
+    static void credit(LivingEntity victim,boolean confirmed) {
+        if(!Match.credit(victim,confirmed))return;
+        var target=victim;
+        Duel.death(target);
         if (Module.KILLFX.active() && (!Module.KILLFX.is("players") || victim instanceof PlayerEntity))
             spawn(victim.getPos(),Echo.capture(victim),false);
-        victim=null;
+        var self = MinecraftClient.getInstance().player;
+        if (self != null && self.isAlive() && target != self && target instanceof net.minecraft.client.network.AbstractClientPlayerEntity other) {
+            lastOpponent = other;
+            streak++;
+            Match.win();
+            Arena.win(other);
+            lastKill = System.currentTimeMillis();
+        }
+        if(Combat.victim==target)Combat.victim=null;
         Pulse.death(target);
         if (Module.KILLSOUND.active()) sound(Module.KILLSOUND, "som");
         else if (Module.HITSOUND.active()) sound("abate");
     }
 
+    static int streak;
+    static long lastKill;
+    static net.minecraft.client.network.AbstractClientPlayerEntity lastOpponent;
+    private static PlayerEntity owner;
     static void tick(MinecraftClient mc) {
+        Duel.tick(mc);
+        Match.tick(mc);
+        if (scene != mc.world || owner != mc.player || mc.player == null || !mc.player.isAlive()) {
+            owner = mc.player;
+            streak = 0;
+            victim = null;
+            lastOpponent = null;
+        }
+        if (System.currentTimeMillis() - lastKill >= 6000) lastOpponent = null;
         if (scene!=mc.world) { scene=mc.world; FX.clear(); victim=null; }
         if (mc.world == null) { victim = null; FX.clear(); return; }
         if (!FX.isEmpty()) {
@@ -121,7 +151,7 @@ public final class Combat {
     }
 
     static void render(WorldRenderContext ctx) {
-        if (ctx.consumers() == null || (!Pulse.hasWorld() && FX.isEmpty() && (victim==null || !Module.TARGETRING.active()))) return;
+        if (ctx.consumers() == null || (!Arena.effects() && !Pulse.hasWorld() && FX.isEmpty() && (victim==null || !Module.TARGETRING.active()))) return;
         Fx.mat = ctx.matrixStack().peek().getPositionMatrix();
         Vec3d cam = ctx.camera().getPos();
         long now = System.currentTimeMillis();
@@ -132,6 +162,7 @@ public final class Combat {
         Fx.buf = ctx.consumers().getBuffer(RenderLayer.getDebugQuads());
         Fx.right = ctx.camera().getRotation().transform(new org.joml.Vector3f(1, 0, 0));
         Fx.up = ctx.camera().getRotation().transform(new org.joml.Vector3f(0, 1, 0));
+        Arena.world(cam,now);
         Pulse.drawWorld(cam,now);
         var e = victim;
         if (Module.TARGETRING.active() && e != null && !e.isInvisible()) {

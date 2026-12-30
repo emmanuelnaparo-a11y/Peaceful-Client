@@ -78,12 +78,13 @@ public class ClickGui extends Screen {
     /** Passa um pouco do ponto e volta. */
     private static float back(float t) { t = MathHelper.clamp(t, 0, 1) - 1; return 1 + t * t * (2.4f * t + 1.4f); }
 
-    private String lastQuery, lastTab;
+    private String lastQuery, lastTab, lastLanguage;
     private List<Module> filtered;
     private List<Module> list() {
         String q = search.getText().toLowerCase();
-        if (filtered != null && tab.equals(lastTab) && q.equals(lastQuery)) return filtered;
-        lastQuery=q; lastTab=tab;
+        String language=Module.MENUS.get("idioma");
+        if (filtered != null && language.equals(lastLanguage) && tab.equals(lastTab) && q.equals(lastQuery)) return filtered;
+        lastQuery=q; lastTab=tab;lastLanguage=language;
         return filtered=Arrays.stream(Module.values())
                 .filter(m -> m != Module.THEMES && (tab.equals("Todos") || m.category.equals(tab))) // o tema fica nas Configurações
                 .filter(m -> (m.title.toLowerCase().contains(q) || Lang.t(m.title).toLowerCase().contains(q)))
@@ -106,7 +107,7 @@ public class ClickGui extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        applyBlur(delta);
+        if (!Module.NOBLUR.active()) { applyBlur(delta); }
         client.getFramebuffer().beginWrite(false);
         ctx.getMatrices().push();
         ctx.getMatrices().scale(k, k, 1);
@@ -195,7 +196,7 @@ public class ClickGui extends Screen {
         fade = open;
         float t = ease("tip", tip != null && picked == null && !keysPage && !profPage && now - tipSince > 350 ? 1 : 0, 0);
         if (t > .02f && tip != null) {
-            String line = tip.about + "  ·  botão direito: ajustes";
+            String line = Lang.t(tip.about) + Lang.t("  ·  botão direito: ajustes");
             int tw = textRenderer.getWidth(styled(line, MEDIUM)) + 16, tx = MathHelper.clamp(mx - tw / 2, 4, vw - tw - 4);
             float keep = fade;
             fade *= t;
@@ -222,8 +223,8 @@ public class ClickGui extends Screen {
             cy -= Math.round(hv * 2);
             round(ctx, cx, cy, cw, CARD_H, 10, mix(mix(0x0CFFFFFF, 0x1EFFFFFF, on), 0x30FFFFFF, hv));
             round(ctx, cx + cw / 2 - 13, cy + 6, 26, 26, 13, mix(0x14FFFFFF, 0xFFF4F6F5, on));
-            icon(ctx, m.name().toLowerCase(), cx + cw / 2 - 8, cy + 11, 16, mix(0xFF9AA09E, 0xFF0A0B0C, on));
-            center(ctx, fit(m.title, cw - 8), cx + cw / 2, cy + 36, mix(0xFFB4BAB8, 0xFFFFFFFF, on), SEMI);
+            icon(ctx, m.name().toLowerCase(java.util.Locale.ROOT), cx + cw / 2 - 8, cy + 11, 16, mix(0xFF9AA09E, 0xFF0A0B0C, on));
+            center(ctx, fit(Lang.t(m.title), cw - 8), cx + cw / 2, cy + 36, mix(0xFFB4BAB8, 0xFFFFFFFF, on), SEMI);
             round(ctx, cx + 7, cy + 49, 20, 10, 5, mix(0x33FFFFFF, 0xFFF4F6F5, on));
             round(ctx, cx + 8 + Math.round(on * 10), cy + 50, 8, 8, 4, mix(0xFFC3C8C6, 0xFF0A0B0C, on));
             text(ctx, m.on ? "Ligado" : "Desligado", cx + 31, cy + 50, mix(0xFF7C8280, 0xFFF4F6F5, on), MEDIUM);
@@ -285,10 +286,13 @@ public class ClickGui extends Screen {
             out.add(new String[]{"act_play","Pausar ou continuar"});
             out.add(new String[]{"act_next","Próxima"});
         }
+        if(m==Module.WINGS)out.add(new String[]{"act_cape","Abrir pasta da elytra"});
         if(m==Module.CAPESTUDIO){
             out.add(new String[]{"act_cape","Abrir pasta da capa"});
             out.add(new String[]{"act_reloadcape","Recarregar cape.png"});
         }
+        if(m==Module.INVPHOTO)out.add(new String[]{"act_folder","Abrir pasta da foto"});
+        if(m==Module.BENCH)out.add(new String[]{"act_bench","Iniciar teste"});
         if(m==Module.KILLCOUNT)out.add(new String[]{"act_clearcount","Zerar abates"});
         if (m == Module.KILLSOUND) out.add(new String[]{"act_killhear", "Ouvir"});
         if (m == Module.CROSSHAIR) out.add(new String[]{"act_draw", "Desenhar minha mira"});
@@ -312,10 +316,10 @@ public class ClickGui extends Screen {
     }
 
     /** Botões de escolha: {índice, x, largura, linha}. Se não couberem ao lado do nome, quebram em linhas abaixo dele. */
-    private record ChipKey(Module module,String id,int right,int width) {}
+    private record ChipKey(Module module,String id,int right,int width,String language) {}
     private final HashMap<ChipKey,List<int[]>> chipCache = new HashMap<>();
     private List<int[]> chips(Module m, String id, int right) {
-        var key = new ChipKey(m,id,right,w);
+        var key = new ChipKey(m,id,right,w,Module.MENUS.get("idioma"));
         var cached=chipCache.get(key);
         if (cached!=null) return cached;
         if (chipCache.size()>=384) chipCache.clear();
@@ -686,6 +690,7 @@ public class ClickGui extends Screen {
             } else if (id.equals("key")) binding = true;
             else if (picked.slider(id) || id.equals("size")) { if (mx < x + w - 170) return true; sliding = true; slideKey=id; slide(mx); return true; }
             else if (id.equals("reset")) { if (confirm) picked.reset(); confirm = !confirm; }
+            else if(id.equals("act_bench")){picked.on=true;Benchmark.start();close();}
             else if (id.equals("act_test")) { Combat.test(client); close(); }
             else if (id.equals("act_killhear")) Combat.sound(Module.KILLSOUND, "som");
             else if (id.equals("act_draw")) client.setScreen(new EditorScreen(new ClickGui(), 0));

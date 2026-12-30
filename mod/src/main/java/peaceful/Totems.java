@@ -21,7 +21,7 @@ public final class Totems {
 
     public static void status(Entity e, byte status) {
         sameWorld();
-        if (status == 35) USED.merge(e.getUuid(), 1, Integer::sum);
+        if (status == 35) { USED.merge(e.getUuid(), 1, Integer::sum); Arena.pop(e); }
         else if (status == 3) USED.remove(e.getUuid()); // morreu: recomeça a conta
     }
 

@@ -462,9 +462,12 @@ _pv=tuple(int(x) for x in mc.split('.'))
 _pf=J/'mixin/PopMixin.java'; _s=_pf.read_text(encoding='utf-8')
 _cab=_s[:_s.index('@Mixin(')]
 if _pv==(1,19,2):
-    # Nesta versão a sobrecarga de translate recebe apenas doubles.
-    _s=_s[:_s.index('    @ModifyArgs',_s.index('private void peaceful$placeD'))]+'}\n'
-    _pf.write_text(_s,encoding='utf-8')
+    # Fonte nativa para medir e desenhar com as mesmas métricas na 1.19.2.
+    for file in J.rglob('*.java'):
+        before=file.read_text('utf8')
+        after=re.sub(r'\.withFont\((?:[^()]|\([^()]*\))*\)', '', before)
+        if before!=after: file.write_text(after,'utf8')
+    _pf.write_text((root/'novo19/Pop192.java').read_text('utf8'),'utf8')
 elif _pv>=(1,21,6):  # passou para InGameOverlayRenderer, em perspectiva
     _extra=', net.minecraft.client.render.command.OrderedRenderCommandQueue queue' if _pv>=(1,21,9) else ''
     _args='net.minecraft.client.util.math.MatrixStack matrices, float delta'+_extra+', CallbackInfo ci'
@@ -594,6 +597,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 if _pv < (1,20,2):
     _code='''@Mixin(net.minecraft.client.network.AbstractClientPlayerEntity.class)
 abstract class CapeLocalMixin {
+    @Inject(method="getElytraTexture",at=@At("RETURN"),cancellable=true)
+    private void peaceful$wing(CallbackInfoReturnable<Identifier> cir){
+        if((Object)this!=MinecraftClient.getInstance().player)return;
+        var wing=peaceful.CapeLocal.wing();
+        if(wing!=null)cir.setReturnValue(wing);
+    }
     @Inject(method="getCapeTexture",at=@At("RETURN"),cancellable=true)
     private void peaceful$cape(CallbackInfoReturnable<Identifier> cir){
         if((Object)this != MinecraftClient.getInstance().player)return;
@@ -610,7 +619,7 @@ abstract class CapeLocalMixin {
     @Inject(method="getSkinTextures",at=@At("RETURN"),cancellable=true)
     private void peaceful$cape(CallbackInfoReturnable<SkinTextures> cir){
         Identifier id=peaceful.CapeLocal.get();
-        if(id==null)return;
+        Identifier wing=peaceful.CapeLocal.wing(); if(id==null && wing==null)return;
         var mc=MinecraftClient.getInstance();
         var network=mc.getNetworkHandler();
         if(mc.player==null || network==null || network.getPlayerListEntry(mc.player.getUuid())!=(Object)this)return;
@@ -618,9 +627,63 @@ abstract class CapeLocalMixin {
         if(s!=null) cir.setReturnValue(new SkinTextures(ARGS));
     }
 }
-'''.replace('ARGS','s.body(),new net.minecraft.util.AssetInfo.TextureAssetInfo(id,id),s.elytra(),s.model(),s.secure()' if _modern else 's.texture(),s.textureUrl(),id,s.elytraTexture(),s.model(),s.secure()')
+'''.replace('ARGS','s.body(),id==null?s.cape():new net.minecraft.util.AssetInfo.TextureAssetInfo(id,id),wing==null?s.elytra():new net.minecraft.util.AssetInfo.TextureAssetInfo(wing,wing),s.model(),s.secure()' if _modern else 's.texture(),s.textureUrl(),id==null?s.capeTexture():id,wing==null?s.elytraTexture():wing,s.model(),s.secure()')
 (J/'mixin/CapeLocalMixin.java').write_text(_head+_code,'utf8')
 _file=root/'src/main/resources/peaceful.mixins.json'
 _mix=json.loads(_file.read_text('utf8'))
 _mix['client'].append("CapeLocalMixin")
 _file.write_text(json.dumps(_mix),'utf8')
+
+if _pv==(1,19,2):
+    troca("Arena.java","net.minecraft.registry.Registries.ITEM","net.minecraft.util.registry.Registry.ITEM")
+if _pv>=(1,21,2):
+    troca("Arena.java","getCooldownProgress(Items.ENDER_PEARL,","getCooldownProgress(Items.ENDER_PEARL.getDefaultStack(),")
+
+if _pv==(1,19,2):
+    troca("Module.java",'"Minecraft","Medium","Semi"','"Minecraft","Bold","Italic"')
+
+    # O pack antigo também substituía a fonte global do Minecraft.
+    (root/'src/main/resources/assets/minecraft/font/default.json').unlink(missing_ok=True)
+
+if _pv < (1,19,4):
+    _file=J/'mixin/TotemMixin.java'
+    _body=_file.read_text('utf8')
+    _body=_body[:_body.index('    @Inject(method = "onEntityDamage"')]+_body[_body.index('    // TAIL'):]
+    _file.write_text(_body.replace('Totems.status(entity, packet.getStatus());','Totems.status(entity, packet.getStatus());\n            if (packet.getStatus()==2) peaceful.Duel.hurt(entity);'),'utf8')
+
+_drop=J/'mixin/DropMixin.java'
+_s=_drop.read_text('utf8')
+if _pv==(1,19,2):
+    _s=_s.replace('translate(FFF)','translate(DDD)').replace('float peaceful$height(float','double peaceful$height(double')
+    _s=_s.replace('org/joml/Quaternionf','net/minecraft/util/math/Quaternion').replace('org.joml.Quaternionf','net.minecraft.util.math.Quaternion')
+    _s=_s[:_s.index('        return new net.minecraft.util.math.Quaternion')] + """        var q=net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(peaceful$angle);
+        q.hamiltonProduct(net.minecraft.util.math.Vec3f.POSITIVE_X.getDegreesQuaternion(tilt));
+        return q;
+    }
+}
+"""
+if _pv>=(1,21,2):
+    _state='net.minecraft.client.render.entity.state.ItemEntityRenderState'
+    _s=_s.replace('Lnet/minecraft/entity/ItemEntity;FF','L'+_state.replace('.','/')+';')
+    _s=_s[:_s.index('    @Inject(method=peaceful$render')] + """
+    @Unique private final java.util.Map<STATE,ItemEntity> peaceful$drops=new java.util.WeakHashMap<>();
+    @Inject(method="updateRenderState(Lnet/minecraft/entity/ItemEntity;Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;F)V",at=@At("TAIL"))
+    private void peaceful$save(ItemEntity item,STATE state,float delta,CallbackInfo ci){
+        peaceful$drops.put(state,item);
+    }
+    @Inject(method=peaceful$render,at=@At("HEAD"))
+    private void peaceful$read(STATE state,MatrixStack matrices,VertexConsumerProvider consumers,int light,CallbackInfo ci){
+        var item=peaceful$drops.get(state);
+        if(item!=null)peaceful$prepare(item,state.age-item.age);
+    }
+""".replace('STATE',_state)+_s[_s.index('    @ModifyArg'):]
+if _pv>=(1,21,5):
+    _s=_s.replace('Lorg/joml/Quaternionf;', 'Lorg/joml/Quaternionfc;').replace('org.joml.Quaternionf peaceful$rotate(org.joml.Quaternionf ', 'org.joml.Quaternionfc peaceful$rotate(org.joml.Quaternionfc ')
+if _pv>=(1,21,9):
+    _s=_s.replace('Lnet/minecraft/client/render/VertexConsumerProvider;I','Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;').replace('VertexConsumerProvider consumers,int light','net.minecraft.client.render.command.OrderedRenderCommandQueue queue,net.minecraft.client.render.state.CameraRenderState camera')
+_drop.write_text(_s,'utf8')
+
+# Before 1.21.6 items write to a higher depth layer than normal HUD text.
+if _pv<(1,21,6):
+    _count="text(ctx,amount,ix+16-width(amount),iy+9,color);"
+    troca("Hud.java",_count,"ctx.getMatrices().push(); ctx.getMatrices().translate(0,0,300); "+_count+" ctx.getMatrices().pop();")

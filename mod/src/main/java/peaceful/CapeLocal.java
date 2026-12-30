@@ -34,7 +34,35 @@ public final class CapeLocal {
         NativeImage image=NativeImage.read(new java.io.ByteArrayInputStream(bytes));
         MinecraftClient.getInstance().getTextureManager().registerTexture(id,new NativeImageBackedTexture(image));
     }
+    private static final Identifier WING=Identifier.of("peaceful","dynamic/wing");
+    private static final Identifier NIGHT=Identifier.of("peaceful","textures/capes/night.png");
+    private static final Identifier BLOOM=Identifier.of("peaceful","textures/capes/bloom.png");
+    private static boolean ready;
+    private static String oldWing="";
+    public static Identifier wing(){
+        if(!Module.WINGS.active())return null;
+        return switch(Module.WINGS.get("wing")){
+            case "Sakura" -> BLOOM;
+            case "elytra.png" -> ready?WING:null;
+            default -> NIGHT;
+        };
+    }
     static void tick(){
+        String wing=Module.WINGS.active()?Module.WINGS.get("wing"):"";
+        if(!wing.equals(oldWing)){
+            oldWing=wing;ready=false;
+            if(wing.equals("elytra.png")){
+                try{
+                    Path path=DIR.resolve(wing);
+                    if(Files.size(path)>2097152)throw new java.io.IOException();
+                    byte[] data=Files.readAllBytes(path);
+                    var head=java.nio.ByteBuffer.wrap(data);
+                    int w=head.getInt(16);
+                    if(head.getLong(0)!=0x89504e470d0a1a0aL||w<64||w>1024||w%64!=0||head.getInt(20)*2!=w)throw new java.io.IOException();
+                    upload(WING,data);ready=true;
+                }catch(Exception ex){Pulse.message("elytra.png • 64 × 32");}
+            }
+        }
         String opt=Module.CAPESTUDIO.active()?Module.CAPESTUDIO.get("cape"):"";
         if(!opt.equals(last)){last=opt;if(opt.equals("personalizada"))Pulse.message(reload());}
     }

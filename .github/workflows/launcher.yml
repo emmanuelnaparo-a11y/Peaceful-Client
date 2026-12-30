@@ -47,14 +47,20 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
       - uses: actions/download-artifact@v4
         with: { pattern: 'mod-*', path: saida, merge-multiple: true }
       - run: python check_jars.py
+      - run: python -X utf8 qa/check_modules.py
       - run: Copy-Item saida/* -Destination .
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: node teste_idiomas.js
+      - run: node teste_studio.js
       - run: node teste_inicio.js
       - run: npm install
+      - run: node teste_plus.js
       - run: node teste98.js
       - name: Numerar a versão e apontar para este repositório
         run: |

@@ -36,7 +36,7 @@ final class Hud {
 
     private static Row row(String text) { return new Row(null, null, text); }
 
-    private static String label(Module m, String name) { return m.is("label") ? name + "  " : ""; }
+    private static String label(Module m, String name) { return m.is("label") ? Lang.t(name) + "  " : ""; }
 
     private static final java.util.EnumMap<Module, List<Row>> CACHE = new java.util.EnumMap<>(Module.class);
     private static final java.util.EnumMap<Module, Long> CACHE_AT = new java.util.EnumMap<>(Module.class);
@@ -58,7 +58,20 @@ final class Hud {
         var server = mc.getCurrentServerEntry();
         long now = System.currentTimeMillis();
         switch (m) {
-            case KILLCOUNT -> out.add(row("Abates  " + Pulse.kills));
+            case RIVAL,REVENGE,RECAP,TRACKER,VICTORY,MILESTONE,COMBOTIME,LASTDEATH,PEARL,WATERMARK,HISTORY -> {
+                for(String line:Arena.lines(mc,m,now))out.add(row(line));
+            }
+            case TAG -> {int seconds=Match.seconds();if(seconds>0)out.add(row("Combat   "+seconds+"s"));}
+            case PVPSTATS -> {
+                out.add(row(Lang.t("Abates")+" "+Match.kills+"   "+Lang.t("Mortes")+" "+Match.deaths));
+                out.add(row("K/D  "+String.format(java.util.Locale.ROOT,"%.2f",(double)Match.kills/Math.max(1,Match.deaths))));
+                if(m.is("detail")){
+                    out.add(row(Lang.t("Precisão")+"  "+(Match.attempts==0?"—":Math.round(100f*Match.hits/Match.attempts)+"%")));
+                    out.add(row(Lang.t("Melhor sequência")+"  "+Match.best));
+                }
+            }
+            case BENCH -> {for(String line:Benchmark.lines())out.add(row(line));}
+            case KILLCOUNT -> out.add(row(Lang.t("Abates")+"  " + Pulse.kills));
             case MEDIA -> { if (!Pulse.streamer()) out.add(row(Media.line(m.is("artist")))); }
             case FPS -> out.add(row(label(m, "FPS") + mc.getCurrentFps()));
             case PING -> {
@@ -74,16 +87,16 @@ final class Hud {
                 String[] c = {"X " + px, "Y " + py, "Z " + pz};
                 if (m.is("column")) for (String s : c) out.add(row(s));
                 else out.add(row(label(m, "XYZ") + px + " " + py + " " + pz));
-                if (m.is("dir")) out.add(row("Direção " + p.getHorizontalFacing().asString()));
+                if (m.is("dir")) out.add(row(Lang.t("Direção")+" " + p.getHorizontalFacing().asString()));
                 if (m.is("biome")) mc.world.getBiome(p.getBlockPos()).getKey().ifPresent(k -> out.add(row(k.getValue().getPath())));
             }
             case CLOCK -> out.add(row(LocalTime.now().format(DateTimeFormatter.ofPattern(
                     (m.get("h").equals("24h") ? "HH:mm" : "hh:mm") + (m.is("sec") ? ":ss" : "") + (m.get("h").equals("24h") ? "" : " a")))));
             case DATE -> out.add(row(LocalDate.now().format(DateTimeFormatter.ofPattern(switch (m.get("fmt")) {
                 case "MM/DD" -> "MM/dd/yyyy";
-                case "extenso" -> "d 'de' MMMM";
+                case "extenso" -> Lang.t("d 'de' MMMM");
                 default -> "dd/MM/yyyy";
-            }, new Locale("pt", "BR")))));
+            }, Locale.forLanguageTag(Lang.t("pt-BR"))))));
             case MEMORY -> {
                 var r = Runtime.getRuntime();
                 long used = r.totalMemory() - r.freeMemory(), max = r.maxMemory(), pct = used * 100 / max;
@@ -94,8 +107,8 @@ final class Hud {
                 };
                 out.add(row(label(m, "RAM") + v + (pct > 90 ? "  !" : "")));
             }
-            case SERVER -> { if (!Pulse.streamer() && server != null) out.add(row(label(m, "IP") + (m.is("hide") ? "oculto" : server.address))); }
-            case SERVERNAME -> { if (!Pulse.streamer() && !mc.isInSingleplayer()) out.add(row(label(m, "Servidor") + (server == null ? "Conexão direta" : server.name))); }
+            case SERVER -> { if (!Pulse.streamer() && server != null) out.add(row(label(m, "IP") + (m.is("hide") ? Lang.t("oculto") : server.address))); }
+            case SERVERNAME -> { if (!Pulse.streamer() && !mc.isInSingleplayer()) out.add(row(label(m, "Servidor") + (server == null ? Lang.t("Conexão direta") : server.name))); }
             case PLAYERS -> { if (net != null) out.add(row(label(m, "Online") + net.getPlayerList().size())); }
             case PLAYTIME -> {
                 long s = (now - Game.STARTED) / 1000;
@@ -111,7 +124,7 @@ final class Hud {
                 int h = (int) ((t / 1000 + 6) % 24), min = (int) (t % 1000 * 60 / 1000);
                 String hora = m.get("h").equals("24h") ? String.format("%02d:%02d", h, min)
                         : String.format("%d:%02d %s", h % 12 == 0 ? 12 : h % 12, min, h < 12 ? "AM" : "PM");
-                out.add(row((m.is("dia") ? "Dia " + day + "  " : "") + hora));
+                out.add(row((m.is("dia") ? Lang.t("Dia")+" " + day + "  " : "") + hora));
             }
             case ITEMS -> {
                 if (m.is("totem")) count(out, p, Items.TOTEM_OF_UNDYING);
@@ -132,7 +145,7 @@ final class Hud {
             }
             case ARMORWARN -> {
                 long t = now - Game.warnAt;
-                if (t < 4000 && (!m.is("blink") || t / 250 % 2 == 0)) out.add(row("Armadura quase quebrando!"));
+                if (t < 4000 && (!m.is("blink") || t / 250 % 2 == 0)) out.add(row(Lang.t("Armadura quase quebrando!")));
             }
             case POTIONS -> p.getStatusEffects().stream()
                     .sorted(m.get("order").equals("nome")
@@ -171,15 +184,18 @@ final class Hud {
     private record Label(Text text, int width) {}
     private static final java.util.Map<String,Label> LABELS = new java.util.HashMap<>();
     private static long renewLabels;
+    private static Style lastFont;
     private static Label labelFor(String s) {
         long now = System.nanoTime();
-        if (renewLabels == 0 || now - renewLabels >= 0) {
+        Style selected=Arena.font(FONT);
+        if (lastFont!=selected || renewLabels == 0 || now - renewLabels >= 0) {
+            lastFont=selected;
             LABELS.clear();
             renewLabels = now + 1000000000L;
         }
         Label hit = LABELS.get(s);
         if (hit != null) return hit;
-        Text t = Text.literal(s).setStyle(FONT);
+        Text t = Text.literal(s).setStyle(selected);
         Label value = new Label(t, MinecraftClient.getInstance().textRenderer.getWidth(t));
         if (LABELS.size() >= 256) LABELS.clear();
         LABELS.put(s, value);
@@ -215,7 +231,26 @@ final class Hud {
         net.minecraft.entity.LivingEntity alvo = null;
         int w = 0, h = 0, lineH = 11;
         boolean sideways = m == Module.ARMOR && m.get("dirx").equals("horizontal");
-        if (m == Module.KEYS) {
+        boolean notice = m == Module.STREAKS || m == Module.KILLFEED;
+        boolean streak = m == Module.STREAKS;
+        boolean demo = editing || preview != null;
+        var other = demo ? mc.player : streak ? Combat.lastOpponent : Duel.opponent;
+        float remaining = 1;
+        String left = "", right = "", pill = "";
+        if(m==Module.BAG){
+            if(mc.player==null)return null;
+            w=166;h=m.is("bar")?76:58;
+        } else if (notice) {
+            if (mc.player == null || other == null) return null;
+            if (!demo) remaining -= (System.currentTimeMillis()-(streak ? Combat.lastKill : Duel.at))/(1000f*m.number("dur"));
+            if (remaining <= 0) return null;
+            left = Pulse.streamer() ? "Player" : mc.player.getName().getString();
+            right = Pulse.streamer() ? "Player" : demo ? Lang.t("Adversário") : other.getName().getString();
+            pill = "STREAK x" + (demo ? 8 : Combat.streak);
+            if (streak) left = Lang.t("ELIMINADO") + " · ";
+            w = width(left) + width(right) + (streak ? 39 + width(pill) : 58);
+            h = streak ? 23 : 19;
+        } else if (m == Module.KEYS) {
             w = 68; h = 42 + (m.is("space") ? 12 : 0) + (m.is("mouse") ? 18 : 0);
         } else if (m == Module.TARGET) {
             alvo = target(mc, m, editing);
@@ -232,7 +267,7 @@ final class Hud {
         } else {
             if (rows.isEmpty()) {
                 if (!editing || (!m.isHud()) || (m.options.containsKey("ind") && !m.is("ind"))) return null;
-                rows = List.of(row(m.title));
+                rows = List.of(row(Lang.t(m.title)));
             }
             for (Row r : rows) {
                 int rw = width(r.text) + (r.item != null || r.sprite != null ? 20 : 0) + 12;
@@ -253,17 +288,66 @@ final class Hud {
         int x = 4 + Math.round(m.px * (ctx.getScaledWindowWidth() - 8 - sw));
         int y = 4 + Math.round(m.py * (ctx.getScaledWindowHeight() - 8 - sh));
         if (preview != null) {
-            s = Math.min(s, preview[2] / (float) h);
+            s = Math.min(s, Math.min(260f/Math.max(1,w),preview[2] / (float) h));
             sw = Math.round(w * s); sh = Math.round(h * s);
             x = preview[0] - sw / 2; y = preview[1] - sh / 2;
         }
         int color = m.get("color").equals("cinza") ? 0xFFA9AFAD : 0xFFF4F6F5;
         int bg = (m.number("bg") * 255 / 100) << 24 | 0x08090B;
+        if(Module.DESIGN.active()){
+            String style=Module.DESIGN.get("style");
+            bg=(bg&0xFF000000)|switch(style){case "Sakura"->0x491935;case "Glass"->0x496479;case "Samurai"->0x300A0E;default->0x0B1021;};
+            if(style.equals("Minimal"))bg=0;
+            if(style.equals("Sakura"))color=0xFFFFCDE3;
+            if(style.equals("Samurai"))color=0xFFFFB29C;
+        }
         ctx.getMatrices().push();
         float a = editing || preview != null ? 1 : appear(m);
+        String motion=Module.DESIGN.active()?Module.DESIGN.get("motion"):"Slide";
+        if(!motion.equals("Slide")){
+            float factor=motion.equals("Zoom")?.7f+.3f*a:motion.equals("Bounce")?1+(float)Math.sin(a*6.28f)*.18f*(1-a):1;
+            x+=Math.round(sw*(1-factor)/2); y+=Math.round(sh*(1-factor)/2);
+            s*=factor; a=1;
+        }
         ctx.getMatrices().translate(x + (m.px < .5f ? -1 : 1) * (1 - a) * 24, y, 0);
         ctx.getMatrices().scale(s, s, 1);
-        if (m == Module.KEYS) keys(ctx, mc, m, bg);
+        if(m==Module.BAG){
+            Ui.round(ctx,0,0,w,h,5,bg);
+            if(m.is("border"))Ui.outline(ctx,0,0,w,h,5,color);
+            for(int i=0;i<(m.is("bar")?36:27);i++){
+                var stack=mc.player.getInventory().getStack((i+9)%36);
+                int ix=3+i%9*18,iy=3+i/9*18;
+                if(m.is("empty")||!stack.isEmpty())Ui.round(ctx,ix,iy,16,16,2,0x28FFFFFF);
+                if(stack.isEmpty())continue;
+                ctx.drawItem(stack,ix,iy);
+                if(m.is("count")&&stack.getCount()>1){
+                    String amount=""+stack.getCount();
+                    text(ctx,amount,ix+16-width(amount),iy+9,color);
+                }
+            }
+        } else if (notice) {
+            Ui.round(ctx, 0, 0, w, h, 5, bg);
+            Ui.outline(ctx, 0, 0, w, h, 5, m.is("border") ? color : 0x55FFFFFF);
+            int y0 = (h-8)/2;
+            face(ctx, streak ? other : mc.player, 5, y0-2);
+            text(ctx,left,21,y0,color);
+            int dx = 21 + width(left);
+            if (streak) {
+                text(ctx,right,dx,y0,color);
+                int px0 = w-width(pill)-13;
+                Ui.round(ctx,px0,5,width(pill)+8,13,4,0xFFF4F6F5);
+                ctx.drawText(mc.textRenderer,labelFor(pill).text(),px0+4,7,0xFF151619,false);
+                ctx.fill(6,1,6+Math.round((w-12)*remaining),2,color);
+            } else {
+                for(int i=0;i<7;i++) {
+                    ctx.fill(dx+3+i,y0+i,dx+5+i,y0+i+1,color);
+                    ctx.fill(dx+9-i,y0+i,dx+11-i,y0+i+1,color);
+                }
+                face(ctx,other,dx+15,y0-2);
+                text(ctx,right,dx+31,y0,color);
+                ctx.fill(1,4,2,4+Math.round((h-8)*remaining),color);
+            }
+        } else if (m == Module.KEYS) keys(ctx, mc, m, bg);
         else if (alvo != null) card(ctx, mc, m, alvo, w, h, bg, color);
         else {
             if ((bg >>> 24) != 0) Ui.round(ctx, 0, 0, w, h, capsule ? h / 2 : 7, bg);
@@ -291,7 +375,11 @@ final class Hud {
                 else cy += icon ? 18 : lineH;
             }
         }
-        if (m.is("border") && alvo == null) Ui.outline(ctx, 0, 0, w, h, capsule ? h / 2 : 7, 0x80FFFFFF);
+        if(Module.DESIGN.active() && Module.DESIGN.get("style").equals("Glass")){
+            Ui.outline(ctx,0,0,w,h,capsule?h/2:5,0x88E2F6FF);
+            ctx.fill(6,1,Math.max(6,w-6),2,0x50FFFFFF);
+        }
+        if (m.is("border") && alvo == null && !notice) Ui.outline(ctx, 0, 0, w, h, capsule ? h / 2 : 7, 0x80FFFFFF);
         ctx.getMatrices().pop();
         return new int[]{x, y, sw, sh};
     }
@@ -345,6 +433,14 @@ final class Hud {
     private static float barNow, barTrail;
     private static int barOwner;
     private static long barTime;
+
+    private static void face(DrawContext ctx, net.minecraft.client.network.AbstractClientPlayerEntity player, int x, int y) {
+        if (Pulse.streamer()) { Ui.round(ctx,x,y,12,12,3,0xFF808080); return; }
+        var skin = player.getSkinTextures().texture();
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        ctx.drawTexture(skin, x, y, 12, 12, 8, 8, 8, 8, 64, 64);
+        ctx.drawTexture(skin, x, y, 12, 12, 40, 8, 8, 8, 64, 64);
+    }
 
     private static void card(DrawContext ctx, MinecraftClient mc, Module m, net.minecraft.entity.LivingEntity t,
                              int w, int h, int bg, int color) {

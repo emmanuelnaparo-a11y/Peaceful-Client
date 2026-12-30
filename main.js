@@ -121,16 +121,17 @@ rota('dup',async(_,id)=>{const msg=await copia(id,async(i,root)=>{const novo=Dat
 rota('backup',(_,id)=>copia(id,async(i,root)=>{await manut.backup(root,i.id);return'Backup guardado (ficam os 3 últimos)'}));
 rota('restore',(_,id)=>copia(id,async(i,root)=>'Restaurado o backup de '+new Date(await manut.restaurar(root,i.id)).toLocaleString('pt-BR')));
 rota('import',(_,id)=>copia(id,async(i,root)=>{
-  const e=await dialog.showOpenDialog(win,{title:'Escolha a pasta .minecraft ou de outra instância',defaultPath:path.join(app.getPath('appData'),'.minecraft'),properties:['openDirectory','showHiddenFiles']});
+  const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha a pasta .minecraft ou de outra instância','Choose a .minecraft or instance folder'),defaultPath:path.join(app.getPath('appData'),'.minecraft'),properties:['openDirectory','showHiddenFiles']});
   if(e.canceled)return'';
   const r=await manut.importar(root,i.id,e.filePaths[0]);
   return `${r.mods} mods importados${r.pulados?`, ${r.pulados} pulados`:''}. Confira se são da versão ${i.version}.`}));
+const dialogName=(pt,en)=>ajustes.ler(af()).idioma==='en'?en:pt;
 const filtro=[{name:'Perfil Peaceful',extensions:['json']}];
 rota('expPerfil',(_,id)=>copia(id,async(i,root)=>{
-  const e=await dialog.showSaveDialog(win,{title:'Salvar perfil',defaultPath:'perfil-peaceful.json',filters:filtro});
+  const e=await dialog.showSaveDialog(win,{title:dialogName('Salvar perfil','Save profile'),defaultPath:'perfil-peaceful.json',filters:filtro});
   if(e.canceled)return'';manut.exportar(root,i.id,e.filePath);return'Perfil exportado'}));
 rota('impPerfil',(_,id)=>copia(id,async(i,root)=>{
-  const e=await dialog.showOpenDialog(win,{title:'Escolha o perfil',filters:filtro,properties:['openFile']});
+  const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha o perfil','Choose a profile'),filters:filtro,properties:['openFile']});
   if(e.canceled)return'';manut.receber(root,i.id,e.filePaths[0]);return'Perfil aplicado. Vale na próxima vez que abrir o jogo.'}));
 rota('galeria',async()=>{try{return await central.gallery(config.repo)}catch{return require('./galeria.json')}});
 rota('central',async(_,{id,action})=>{
@@ -176,7 +177,7 @@ rota('baixar',async()=>{
 });
 // o caminho do Java só entra pela janela de escolher arquivo, nunca pela tela
 rota('javaEscolher',async()=>{
-  const e=await dialog.showOpenDialog(win,{title:'Escolha o javaw.exe',properties:['openFile'],filters:process.platform=='win32'?[{name:'Java',extensions:['exe']}]:[]});
+  const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha o javaw.exe','Select javaw.exe'),properties:['openFile'],filters:process.platform=='win32'?[{name:'Java',extensions:['exe']}]:[]});
   if(e.canceled)return{cfg:ajustes.ler(af())};
   const f=e.filePaths[0],v=/^javaw?(\.exe)?$/i.test(path.basename(f))?ajustes.versaoJava(f):0;
   return v>=17?{cfg:ajustes.mudar(af(),'java',f),msg:'Java '+v+' escolhido'}:{cfg:ajustes.ler(af()),msg:v?'Esse Java é o '+v+'. Precisa ser 17 ou mais novo.':'Esse arquivo não é um Java'}});
@@ -185,3 +186,54 @@ rota('pasta',async()=>{const d=path.join(app.getPath('userData'),'game');fs.mkdi
 rota('discord',()=>shell.openExternal('https://discord.gg/gKCuTuwNNN'));
 app.whenReady().then(()=>{discord.estado('No launcher');discord.ligar(ajustes.ler(af()).discord);win=new BrowserWindow({width:1280,height:760,minWidth:900,minHeight:600,autoHideMenuBar:true,backgroundColor:'#050606',icon:__dirname+'/src/img/icone.ico',webPreferences:{preload:__dirname+'/preload.js'}});win.loadFile('src/index.html')});
 app.on('window-all-closed',()=>app.quit());
+const studio=require('./studio'),{pathToFileURL}=require('node:url');
+const wallFile=()=>path.join(app.getPath('userData'),'wallpaper.json');
+const plus=require('./toolsPlus');
+rota('studio',async(_,{action,id,month,name})=>{
+ if(action==='wall'||action==='choose'||action==='clear'){
+  if(action==='choose'){
+   const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Video',extensions:['webm','mp4']}]});
+   if(!r.canceled&&/[.](webm|mp4)$/i.test(r.filePaths[0]))prep.atomic(wallFile(),JSON.stringify(r.filePaths[0]));
+  }
+  if(action==='clear')prep.atomic(wallFile(),'""');
+  try{const file=JSON.parse(fs.readFileSync(wallFile(),'utf8'));if(/[.](webm|mp4)$/i.test(file)&&fs.statSync(file).isFile())return pathToFileURL(file).href}catch{}
+  return '';
+ }
+ if(action==='stats'&&/^\d{4}-\d{2}$/.test(month))return list().map(i=>({name:i.name,version:i.version,id:i.id,...studio.stats(idir(i.id),month)}));
+ const d=idir(id);if(!d)return null;
+ if(action==='bench')return plus.benchmarks(d);
+ if(action==='crashInfo')return plus.crashes(d);
+ if(action==='packs')return plus.packs(d);
+ if(['on','off','up','down','packZip','photo'].includes(action))return copia(id,async()=>{
+   if(action==='packZip'||action==='photo'){
+     const photo=action==='photo';
+     const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:photo?'PNG / JPEG':'ZIP',extensions:photo?['png','jpeg','jpg']:['zip']}]});
+     if(r.canceled)return '';
+     const f=r.filePaths[0];
+     if(!photo)plus.install(d,f);
+     else {
+       if(fs.statSync(f).size>24000000)return '24 MB';
+       const img=require('electron').nativeImage.createFromPath(f);
+       if(img.isEmpty())return 'PNG / JPEG';
+       const {width,height}=img.getSize();
+       const small=Math.max(width,height)>2048?img.resize(width>height?{width:2048}:{height:2048}):img;
+       const dest=plus.safe(d,'config','peaceful','inventory.png');
+       if(fs.existsSync(dest))fs.copyFileSync(dest,plus.safe(d,'config','peaceful','inventory.previous.png'));
+       prep.atomic(dest,small.toPNG());
+     }
+   }else plus.change(d,name,action);
+   return 'OK'
+ });
+ if(action==='media')return studio.media(d);
+ if(action==='clips'){const folder=path.join(d,'clips');fs.mkdirSync(folder,{recursive:true});return shell.openPath(folder)}
+ if(action==='push'||action==='pull')return copia(id,async(i,root)=>{
+   const r=await dialog.showOpenDialog(win,{title:'Peaceful • OneDrive / Dropbox / Drive',properties:['openDirectory']});
+   if(r.canceled)return '';
+   const f=path.join(r.filePaths[0],'Peaceful-'+i.version+'.json');
+   if(action==='push'){
+     if(fs.existsSync(f)){const a=await dialog.showMessageBox(win,{message:path.basename(f),buttons:['Cancel','Replace'],cancelId:0,defaultId:0});if(a.response!==1)return ''}
+     manut.exportar(root,id,f)
+   }else manut.receber(root,id,f);
+   return 'OK • '+path.basename(f)
+ });
+});

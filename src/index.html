@@ -198,7 +198,7 @@ body:is([data-tema=aurora],[data-tema=brasa],[data-tema=noite]) #bg:after{conten
 <div id="toast"></div>
 <div id="gate"><div class="porta"><img src="img/sigla.png" alt=""><h2>PEACEFUL</h2><p id="gmsg"></p><div id="codigo" hidden></div><div class="gira"></div><button class="btn forte" id="gentrar" hidden></button><button class="btn" id="goutra" hidden>Entrar com outra conta</button></div></div>
 <div id="intro"><canvas id="fx"></canvas><div class="stage"><div class="emb"><img src="img/sigla.png" alt=""></div><div id="word"></div><div class="line"></div><div id="ola"><canvas width="72" height="72"></canvas><span></span></div></div></div>
-<script src="i18n.js"></script>
+<link rel="stylesheet" href="studio.css"><script src="studio.js"></script><script src="i18n.js"></script>
 <script>
 function petal(g,x,y,s,rot,t){g.save();g.translate(x,y);g.rotate(rot);g.scale(1,.25+Math.abs(Math.sin(t))*.75);g.beginPath();g.moveTo(-s,0);g.bezierCurveTo(-s*.4,-s,s*.8,-s*.8,s,-s*.18);g.lineTo(s*.72,0);g.lineTo(s,s*.18);g.bezierCurveTo(s*.8,s*.8,-s*.4,s,-s,0);g.fill();g.restore()}
 const $=s=>document.querySelector(s);let timer,tt;
@@ -242,12 +242,12 @@ const q=$('#find').value.trim().toLowerCase(),nova=el('button','ic nova');nova.i
 $('#inst #cards').replaceChildren(...s.instances.filter(i=>`${i.name} ${i.version}`.toLowerCase().includes(q)).map((i,n)=>{const d=el('div','ic'+(i.id==sel?' on':'')),t=el('div','t'),a=el('div','acts');d.style.animationDelay=n*40+'ms';
 const bt=(txt,fn)=>{const b=el('button','btn',txt);b.onclick=e=>{e.stopPropagation();fn(b)};a.append(b)},pick=()=>{if(busy)return toast('Feche o jogo antes de trocar de instância');sel=i.id;try{localStorage.sel=sel}catch{}render({...S,error:null})};
 bt('Jogar',()=>{if(busy)return toast('O jogo já está abrindo');pick();go('home');$('.play').click()});bt('Editar',()=>editar(i));bt('Mods',()=>{openMods=i.id;$('#mods').replaceChildren();$('#dmods').showModal();showMods()});
-bt('Excluir',async b=>{if(b.textContent=='Excluir'){b.textContent='Certeza?';return}render(await api.del(i.id))});
+bt('Excluir',async b=>{if((b.textContent===b.firstChild?._out?b.firstChild._pt:b.textContent)=='Excluir'){b.textContent='Certeza?';return}render(await api.del(i.id))});
 t.append(el('b','',i.name),el('small','',i.version));d.append(capa(i.foto,i.name),t,a);d.onclick=pick;return d}),nova);
 if(s.error)toast(s.error)}
 // ajustes: cada escolha é salva na hora
 let aba=0,padrao=false;const CATS=['Geral','Jogo','Java','Sobre','Recursos'];
-function cfg(c){if(!c)return;S.cfg=c;document.body.dataset.tema=c.tema||'original';if($('#cfg').classList.contains('v'))telaCfg()}
+function cfg(c){if(!c)return;window.peaceLanguage?.(c.idioma);S.cfg=c;document.body.dataset.tema=c.tema||'original';if($('#cfg').classList.contains('v'))telaCfg()}
 const salvar=async(k,v)=>{cfg(await api.cfg({k,v}));toast('Salvo')};
 function linha(titulo,texto,botoes){const d=el('div','op'),t=el('div'),a=el('div','esc');t.append(el('b','',titulo),el('small','',texto));
   for(const[nome,on,fn]of botoes){const b=el('button','btn'+(on?' on':''),nome);b.onclick=()=>fn(b);a.append(b)}d.append(t,a);return d}
@@ -262,7 +262,7 @@ function mostrar98(title,text){
 async function ferramenta(action,title){
  const id=sel;
  if(!id)return toast('Selecione uma instância');
- if(action==='disable'&&!confirm('Desativar apenas cópias com conteúdo idêntico? É possível reativá-las em Mods.'))return;
+ if(action==='disable'&&!confirm(S.cfg.idioma==='en'?'Disable identical copies only? You can enable them again in Mods.':'Desativar apenas cópias com conteúdo idêntico? É possível reativá-las em Mods.'))return;
  const body=mostrar98(title,'…');body.dataset.pending=action;
  try{
   const result=await api.central({id,action});
@@ -276,13 +276,15 @@ async function galeria98(){
  const list=el('div'),help=el('small','','Copie o código e importe no Profile do Click GUI. Salve o perfil atual antes de aplicar.');
  const name=el('input'),code=el('textarea'),save=el('button','btn','Guardar código');
  name.placeholder='Nome';name.maxLength=48;code.placeholder='PAZ1-…';code.maxLength=8000;
- body.replaceChildren(help,list,name,code,save);
+ const query=el('input');query.placeholder='Buscar perfil';query.oninput=()=>draw();
+ const paste=studioButton('Colar código',async()=>{try{code.value=(await navigator.clipboard.readText()).trim().slice(0,8000)}catch{code.focus()}});
+ body.replaceChildren(help,query,list,name,code,paste,save);
  let cached=[];
  try{cached=JSON.parse(localStorage.getItem('paz.gallery')||'[]');if(!Array.isArray(cached))cached=[]}catch{}
  const remote=[];
  function draw(){
   list.replaceChildren();
-  for(const row of [...remote,...cached]){
+  for(const row of [...remote,...cached]){if(!row.name.toLowerCase().includes(query.value.trim().toLowerCase()))continue;
    const buttons=[['Copiar',false,async()=>{try{await navigator.clipboard.writeText(row.code);help.textContent='Código copiado'}catch{code.value=row.code;code.select()}}]];
    if(cached.includes(row))buttons.push(['Remover',false,()=>{cached=cached.filter(r=>r!==row);localStorage.setItem('paz.gallery',JSON.stringify(cached));draw()}]);
    list.append(linha(row.name,cached.includes(row)?'Local':'Comunidade',buttons));
@@ -306,6 +308,7 @@ function recursos98(c){
  linha('Instância',current,[botao('RAM','ram'),botao('Tempo','stats'),botao('Backups','folder')]),
  linha('Diagnóstico','Mods e registro da instância',[botao('Conflitos','scan'),botao('Falhas','crash')]),
  linha('Cópias idênticas','Apenas arquivos com o mesmo SHA-256',[botao('Desativar cópias','disable')]),
+ ...studioRows(),
  linha('Galeria do Profile','Códigos compartilhados e locais',[['Abrir',false,galeria98]])];
 }
 
@@ -333,7 +336,7 @@ function capa(src,name){const d=el('div','foto',(name||'+').trim().charAt(0).toU
 function previa(){const p=capa(foto,$('#nm').value);$('#prev').replaceChildren(...p.childNodes)}
 function editar(i){editing=i||null;if(!i)$('#ram').value=Math.min(S.cfg?.ram||4,S.maxRam||4);foto=i?.foto||'';$('#dt').textContent=i?'EDITAR':'NOVA';$('#dlg').classList.toggle('edit',!!i);$('#nm').value=i?.name||'';if(i){$('#ver').value=i.version;$('#ram').value=i.ram}$('#ver').disabled=!!i;$('#manut').style.display=i?'flex':'none';$('#diag').textContent='';$('#rep').textContent='Reparar instância';$('#rst').textContent='Restaurar backup';previa();$('#dlg').showModal()}
 $('#prev').onclick=()=>$('#file').click();
-$('#rep').onclick=async()=>{const b=$('#rep');if(b.textContent=='Reparar instância'){b.textContent='Confirmar reparo?';return}
+$('#rep').onclick=async()=>{const b=$('#rep');if((b.textContent===b.firstChild?._out?b.firstChild._pt:b.textContent)=='Reparar instância'){b.textContent='Confirmar reparo?';return}
 const e=await api.repair(editing.id);b.textContent='Reparar instância';toast(e||'Pronto. Os arquivos serão baixados de novo ao jogar.')};
 const mostrarDiag=r=>{const d=$('#diag');d.textContent='';if(typeof r==='string'){toast(r);return}
 for(const i of r){const p=document.createElement('p');p.style.cssText='margin:4px 0;font-size:12px;opacity:'+(i.nivel==='ok'?.6:1);p.textContent=({ok:'✓ ',aviso:'• ',reparar:'! ',manual:'✕ '})[i.nivel]+i.texto;d.append(p)}
@@ -343,7 +346,7 @@ function avisar(r){const b=$('#upd');b.hidden=!r?.nova;if(r?.nova)b.textContent=
 $('#upd').onclick=async()=>{const b=$('#upd');b.disabled=true;toast('Baixando atualização…');const r=await api.baixar();b.disabled=false;if(r?.error)toast(r.error)};
 $('#dup').onclick=async()=>{toast('Copiando…');const s=await api.dup(editing.id);$('#dlg').close();render(s);toast(s.msg)};
 $('#bkp').onclick=async()=>{$('#dlg').close();toast('Guardando…');toast(await api.backup(editing.id))};
-$('#rst').onclick=async()=>{const b=$('#rst');if(b.textContent=='Restaurar backup'){b.textContent='Trocar os arquivos?';return}
+$('#rst').onclick=async()=>{const b=$('#rst');if((b.textContent===b.firstChild?._out?b.firstChild._pt:b.textContent)=='Restaurar backup'){b.textContent='Trocar os arquivos?';return}
 b.textContent='Restaurar backup';$('#dlg').close();toast('Restaurando…');toast(await api.restore(editing.id))};
 $('#imp').onclick=async()=>{$('#dlg').close();const m=await api.import(editing.id);if(m)toast(m)};
 for(const [b,f] of [['#pexp','expPerfil'],['#pimp','impPerfil']])$(b).onclick=async()=>{$('#dlg').close();const m=await api[f](editing.id);if(m)toast(m)};
@@ -353,7 +356,7 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 
 function drawMods(id,l){const box=$('#mods');box.replaceChildren(...l.map(m=>{const d=el('div','mod'+(m.on?'':' off')),t=el('button','btn',m.on?'Desativar':'Ativar'),x=el('button','btn','Desinstalar'),ic=el(m.icon?'img':'b','mic',m.icon?'':m.name[0].toUpperCase());if(m.icon){ic.src=m.icon;ic.alt=''}
 const act=async action=>{const r=await api.modChange({id,file:m.file,action});if(r.error)toast(r.error);if(openMods==id)drawMods(id,r.mods)};
-t.onclick=()=>act('toggle');x.onclick=()=>{if(x.textContent=='Desinstalar'){x.textContent='Confirmar?';return}act('remove')};d.append(ic,el('span','',m.name),t,x);return d}));
+t.onclick=()=>act('toggle');x.onclick=()=>{if((x.textContent===x.firstChild?._out?x.firstChild._pt:x.textContent)=='Desinstalar'){x.textContent='Confirmar?';return}act('remove')};d.append(ic,el('span','',m.name),t,x);return d}));
 if(!l.length)box.append(el('div','mod','Nenhum mod nesta instância'))}
 async function showMods(){const id=openMods;if(!id)return;const l=await api.mods(id);if(openMods==id)drawMods(id,l)}
 $('#find').oninput=()=>render({...S,error:null});
@@ -383,7 +386,7 @@ const b=$('#gentrar');b.hidden=!['entrar','codigo','erro'].includes(estado);b.te
 b.onclick=estado=='codigo'?()=>{navigator.clipboard?.writeText($('#codigo').textContent).catch(()=>{});api.abrirLogin()}:estado=='erro'?conferir:entrar;
 $('#goutra').hidden=estado!='erro'}
 function liberar(s){render(s);$('#gate').classList.add('fora');if(s.cfg?.intro===false)skip();else intro();
-api.servers().then(drawServers);if(s.temRepo)api.atualizacao().then(avisar)}
+wallpaper("wall");api.servers().then(drawServers);if(s.temRepo)api.atualizacao().then(avisar)}
 async function entrar(){porta('pedindo');const s=await api.login();if(s.name)liberar(s);else porta('erro',s.error)}
 async function conferir(){porta('conferindo');const s=await api.state();if(s.name)liberar(s);else porta(s.error?'erro':'entrar',s.error)}
 $('#goutra').onclick=entrar;
@@ -407,8 +410,16 @@ if(!end){const b=el('button','btn mais','Carregar mais');b.onclick=()=>{if(loadi
 function find(){clearTimeout(st);const t=$('#target'),old=t.value||sel;t.replaceChildren(...S.instances.map(i=>new Option(`${i.name} · ${i.version}`,i.id)));if(!S.instances.length)t.add(new Option('Sem instância',''));else if(S.instances.some(i=>i.id==old))t.value=old;
 st=setTimeout(()=>{page=0;end=false;$('.res').replaceChildren(el('p','','Buscando...'));load(++seq)},300)}
 $('#q').oninput=$('#type').onchange=$('#target').onchange=find;
-function drawServers(l){$('.srv').replaceChildren(...l.slice(0,3).map(ip=>{const d=el('div','sv'),ic=el('i','noicon'),n=el('span'),info=el('small','','Verificando...'),j=el('button','','Entrar'),x=el('button','','×');n.append(el('b','',ip),info);d.append(ic,n,j,x);
-api.ping(ip).then(r=>{info.textContent=r.ok?`${r.online}/${r.max} · ${r.ms} ms`:'Sem resposta';if(!r.ok)return;n.title=r.motd;if(r.icon){const m=el('img');m.src=r.icon;ic.replaceWith(m)}});
+function drawServers(l){
+ let fav=[];try{fav=JSON.parse(localStorage.getItem('peace.favs')||'[]').filter(x=>l.includes(x))}catch{}
+ const sorted=[...l].sort((a,b)=>Number(fav.includes(b))-Number(fav.includes(a)))
+ $('.srv').replaceChildren(...sorted.slice(0,32).map(ip=>{const d=el('div','sv'),ic=el('i','noicon'),n=el('span'),info=el('small','','Verificando...'),j=el('button','','Entrar'),x=el('button','','×');const card=serverStyle(ip);
+d.style.setProperty('--server-color',card.color);n.append(el('b','',card.name||ip),info);
+d.oncontextmenu=e=>{e.preventDefault();editServerCard(ip,l)};
+ic.title='Personalizar cartão';ic.onclick=()=>editServerCard(ip,l);const star=el('button','pin',fav.includes(ip)?'★':'☆');star.title='Favoritas';
+ star.onclick=()=>{localStorage.setItem('peace.favs',JSON.stringify(fav.includes(ip)?fav.filter(v=>v!==ip):[...fav,ip]));drawServers(l)};
+ d.append(ic,n,star,j,x);
+api.ping(ip).then(r=>{info.textContent=r.ok?`${r.online}/${r.max} · ${r.ms} ms`:'Sem resposta';if(!r.ok)return;n.title=r.motd;if(r.icon){const m=el('img');m.src=r.icon;m.title=ic.title;m.onclick=ic.onclick;m.style.cursor='pointer';ic.replaceWith(m)}});
 n.onclick=()=>{navigator.clipboard.writeText(ip);toast('IP copiado')};j.onclick=()=>jogar(ip);
 x.onclick=async()=>drawServers(await api.delServer(ip));return d}))}
 $('#adds').onclick=async()=>{drawServers(await api.addServer($('#ip').value));$('#ip').value=''};

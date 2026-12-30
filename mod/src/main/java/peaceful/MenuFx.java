@@ -26,12 +26,12 @@ final class MenuFx {
             }
             if (screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) Inventario.aplicar(client);
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> {
-                if (Module.THEMES.active() && s instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) { // moldura do inventário
+                if ((Module.THEMES.active() || Module.INVPHOTO.active() && Module.INVPHOTO.is("border") && s instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen) && s instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) { // moldura do inventário
                     var inv = (peaceful.mixin.HandledScreenAccessor) s;
                     int left = inv.peaceful$x(), top = inv.peaceful$y(), iw = inv.peaceful$width(), ih = inv.peaceful$height();
                     ctx.getMatrices().push();
                     ctx.getMatrices().translate(0, 0, 500);
-                    Ui.outline(ctx, left - 1, top - 1, iw + 2, ih + 2, 9, 0xFFFFFFFF);
+                    Ui.outline(ctx, left - 1, top - 1, iw + 2, ih + 2, 9, Module.INVPHOTO.active() && s instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen ? Inventario.edge() : 0xFFFFFFFF);
                     Ui.outline(ctx, left - 2, top - 2, iw + 4, ih + 4, 10, 0x80FFFFFF);
                     ctx.getMatrices().pop();
                 }

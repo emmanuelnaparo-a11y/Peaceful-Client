@@ -89,8 +89,8 @@ public class Servers extends Screen {
 
     /** Fonte suave do mod; letras que ela não tem (outros alfabetos, símbolos) usam a do jogo. */
     private static Text styled(String s, Identifier font) {
-        if (s.chars().anyMatch(c -> c > 0x24F)) return Text.literal(s);
-        return Text.literal(s).setStyle(Style.EMPTY.withFont(font));
+        if (s.chars().anyMatch(c -> c > 0x24F)) return Text.literal(Lang.t(s));
+        return Text.literal(Lang.t(s)).setStyle(Style.EMPTY.withFont(font));
     }
     /** A mensagem do servidor nas cores dele; corta no que couber. */
     private void motd(DrawContext ctx, String motd, int x, int y, int max, int base) {

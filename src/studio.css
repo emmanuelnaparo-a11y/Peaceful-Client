@@ -1,0 +1,16 @@
+.statCard{background:linear-gradient(125deg,#242528,#08090bd9);border:1px solid #ffffff24;padding:18px;border-radius:17px;overflow:hidden}
+.statCard p,.statCard small,.clipGrid small{display:block;color:#bfc0c4;font-size:12px;margin-top:6px;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:18px 0 8px}.metrics strong{font-size:22px;font-weight:500}
+.perfBars{display:flex;align-items:end;gap:3px;height:48px;margin-top:6px}.perfBars i{flex:1;background:linear-gradient(#fff,#8996a9);border-radius:3px;max-width:20px}
+#painel98 article>.clipGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.clipGrid>div{min-width:0}.clipGrid img,.clipGrid video{width:100%;border-radius:10px;cursor:pointer}.clipGrid .wide{grid-column:1/-1}
+#mini .srv{max-height:35vh;overflow-y:auto}.sv .pin{color:#fff;cursor:pointer;background:none;border:0;padding:3px}
+body:has(#bg video) #hero,body:has(#bg video) #moon,body:has(#bg video) #mist{opacity:0!important}
+#mini .sv{border-left:2px solid var(--server-color,#eee);padding-left:6px}
+#mini .sv .pin{padding:2px 4px}
+#mini .sv .noicon{cursor:pointer}
+#mini .sv .pin:hover{background:#fff2}
+#painel98 article>.esc{display:flex;justify-content:center;gap:8px}
+#painel98 .esc button{min-width:32px}
+
+#painel98 article>.plusList{display:grid;gap:10px;width:100%;position:relative;inset:auto;height:auto;opacity:1;pointer-events:auto;transform:none}
+.plusList .statCard{overflow-wrap:anywhere}.plusList img{float:left;width:46px;height:46px;margin-right:14px;border-radius:9px;image-rendering:pixelated}.packButtons{display:flex;gap:6px;margin-top:12px;clear:both}.plusList code{font-size:11px;color:#d4dbef;white-space:pre-wrap}.benchBar{height:5px;border-radius:10px;background:#edeff2;margin-top:10px}.benchBar+.benchBar{margin-top:4px;background:#88b8c4}.studio.pending{opacity:.6;pointer-events:none}

@@ -6,6 +6,8 @@ import java.util.Map;
 public enum Module {
     FPS("FPS", "HUD", "Quadros por segundo", true, 0, 0),
     PING("Ping", "HUD", "Latência do servidor", true, 0, .07f),
+    STREAKS("Streaks", "PvP", "Sequência de abates estimados", true, 0, .02f),
+    KILLFEED("Combat HUD", "PvP", "Mostra seu adversário ao dar ou receber um golpe", true, 1, .02f),
     CPS("CPS", "PvP", "Cliques por segundo", true, 0, .14f),
     COORDS("Coordenadas", "HUD", "Sua posição X Y Z", false, 0, .21f),
     CLOCK("Relógio", "HUD", "Hora do computador", false, 1, 0),
@@ -27,6 +29,17 @@ public enum Module {
     TARGET("Target HUD", "PvP", "Vida do último alvo", false, .65f, .55f),
     ITEMS("Contador de itens", "PvP", "Totens, maçãs, pérolas e flechas", false, 0, .55f),
     COMBO("Combo", "PvP", "Golpes seguidos sem levar dano", false, .5f, .68f),
+    RIVAL("Rival Counter", "PvP", "Placar contra o último rival", false, 0f, 0.23f),
+    REVENGE("Revenge", "PvP", "Vingança contra o último rival", false, 0.5f, 0.278f),
+    RECAP("Combat Recap", "PvP", "Resumo do duelo estimado", false, 0f, 0.326f),
+    TRACKER("Totem Tracker", "PvP", "Totens usados pelo alvo", false, 1f, 0.374f),
+    VICTORY("Victory Banner", "PvP", "Vitória no duelo", false, 0.5f, 0.422f),
+    MILESTONE("Kill Milestones", "PvP", "A cada cinco abates seguidos", false, 0.5f, 0.47f),
+    COMBOTIME("Combo Timer", "PvP", "Duração do combo atual", false, 0f, 0.518f),
+    LASTDEATH("Death Recap", "PvP", "Última derrota após renascer", false, 0.5f, 0.566f),
+    PEARL("Pearl Timer", "PvP", "Recarga da pérola", false, 0f, 0.614f),
+    WATERMARK("Watermark", "HUD", "Marca e nome do jogador", false, 1f, 0.662f),
+    HISTORY("Notification Center", "HUD", "Últimos três avisos", false, 0f, 0.71f),
     ONLINE("Online Peaceful", "Jogo", "Contador de usuários", false, 0, 0),
     THEMES("Temas", "Visual", "Cor dos menus, HUD e inventário", false, 0, 0),
     MENUS("Menus Peaceful", "Visual", "Menus novos do jogo", true, 0, 0),
@@ -84,6 +97,27 @@ public enum Module {
     HITSPARK("Hit Particles", "PvP", "Partículas ao atacar", false, 0, 0),
     DAMAGENUM("Damage Numbers", "PvP", "Variação da vida do alvo", false, 0, 0),
     MOTION("Motion Blur", "Visual", "Desfoque ao girar a câmera", false, 0, 0),
+    DIRECTION("Damage Compass", "PvP", "Direção do último agressor", false, 0f, 0.23f),
+    MARKER("Hit Marker", "PvP", "Marca ao detectar dano", false, 0.5f, 0.278f),
+    CINEMA("Kill Cinematic", "Visual", "Barras de cinema após abate", false, 0f, 0.326f),
+    TRAIL("Sword Trails", "Visual", "Rastro ao atacar com espada", false, 1f, 0.374f),
+    SKY("Custom Sky", "Visual", "Estrelas ao redor do jogador", false, 0.5f, 0.422f),
+    AURA("Aura", "Visual", "Partículas ao redor do corpo", false, 0.5f, 0.47f),
+    STEPS("Footsteps", "Visual", "Rastros ao caminhar", false, 0f, 0.518f),
+    WEATHER("Custom Weather", "Visual", "Neve ou pétalas locais", false, 0.5f, 0.566f),
+    WINGS("Custom Elytra", "Visual", "Textura local da elytra", false, 0f, 0.614f),
+    LIFE("Health Vignette", "Visual", "Bordas de vida baixa", false, 1f, 0.662f),
+    DESIGN("HUD Studio", "HUD", "Tema, fonte e animação", false, 0f, 0.71f),
+    AUTOHUD("HUD Profiles", "HUD", "Layout automático por servidor", false, 1f, 0.758f),
+    PHYSICS("Item Physics", "Visual", "Giro no ar e repouso no chão", false, 0,0),
+    GLINT("Custom Glint", "Visual", "Cor e animação do encantamento", false, 0,0),
+    INVPHOTO("Custom Inventory", "Visual", "Fundo do inventário com foto", false, 0,0),
+    BAG("Inventory HUD", "HUD", "Mochila na tela", false, 1,.62f),
+    PVPSTATS("Combat Statistics", "PvP", "Desempenho de combate na sessão", false, 0,.39f),
+    TAG("Combat Tag", "PvP", "Tempo desde o último golpe PvP", false, .5f,.15f),
+    ANNOUNCE("Kill Announcer", "PvP", "Avisos de abates rápidos", false, 0,0),
+    FOCUS("Combat Mode", "PvP", "Simplifica o HUD em combate", false, 0,0),
+    BENCH("FPS Benchmark", "FPS", "Meça e compare o desempenho", false, 1,.32f),
     CAPESTUDIO("Cape Studio", "Visual", "Capa local em terceira pessoa", false, 0, 0);
 
     public record Opt(String key, String label, String[] values) {}
@@ -105,7 +139,7 @@ public enum Module {
     static {
         String[] yes = {"sim", "não"}, no = {"não", "sim"};
         for (Module m : values()) {
-            if (m.isHud() && m!=KEYS && m!=TARGET && m!=ARMOR && m!=ITEMS) m.opt("badge","Ícone",no);
+            if (m.isHud() && m!=BAG && m!=KEYS && m!=TARGET && m!=ARMOR && m!=ITEMS && m!=STREAKS && m!=KILLFEED && m!=HISTORY && m!=RECAP && m!=LASTDEATH && m!=COOLDOWN) m.opt("badge","Ícone",no);
             if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("color", "Texto", "branco", "cinza"); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
             if (m == TARGETRING) m.opt("estilo", "Estilo", "bolinha", "trio", "atomo", "sobe", "vagalumes", "orbita", "anel", "quadrado", "losango", "espiral");
             if (m == THEMES) { m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); m.opt("inv", "Inventário", "suave", "escuro", "original", "azul", "roxo", "verde"); }
@@ -130,6 +164,8 @@ public enum Module {
                 case GAMETIME -> { m.opt("dia", "Mostrar o dia", yes); m.opt("h", "Formato", "24h", "12h"); }
                 case ITEMS -> { m.opt("totem", "Totens", yes); m.opt("maca", "Maçãs douradas", yes); m.opt("perola", "Pérolas", yes); m.opt("flecha", "Flechas", yes); }
                 case COMBO -> m.opt("time", "Zera após", "3 s", "5 s", "2 s");
+                case KILLFEED -> m.opt("dur", "Duração", "4 s", "2 s", "6 s", "8 s", "10 s", "15 s");
+                case STREAKS -> m.opt("dur", "Duração", "4 s", "2 s", "6 s");
                 case POPTWEAKS -> { m.opt("tam", "Tamanho", "50%", "25%", "75%", "100%", "0%"); m.opt("pos", "Posição", "centro", "cima", "baixo", "esquerda", "direita"); m.opt("part", "Partículas", yes); }
                 case CLOCK -> { m.opt("h", "Formato", "24h", "12h"); m.opt("sec", "Segundos", no); }
                 case PLAYTIME -> m.opt("fmt", "Formato", "hh:mm:ss", "minutos");
@@ -170,16 +206,33 @@ public enum Module {
                 case NODISTORT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case NODARKPULSE -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case HURTCOLOR -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("alpha", "Opacidade", "50%", "70%", "30%"); }
-                case KILLCOUNT -> m.opt("players","Jogadores",yes);
+                case KILLCOUNT -> {m.opt("players","Jogadores",yes);m.opt("strict","Só confirmação do servidor",no);}
                 case MEDIA -> m.opt("artist","Artista",yes);
                 case ISLAND -> m.opt("time","Duração","3 s","2 s","5 s");
                 case FRAMES -> m.opt("side","Posição","alto","baixo");
-                case SMOOTHSLOT -> m.opt("duration","Duração","140 ms","80 ms","220 ms");
+                case SMOOTHSLOT -> {m.opt("duration","Duração","140 ms","80 ms","220 ms","350 ms");m.opt("look","Estilo","Frame","Line","Glow");m.axis("hue","Minha cor",0,359,205);}
+                case PHYSICS -> m.opt("spin","Velocidade","100%","50%","150%","200%");
+                case GLINT -> {m.axis("hue","Minha cor",0,359,282);m.opt("speed","Velocidade","100%","150%","200%");m.opt("power","Intensidade","100%","60%","140%");m.opt("rainbow","Rainbow",no);}
+                case INVPHOTO -> {m.opt("photo","Foto",yes);m.opt("opacity","Opacidade","85%","100%","65%","40%","20%");m.opt("mix","Força da foto","65%","35%","85%","100%");m.opt("border","Borda",yes);m.axis("hue","Minha cor",0,359,210);}
+                case BAG -> {m.opt("bar","Hotbar",no);m.opt("count","Quantidade",yes);m.opt("empty","Espaços vazios",yes);}
+                case PVPSTATS -> m.opt("detail","Detalhes",yes);
+                case TAG -> m.opt("time","Duração","15 s","10 s","20 s","25 s","30 s","60 s");
+                case ANNOUNCE -> {m.opt("window","Intervalo","5 s","3 s","8 s","10 s");m.opt("double","Double Kill","sino","cristal","taiko","synth");m.opt("triple","Triple Kill","synth","taiko","sino","cristal");m.opt("multi","Multi Kill","taiko","sino","synth","cristal");m.opt("vol","Volume","80%","40%","60%","100%");}
+                case FOCUS -> {m.opt("fps","FPS / Ping",no);m.opt("bag","Inventory HUD",yes);}
+                case BENCH -> m.opt("time","Duração","30 s","15 s","60 s","120 s");
                 case STREAMER -> m.opt("target","Ocultar alvo",yes);
                 case JUMPCIRCLE -> m.opt("radius","Raio","100%","75%","150%");
                 case HITSPARK -> m.opt("density","Partículas","14","8","24");
                 case DAMAGENUM -> m.opt("decimal","Casas decimais",yes);
                 case MOTION -> m.opt("level","Intensidade","2","1","3");
+                case DESIGN -> {
+                    m.opt("style","Preset","Midnight","Minimal","Sakura","Samurai","Glass");
+                    m.opt("font","Fonte","Minecraft","Medium","Semi");
+                    m.opt("motion","Entrada","Slide","Zoom","Bounce","Off");
+                }
+                case WEATHER -> m.opt("style","Estilo","Snow","Sakura","Ember");
+                case WINGS -> m.opt("wing","Elytra","Midnight","Sakura","elytra.png");
+                case WATERMARK -> m.opt("nick","Nick",yes);
                 case CAPESTUDIO -> m.opt("cape","Capa","preta","branca","personalizada");
                 case SATURATION -> m.opt("n", "Saturação", "150%", "200%", "100%", "50%", "0%");
                 case HITBOX -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("players", "Jogadores", "sim", "não"); m.opt("mobs", "Mobs", "sim", "não"); m.opt("items", "Itens", "não", "sim"); }
@@ -291,13 +344,13 @@ public enum Module {
 
     /** Tem algo para desenhar na tela (e portanto aparece no editor). */
     boolean isHud() {
-        if (this==KILLCOUNT || this==MEDIA) return true;
+        if (this==BAG || this==PVPSTATS || this==TAG || this==BENCH || this==KILLCOUNT || this==MEDIA) return true;
         return ordinal() < RENDERDIST.ordinal() && switch (name()) { case "FREELOOK", "ZOOM", "BRIGHT", "WAYPOINTS", "ONLINE", "MENUS", "THEMES", "TARGETRING", "KILLFX", "HITSOUND", "KILLSOUND", "POPTWEAKS" -> false; default -> true; };
     }
 
     void toggle() {
         on = !on;
-        Pulse.message(title + (on ? "  ·  ON" : "  ·  OFF"));
+        Pulse.message(Lang.t(title) + (on ? "  ·  ON" : "  ·  OFF"));
         if (!on) return;
         if (this == SPRINT) TSPRINT.on = false;
         if (this == TSPRINT) SPRINT.on = false;

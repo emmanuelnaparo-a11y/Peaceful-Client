@@ -367,3 +367,207 @@ Mídia indisponível	Media unavailable	Multimedia no disponible
 Capa carregada	Cape loaded	Capa cargada
 PNG inválido	Invalid PNG	PNG no válido
 Use cape.png de 64 × 32	Use 64 × 32 cape.png	Usa cape.png de 64 × 32
+
+Sequência de abates estimados	Estimated kill streak	Racha estimada de bajas
+Adversário	Opponent	Rival
+Mostra seu adversário ao dar ou receber um golpe	Shows your opponent when you hit or get hit	Muestra a tu rival al dar o recibir un golpe
+ELIMINADO	ELIMINATED	ELIMINADO
+sim	yes	sí
+Idioma · Language	Language	Idioma
+Dia	Day	Día
+oculto	hidden	oculto
+Conexão direta	Direct connection	Conexión directa
+Armadura quase quebrando!	Armor almost broken!	¡Armadura a punto de romperse!
+pt-BR	en-US	es-ES
+d 'de' MMMM	MMMM d	d 'de' MMMM
+Um jogador	Singleplayer	Um jogador
+Multijogador	Multiplayer	Multijogador
+Seus mundos	Your worlds	Seus mundos
+Opções	Options	Opções
+Sair	Quit	Sair
+Amigos	Friends	Amigos
+Servidores	Servers	Servidores
+S E R V I D O R E S	S E R V E R S	S E R V I D O R E S
+Menu do jogo	Game menu	Menu do jogo
+ módulos	 modules	 módulos
+Pico 	Peak 	Pico 
+Abates  ·  	Kills  ·  	Abates  ·  
+Controles do jogo	Game controls	Controles do jogo
+! também em: 	! also bound to: 	! também em: 
+Barra de chefe	Boss bar	Barra de chefe
+Sem mídia	No media	Sem mídia
+Pasta indisponível	Folder unavailable	Pasta indisponível
+Restaurar	Restore	Restaurar
+Concluir	Done	Concluir
+Arraste para mover, role para mudar o tamanho, Ctrl+Z desfaz	Drag to move, scroll to resize, Ctrl+Z to undo	Arraste para mover, role para mudar o tamanho, Ctrl+Z desfaz
+Nick inválido	Invalid username	Nick inválido
+Online não configurado	Online service not configured	Online não configurado
+Configure config/peaceful-online.txt	Set up config/peaceful-online.txt	Configure config/peaceful-online.txt
+Falha ao atualizar. Tente novamente.	Refresh failed. Try again.	Falha ao atualizar. Tente novamente.
+Digite um nick.	Enter a username.	Digite um nick.
+Use o nick de outro jogador.	Enter another player's username.	Use o nick de outro jogador.
+Pedido processado se o nick estiver cadastrado.	Request processed if the username is registered.	Pedido processado se o nick estiver cadastrado.
+Nick do jogador	Player name	Nick do jogador
+Nenhum amigo ou pedido.	No friends or requests.	Nenhum amigo ou pedido.
+Pedido recebido	Incoming request	Pedido recebido
+Mostrar meu servidor   	Show my server   	Mostrar meu servidor   
+Só para amigos aceitos durante esta sessão	Only for accepted friends during this session	Só para amigos aceitos durante esta sessão
+Pedido aceito.	Request accepted.	Pedido aceito.
+Atualizando...	Refreshing...	Atualizando...
+Adicionar	Add	Adicionar
+Aceitar	Accept	Aceitar
+Recusar	Decline	Recusar
+Remover	Remove	Remover
+Fechar	Close	Fechar
+Sem resposta	No response	Sem resposta
+Digite para buscar	Type to search	Digite para buscar
+Nenhum servidor salvo	No saved servers	Nenhum servidor salvo
+Nada encontrado	No results	Nada encontrado
+Adicione um pela lista completa	Add one from the full list	Adicione um pela lista completa
+Lista completa	Full list	Lista completa
+Consultando...	Checking...	Consultando...
+Entrar	Join	Entrar
+Incompatível	Incompatible	Incompatível
+Erro ao salvar	Failed to save	Erro ao salvar
+Remover tudo	Remove all	Remover tudo
+Clique na ☆ de uma arma	Click the star on a weapon	Clique na ☆ de uma arma
+Espadas	Swords	Espadas
+Espada	Sword	Espada
+Machados	Axes	Machados
+Picaretas	Pickaxes	Picaretas
+Arcos	Bows	Arcos
+Favoritas	Favorites	Favoritas
+Todas	All	Todas
+Equipar: 	Equip: 	Equipar: 
+Tirar: 	Unequip: 	Tirar: 
+Guarda-roupa	Wardrobe	Guarda-roupa
+Madeira	Wood	Madeira
+Pedra	Stone	Pedra
+Ferro	Iron	Ferro
+Ouro	Gold	Ouro
+Diamante	Diamond	Diamante
+Material: 	Material: 	Material: 
+Pincel: 	Brush: 	Pincel: 
+Na mão: 	In hand: 	Na mão: 
+Aperte Salvar	Press Save	Aperte Salvar
+Reduzido: detalhes finos se perdem	Scaled down: fine details may be lost	Reduzido: detalhes finos se perdem
+Confirmar?	Confirm?	Confirmar?
+Confirmar	Confirm	Confirmar
+Endereço do online inválido	Invalid online service address	Endereço do online inválido
+Pá	Shovel	Pá
+Machado Rhitta	Rhitta Axe	Machado Rhitta
+Pedido enviado.	Request sent.	Pedido enviado.
+Placar contra o último rival	Score against your last rival	Placar contra o último rival
+Vingança contra o último rival	Revenge on your last rival	Vingança contra o último rival
+Resumo do duelo estimado	Estimated duel summary	Resumo do duelo estimado
+Totens usados pelo alvo	Totems used by target	Totens usados pelo alvo
+Vitória no duelo	Duel victory	Vitória no duelo
+A cada cinco abates seguidos	Every five kills in a row	A cada cinco abates seguidos
+Duração do combo atual	Current combo duration	Duração do combo atual
+Última derrota após renascer	Last defeat after respawn	Última derrota após renascer
+Recarga da pérola	Ender pearl cooldown	Recarga da pérola
+Marca e nome do jogador	Brand and player name	Marca e nome do jogador
+Últimos três avisos	Last three notifications	Últimos três avisos
+Direção do último agressor	Direction of last attacker	Direção do último agressor
+Marca ao detectar dano	Marker on detected damage	Marca ao detectar dano
+Barras de cinema após abate	Letterbox on kill	Barras de cinema após abate
+Rastro ao atacar com espada	Trail on sword attack	Rastro ao atacar com espada
+Estrelas ao redor do jogador	Stars around the player	Estrelas ao redor do jogador
+Partículas ao redor do corpo	Particles around the body	Partículas ao redor do corpo
+Rastros ao caminhar	Trails while walking	Rastros ao caminhar
+Neve ou pétalas locais	Local snow or petals	Neve ou pétalas locais
+Textura local da elytra	Local elytra texture	Textura local da elytra
+Bordas de vida baixa	Low health edges	Bordas de vida baixa
+Tema, fonte e animação	Theme, font and animation	Tema, fonte e animação
+Layout automático por servidor	Automatic layout per server	Layout automático por servidor
+Fonte	Font	Fuente
+Entrada	Entrance	Entrada
+Abrir pasta da elytra	Open elytra folder	Abrir carpeta de élitros
+nenhuma	None	Ninguna
+Raio	Radius	Radio
+abismo	abyss	abismo
+agudo	high	agudo
+almas	souls	almas
+amarelo	yellow	amarillo
+anel	ring	anillo
+atomo	atom	átomo
+blocos/s	blocks/s	bloques/s
+bolha	bubble	burbuja
+bolinha	dot	punto
+borda	border	borde
+branco	white	blanco
+buraco	hole	agujero
+centro	center	centro
+ciano	cyan	cian
+cima	top	arriba
+cinza	gray	gris
+claro	light	claro
+cristal	crystal	cristal
+cruz	cross	cruz
+curta	short	corta
+direita	right	derecha
+espiral	spiral	espiral
+esquerda	left	izquierda
+esquerdo	left	izquierdo
+extenso	long	largo
+forte	strong	fuerte
+galaxia	galaxy	galaxia
+gelo	ice	hielo
+grave	low	grave
+inferno	hellfire	infierno
+lamina	blade	hoja
+laminas	blades	hojas
+laranja	orange	naranja
+leve	light	leve
+longa	long	larga
+losango	diamond	rombo
+madeira	wood	madera
+menos	fewer	menos
+minha	custom	personalizado
+minutos	minutes	minutos
+multijogador	multiplayer	multijugador
+nome	name	nombre
+orbita	orbit	órbita
+petalas	petals	pétalos
+preto	black	negro
+proprio	custom	propio
+quadrado	square	cuadrado
+raio	lightning	rayo
+rosa	pink	rosa
+sempre	always	siempre
+sino	bell	campana
+sobe	rising	ascendente
+sortear	random	aleatorio
+tempo	time	tiempo
+vagalumes	fireflies	luciérnagas
+vermelho	red	rojo
+Grande	Large	Grande
+Enorme	Huge	Enorme
+Alcance	Reach	Alcance
+Endereço inválido.	Invalid address.	Dirección incorrecta.
+Atalhos	Hotkeys	Atajos
+Giro no ar e repouso no chão	Air spin and ground rest	Giro en el aire y reposo
+Cor e animação do encantamento	Enchantment color and animation	Color y animación de encantamiento
+Fundo do inventário com foto	Inventory photo background	Fondo de inventario con foto
+Mochila na tela	On-screen backpack	Mochila en pantalla
+Desempenho de combate na sessão	Session combat performance	Rendimiento de combate de la sesión
+Tempo desde o último golpe PvP	PvP combat countdown	Cuenta atrás de combate
+Avisos de abates rápidos	Rapid kill announcements	Avisos de bajas rápidas
+Simplifica o HUD em combate	Simplify HUD during combat	Simplifica la interfaz en combate
+Meça e compare o desempenho	Measure and compare performance	Mide y compara el rendimiento
+Força da foto	Photo strength	Intensidad de foto
+Foto	Photo	Foto
+Quantidade	Quantity	Cantidad
+Espaços vazios	Empty slots	Espacios vacíos
+Detalhes	Details	Detalles
+Intervalo	Interval	Intervalo
+Só confirmação do servidor	Server confirmation only	Solo confirmación del servidor
+Abrir pasta da foto	Open photo folder	Abrir carpeta de foto
+Iniciar teste	Start benchmark	Iniciar prueba
+Aquecimento	Warm-up	Calentamiento
+Precisão	Accuracy	Precisión
+Mortes	Deaths	Muertes
+Melhor sequência	Best streak	Mejor racha
+Tempo restante	Time remaining	Tiempo restante
+Teste concluído	Benchmark complete	Prueba terminada
+Foto inválida	Invalid photo	Foto no válida

@@ -77,7 +77,7 @@ final class Wardrobe extends Screen {
     private static int white(float a) { return (int) (Math.max(0, Math.min(1, a)) * 255) << 24 | 0xFFFFFF; }
 
     private void write(DrawContext ctx, String s, int tx, int ty, int color, Identifier font, boolean center) {
-        Text t = Text.literal(s).setStyle(Style.EMPTY.withFont(font));
+        Text t = Text.literal(Lang.t(s)).setStyle(Style.EMPTY.withFont(font));
         ctx.drawText(textRenderer, t, center ? tx - textRenderer.getWidth(t) / 2 : tx, ty, color, false);
     }
 

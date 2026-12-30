@@ -11,6 +11,19 @@ import peaceful.Totems;
 
 @Mixin(ClientPlayNetworkHandler.class)
 abstract class TotemMixin {
+    @Inject(method = "onEntityDamage", at = @At("TAIL"))
+    private void peaceful$damage(net.minecraft.network.packet.s2c.play.EntityDamageS2CPacket packet, CallbackInfo ci) {
+        var world = MinecraftClient.getInstance().world;
+        if (world == null) return;
+        int source = packet.sourceCauseId() >= 0 ? packet.sourceCauseId() : packet.sourceDirectId();
+        if (source >= 0) peaceful.Duel.damage(world.getEntityById(packet.entityId()), world.getEntityById(source));
+    }
+
+    // TAIL
+    @Inject(method = "onGameMessage", at = @At("TAIL"))
+    private void peaceful$feed(net.minecraft.network.packet.s2c.play.GameMessageS2CPacket packet, CallbackInfo ci) {
+        if(!packet.overlay())peaceful.Match.message(packet.content().getString());
+    }
     // TAIL: só roda já na thread do jogo, uma vez por aviso
     @Inject(method = "onEntityStatus", at = @At("TAIL"))
     private void peaceful$totem(EntityStatusS2CPacket packet, CallbackInfo ci) {

@@ -55,7 +55,7 @@ public final class PauseMenu {
         if (summary == null || now - nextInfo >= 0) {
             int on = 0;
             for (Module module : Module.values()) if (module.on) on++;
-            summary = mc.getSession().getUsername() + "  ·  " + where + "  ·  "
+            summary = mc.getSession().getUsername() + "  ·  " + Lang.t(where) + "  ·  "
                     + LocalTime.now().format(CLOCK) + "  ·  " + on + " módulos";
             nextInfo = now + 500000000L;
         }

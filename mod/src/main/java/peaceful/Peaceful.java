@@ -52,7 +52,9 @@ public class Peaceful implements ClientModInitializer {
             }
             Game.tick(mc, zoom.isPressed(), look.isPressed());
             Visual.tick(mc);
+            Inventario.glint(mc);
             World.tick(mc);
+            Arena.tick(mc);
             Combat.tick(mc);
             Pulse.tick(mc);
             Media.tick();
@@ -63,7 +65,7 @@ public class Peaceful implements ClientModInitializer {
             if (Module.MENUS.active() && mc.currentScreen != null && mc.currentScreen.getClass() == net.minecraft.client.gui.screen.TitleScreen.class) mc.setScreen(new MainMenu());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(Game::restoreGamma);
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { Media.stop(); PlayTime.stop(); });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { Arena.stop(); Media.stop(); PlayTime.stop(); });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             var mc = MinecraftClient.getInstance();
@@ -85,8 +87,11 @@ public class Peaceful implements ClientModInitializer {
         WorldRenderEvents.BLOCK_OUTLINE.register(World::blockOutline);
         HudRenderCallback.EVENT.register((ctx, tick) -> {
             var mc = MinecraftClient.getInstance();
+            Stats.frame();
+            Benchmark.frame(mc);
             if (mc.player == null || mc.options.hudHidden || mc.currentScreen instanceof HudEditor) return;
-            for (Module m : Module.values()) if (m.active() && m.isHud()) Hud.draw(ctx, m, false);
+            for (Module m : Module.values()) if (m.active() && m.isHud() && Match.visible(m)) Hud.draw(ctx, m, false);
+            Arena.overlay(ctx,mc);
             Pulse.overlay(ctx,mc);
         });
     }
@@ -97,6 +102,7 @@ public class Peaceful implements ClientModInitializer {
 
     /** Uma linha por módulo: NOME ligado favorito tecla tamanho x y chave=índice... */
     static void save() {
+        Stats.saveLayout();
         try { Files.write(FILE, lines()); } catch (IOException e) { System.err.println("Peaceful: " + e.getMessage()); }
     }
 
@@ -129,12 +135,15 @@ public class Peaceful implements ClientModInitializer {
                 m.fav = !old && Boolean.parseBoolean(v[2]);
                 if (!old) m.hotkey = Integer.parseInt(v[3]);
                 int at = old ? 6 : 4;
-                m.scale = Integer.parseInt(v[at]);
+                m.scale = Math.max(25,Math.min(400,Integer.parseInt(v[at])));
                 m.px = Float.parseFloat(v[at + 1]);
                 m.py = Float.parseFloat(v[at + 2]);
                 for (int i = 7; !old && i < v.length; i++) {
                     String[] kv = v[i].split("=");
-                    if (m.values.containsKey(kv[0])) m.values.put(kv[0], Integer.parseInt(kv[1]));
+                    if (m.values.containsKey(kv[0])) {
+                        int idx=Integer.parseInt(kv[1]);
+                        m.values.put(kv[0],idx>=0 && idx<m.options.get(kv[0]).values().length ? idx : 0);
+                    }
                 }
             } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) { System.err.println("Peaceful: linha ignorada " + line); }
         }

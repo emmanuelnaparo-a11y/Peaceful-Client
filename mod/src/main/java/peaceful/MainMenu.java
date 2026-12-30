@@ -76,8 +76,8 @@ public final class MainMenu extends Screen {
         private float fade;
 
         Tile(int x, int y, int w, int h, String label, String sub, String icon, int order, Runnable action) {
-            super(x, y, w, h, Text.literal(label).setStyle(Style.EMPTY.withFont(Identifier.of("peaceful", "semi"))));
-            this.sub = sub; this.icon = icon; this.order = order; this.action = action;
+            super(x, y, w, h, Text.literal(Lang.t(label)).setStyle(Style.EMPTY.withFont(Identifier.of("peaceful", "semi"))));
+            this.sub = sub == null ? null : Lang.t(sub); this.icon = icon; this.order = order; this.action = action;
         }
 
         @Override

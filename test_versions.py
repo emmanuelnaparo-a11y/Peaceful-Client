@@ -21,15 +21,28 @@ for v in versions:
         java=root/"src/main/java/peaceful"
         assets=root/"src/main/resources/assets"
         version=tuple(map(int,v.split(".")))
+        assert (java/'Match.java').is_file()
+        assert 'peaceful$feed' in (java/'mixin/TotemMixin.java').read_text('utf8')
+        assert 'DropMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
+        assert 'int kind=slot' in (java/'Inventario.java').read_text('utf8')
+        assert ('translate(0,0,300); text(ctx,amount' in (java/'Hud.java').read_text('utf8'))==(version<(1,21,6))
         pop=(java/'mixin/PopMixin.java').read_text('utf8')
         assert 'PopMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
         assert 'PopTweaks.hidden()' in pop and 'getModelViewStack' not in pop and 'ctx.getMatrices()' not in pop
         if version<(1,21,6):
-            assert 'MatrixStack;scale(FFF)V' in pop and 'original * factor' in pop
+            assert 'MatrixStack;scale(FFF)V' in pop
+            if v=='1.19.2':
+                assert not (assets/'minecraft/font/default.json').exists()
+                assert 'stack.scale(x * factor, y * factor, z * factor)' in pop
+                assert all('.withFont(' not in f.read_text('utf8') for f in java.rglob('*.java'))
+            else: assert 'original * factor' in pop
             assert 'translate(DDD)V' in pop and ('translate(FFF)V' in pop)==(version!=(1,19,2))
         else:
             assert 'InGameOverlayRenderer' in pop and 'matrices.scale(s, s, 1)' in pop
             assert ('OrderedRenderCommandQueue' in pop)==(version>=(1,21,9))
+        assert 'Module.STREAKS' in (java/'Hud.java').read_text('utf8')
+        for icon in ['streaks','killfeed']:
+            assert (assets/f'peaceful/textures/gui/{icon}.png').exists()
         catalog=(assets/"peaceful/guarda_novas.txt").read_text().splitlines()
         assert len(set(catalog))>=63 and "nova_machado_rhitta 3" in catalog
         assert "w.matches(query)" in (java/"Wardrobe.java").read_text("utf8")

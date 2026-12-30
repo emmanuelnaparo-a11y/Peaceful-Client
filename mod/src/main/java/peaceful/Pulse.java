@@ -26,6 +26,7 @@ final class Pulse {
     private static int head;
     static int kills;
     static void message(String s){
+        Arena.notifyHud(s);
         if(!Module.ISLAND.active())return;
         notice = s;
         noticeAt = System.currentTimeMillis();
@@ -34,7 +35,7 @@ final class Pulse {
     static void death(net.minecraft.entity.Entity e){
         if(Module.KILLCOUNT.active() && (!Module.KILLCOUNT.is("players") || e instanceof PlayerEntity)){
             ++kills;
-            message("Abates  ·  "+kills);
+            message(Lang.t("Abates")+"  ·  "+kills);
         }
     }
     static void hit(LivingEntity e){
@@ -51,7 +52,7 @@ final class Pulse {
     }
     static void tick(MinecraftClient mc){
         var p=mc.player;
-        if(p==null && world==null)return;
+        if(p==null && world==null){marks.clear();waves.clear();pops.clear();return;}
         if(world!=mc.world || p==null){
             world=mc.world;
             waves.clear(); marks.clear(); pops.clear();
@@ -131,8 +132,19 @@ final class Pulse {
             double p=Math.max(0,1-(now-started)/(double)Module.SMOOTHSLOT.number("duration"));
             current=slot+(from-slot)*p*p*p;
             int x=mid-90+(int)Math.round(current*20);
-            Ui.round(ctx,x+3,h-3,14,2,1,0xFFF4F6F5);
+            int rgb=java.awt.Color.HSBtoRGB(Module.SMOOTHSLOT.number("hue")/360f,.62f,1);
+            switch(Module.SMOOTHSLOT.get("look")){
+                case "Frame" -> Ui.outline(ctx,x-1,h-22,22,22,4,rgb);
+                case "Glow" -> {Ui.round(ctx,x,h-21,20,20,4,(rgb&0xffffff)|0x44000000);Ui.round(ctx,x+3,h-3,14,2,1,rgb);}
+                default -> Ui.round(ctx,x+3,h-3,14,2,1,rgb);
+            }
         }else slot=-1;
+        if(Module.ANNOUNCE.active() && !Match.announcement.isEmpty() && now-Match.announced<1800){
+            var title=Ui.text(Match.announcement);
+            int w=mc.textRenderer.getWidth(title);
+            Ui.round(ctx,mid-w/2-8,h/3-4,w+16,17,5,0xC0101015);
+            ctx.drawText(mc.textRenderer,title,mid-w/2,h/3,0xFFFFFFFF,true);
+        }
         if(Module.ISLAND.active() && now-noticeAt<Module.ISLAND.number("time")*1000L){
             long left=Module.ISLAND.number("time")*1000L-now+noticeAt;
             double f=Math.max(0,Math.min(1,Math.min(now-noticeAt,left)/180.));
