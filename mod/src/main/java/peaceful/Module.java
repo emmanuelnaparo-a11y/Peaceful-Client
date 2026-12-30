@@ -213,7 +213,7 @@ public enum Module {
                 case MEDIA -> m.opt("artist","Artista",yes);
                 case ISLAND -> m.opt("time","Duração","3 s","2 s","5 s");
                 case FRAMES -> m.opt("side","Posição","alto","baixo");
-                case SMOOTHSLOT -> {m.opt("duration","Duração","140 ms","80 ms","220 ms","350 ms");m.opt("look","Estilo","Frame","Line","Glow");m.axis("hue","Minha cor",0,359,205);}
+                case SMOOTHSLOT -> {m.opt("rainbow","Rainbow",no);m.opt("duration","Duração","140 ms","80 ms","220 ms","350 ms");m.opt("look","Estilo","Frame","Line","Glow");m.axis("hue","Minha cor",0,359,205);}
                 case PHYSICS -> m.opt("spin","Velocidade","100%","50%","150%","200%");
                 case HANDGLOW -> {
                     m.opt("style","Estilo","Neon","Plasma","Aurora","Inferno","Pulse","Spark");
@@ -229,7 +229,7 @@ public enum Module {
                     m.opt("side","Mãos","Ambas","Direita","Esquerda");
                 }
                 case GLINT -> {m.axis("hue","Minha cor",0,359,282);m.opt("speed","Velocidade","100%","150%","200%");m.opt("power","Intensidade","100%","60%","140%");m.opt("rainbow","Rainbow",no);}
-                case INVPHOTO -> {m.opt("photo","Foto",yes);m.opt("opacity","Opacidade","85%","100%","65%","40%","20%");m.opt("mix","Força da foto","65%","35%","85%","100%");m.opt("border","Borda",yes);m.axis("hue","Minha cor",0,359,210);}
+                case INVPHOTO -> {m.opt("chest","Foto dos baús",no);m.opt("photo","Foto",yes);m.opt("opacity","Opacidade","85%","100%","65%","40%","20%");m.opt("mix","Força da foto","65%","35%","85%","100%");m.opt("border","Borda",yes);m.axis("hue","Minha cor",0,359,210);}
                 case BAG -> {m.opt("bar","Hotbar",no);m.opt("count","Quantidade",yes);m.opt("empty","Espaços vazios",yes);}
                 case PVPSTATS -> m.opt("detail","Detalhes",yes);
                 case TAG -> m.opt("time","Duração","15 s","10 s","20 s","25 s","30 s","60 s");

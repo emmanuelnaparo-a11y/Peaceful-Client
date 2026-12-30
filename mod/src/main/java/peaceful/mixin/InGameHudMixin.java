@@ -15,6 +15,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(InGameHud.class)
 abstract class InGameHudMixin {
+    // The first 24 is the selection width. Leave the offhand sprite untouched.
+    @org.spongepowered.asm.mixin.injection.ModifyConstant(method="renderHotbar",
+        constant=@org.spongepowered.asm.mixin.injection.Constant(intValue=24, ordinal=0))
+    private int peaceful$selectionWidth(int width) {
+        return peaceful.Module.SMOOTHSLOT.active() ? 0 : width;
+    }
+
     @Inject(method = "renderScoreboardSidebar(Lnet/minecraft/client/gui/DrawContext;Lnet/minecraft/client/render/RenderTickCounter;)V", at = @At("HEAD"), cancellable = true)
     private void peaceful$noscore(DrawContext ctx, RenderTickCounter tick, CallbackInfo ci) {
         if (Module.NOSCORE.active() && !peaceful.Visual.tabHeld(Module.NOSCORE)) { ci.cancel(); return; }

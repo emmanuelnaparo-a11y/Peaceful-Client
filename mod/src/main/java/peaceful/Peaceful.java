@@ -54,7 +54,7 @@ public class Peaceful implements ClientModInitializer {
             Game.tick(mc, zoom.isPressed(), look.isPressed());
             Visual.tick(mc);
             Inventario.glint(mc);
-            if(mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen) Inventario.watch(mc);
+            if(mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) Inventario.watch(mc);
             World.tick(mc);
             Arena.tick(mc);
             Combat.tick(mc);

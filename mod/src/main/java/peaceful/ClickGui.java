@@ -291,6 +291,7 @@ public class ClickGui extends Screen {
             out.add(new String[]{"act_cape","Abrir pasta da capa"});
             out.add(new String[]{"act_reloadcape","Recarregar cape.png"});
         }
+        if(m==Module.INVPHOTO)out.add(new String[]{"act_chest","Abrir pasta dos baús"});
         if(m==Module.INVPHOTO)out.add(new String[]{"act_folder","Abrir pasta da foto"});
         if(m==Module.BENCH)out.add(new String[]{"act_bench","Iniciar teste"});
         if(m==Module.KILLCOUNT)out.add(new String[]{"act_clearcount","Zerar abates"});
@@ -705,6 +706,7 @@ public class ClickGui extends Screen {
                 if(!Module.MEDIA.active()||Pulse.streamer())say("Mídia indisponível");
                 else Media.action(id.equals("act_prev")?1:id.equals("act_play")?2:3);
             }
+            else if (id.equals("act_chest")) Inventario.openChest();
             else if (id.equals("act_folder")) OwnSound.openFolder();
             else for (int[] c : chips(picked, id, x + 12 + w - 24 - 6))
                 if (mx >= c[1] && mx < c[1] + c[2] && my >= ry + c[3] * CHIP_LINE && my < ry + c[3] * CHIP_LINE + 19) picked.values.put(id, c[0]);

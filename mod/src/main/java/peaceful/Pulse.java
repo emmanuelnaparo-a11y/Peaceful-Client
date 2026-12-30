@@ -128,7 +128,7 @@ final class Pulse {
             double p=Math.max(0,1-(now-started)/(double)Module.SMOOTHSLOT.number("duration"));
             current=slot+(from-slot)*p*p*p;
             int x=mid-90+(int)Math.round(current*20);
-            int rgb=java.awt.Color.HSBtoRGB(Module.SMOOTHSLOT.number("hue")/360f,.62f,1);
+            int rgb=java.awt.Color.HSBtoRGB(Module.SMOOTHSLOT.is("rainbow")?(now%5000L)/5000f:Module.SMOOTHSLOT.number("hue")/360f,.62f,1);
             switch(Module.SMOOTHSLOT.get("look")){
                 case "Frame" -> Ui.outline(ctx,x-1,h-22,22,22,4,rgb);
                 case "Glow" -> {Ui.round(ctx,x,h-21,20,20,4,(rgb&0xffffff)|0x44000000);Ui.round(ctx,x+3,h-3,14,2,1,rgb);}

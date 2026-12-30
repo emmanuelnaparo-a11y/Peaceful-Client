@@ -17,7 +17,18 @@ public final class Inventario {
     static void watch(MinecraftClient mc){
         if(Module.INVPHOTO.active() && ++ticks%15==0) aplicar(mc);
     }
-    private static java.io.File photo(){
+    private static final java.io.File chestFolder=new java.io.File(folder,"chests");
+    static void openChest(){
+        chestFolder.mkdirs();
+        net.minecraft.util.Util.getOperatingSystem().open(chestFolder);
+    }
+    private static int chestSlot(int u,int v){
+        int n=cell(u,v,7,17,9,6);
+        if(n==0)n=cell(u,v,7,139,9,3);
+        if(n==0)n=cell(u,v,7,197,9,1);
+        return n;
+    }
+    private static java.io.File photo(java.io.File folder){
         var files=folder.listFiles(f -> {
             String n=f.getName().toLowerCase(java.util.Locale.ROOT);
             return f.isFile()&&!n.equals("elytra.png")&&!n.equals("cape.png")&&!n.equals("capa.png")
@@ -133,8 +144,13 @@ public final class Inventario {
     static void aplicar(MinecraftClient mc) {
         String cor = escolha();
         var mod=Module.INVPHOTO;
-        var file=mod.active()&&mod.is("photo")?photo():null;
+        var file=mod.active()&&mod.is("photo")?photo(folder):null;
+        var chestFile=mod.active()&&mod.is("chest")?photo(chestFolder):null;
+        int rows=mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.GenericContainerScreen screen
+            ? screen.getScreenHandler().getRows():6;
+        int gap=(6-rows)*18;
         String key=mod.active()?mod.number("opacity")+":"+mod.number("mix")+":"+(file==null?"":file.getName()+":"+file.length()+":"+file.lastModified()):"";
+        if(chestFile!=null)key+=":"+gap+":"+chestFile.getName()+":"+chestFile.length()+":"+chestFile.lastModified();
         if(cor.equals(aplicada)&&key.equals(lastPhoto))return;
         boolean onlyInventory=cor.equals(aplicada);
         lastPhoto=key;
@@ -148,26 +164,31 @@ public final class Inventario {
         };
         for (String nome : TELAS) {
             boolean player=nome.equals("inventory.png");
-            if(onlyInventory&&!player)continue;
+            boolean chest=nome.equals("generic_54.png");
+            if(onlyInventory&&!player&&!chest)continue;
             String caminho = "textures/gui/container/" + nome;
             var res=mc.getResourceManager().getResource(Identifier.of("minecraft",caminho));
             if(res.isEmpty())continue;
             try (var in = res.get().getInputStream()) {
                 if (in == null) continue;
                 NativeImage img = NativeImage.read(in);
-                int w=img.getWidth()*176/256,h=img.getHeight()*166/256;
+                int w=img.getWidth()*176/256,h=img.getHeight()*(chest?222:166)/256;
                 java.awt.image.BufferedImage pic=null;
-                if(player&&file!=null)try{pic=crop(file,w,h);}catch(Exception ex){Pulse.message(Lang.t("Foto inválida"));}
+                int skip=chest?img.getHeight()*gap/256:0;
+                // Vanilla draws the bottom 96 pixels from y=126 regardless of chest size.
+                int split=img.getHeight()*126/256;
+                var source=chest?chestFile:player?file:null;
+                if(source!=null)try{pic=crop(source,w,h-skip);}catch(Exception ex){Pulse.message(Lang.t("Foto inválida"));}
                 for (int y = 0; y < img.getHeight(); y++)
                     for (int x = 0; x < img.getWidth(); x++) {
                         int c = ler(img, x, y);
                         if ((c >>> 24) == 0) continue;
-                        if(player&&mod.active()&&x<w&&y<h){
+                        if(((player&&mod.active())||(chest&&pic!=null&&(y<split-skip||y>=split)))&&x<w&&y<h){
                             int shade=(c&255)/3;
-                            int rgb=pic==null?0x12151a:pic.getRGB(x,y);
+                            int rgb=pic==null?0x12151a:pic.getRGB(x,y>=split?y-skip:y);
                             int strength=pic==null?80:mod.number("mix");
                             int pixel=mix(c,rgb,Math.min(100,strength*(55+shade)/120),mod.number("opacity"));
-                            int kind=slot(x*256/img.getWidth(),y*256/img.getHeight());
+                            int kind=chest?chestSlot(x*256/img.getWidth(),y*256/img.getHeight()):slot(x*256/img.getWidth(),y*256/img.getHeight());
                             if(kind!=0)pixel=mix(pixel,kind==2?0xffffff:0x090c12,kind==1?75:kind==2?43:38,100);
                             gravar(img,x,y,pixel);
                             continue;
