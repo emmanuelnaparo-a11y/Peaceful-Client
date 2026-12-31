@@ -309,7 +309,7 @@ _m=tuple(int(x) for x in mc.split('.'))
 if _m<(1,20,5): troca('Guarda.java','return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);','return stack.getNbt() != null && stack.getNbt().contains("CustomModelData");')
 elif _m>=(1,21,2): troca('Guarda.java','return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);',
     'return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA)\n                || !java.util.Objects.equals(stack.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL),\n                        stack.getItem().getComponents().get(net.minecraft.component.DataComponentTypes.ITEM_MODEL));')
-if _m>=(1,21,4): troca('Guarda.java','if (doServidor(stack)) return null;','if (doServidor(stack)) return stack;')
+if _m>=(1,21,4): troca('Guarda.java','if (!sword && doServidor(stack)) return null;','if (!sword && doServidor(stack)) return stack;')
 # tela de servidores: ConnectScreen.connect e o pacote dela mudam com a versão
 _v=tuple(int(x) for x in mc.split('.')); _p=J/'Servers.java'; _s=_p.read_text(encoding='utf-8')
 if _v<(1,20,2): _s=_s.replace('ServerInfo.ServerType.OTHER','false')
@@ -738,3 +738,5 @@ if _pv>=(1,21,9):
     troca('ItemEdge.java','VertexConsumerProvider buffers','OrderedRenderCommandQueue buffers')
     troca('ItemEdge.java','emit(matrices.peek().getPositionMatrix(),buffers.getBuffer(RenderLayer.getDebugQuads()),shape,rgb,width,left);','buffers.submitCustom(matrices,RenderLayer.getDebugQuads(),(entry,out)->emit(entry.getPositionMatrix(),out,shape,rgb,width,left));')
 if _pv>=(1,21,11):troca('ItemEdge.java','RenderLayer.getDebugQuads()','net.minecraft.client.render.RenderLayers.debugQuads()')
+
+if _pv >= (1,21,9): troca('Guarda.java','item == Items.NETHERITE_SWORD;', 'item == Items.NETHERITE_SWORD || item == Items.COPPER_SWORD;')
