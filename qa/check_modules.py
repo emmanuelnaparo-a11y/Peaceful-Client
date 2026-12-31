@@ -15,10 +15,10 @@ with tempfile.TemporaryDirectory() as temp:
   lines=sp.check_output(['java','-ea','-Dstdout.encoding=UTF-8','-cp',temp+os.pathsep+str(jar),'peaceful.Audit'],encoding='utf8').splitlines()
   with zipfile.ZipFile(jar) as z:
    assert json.loads(z.read('fabric.mod.json'))['depends']['minecraft']==v
-   assert len(lines)==95
+   assert len(lines)==96
    ids={line.split('\t')[0] for line in lines}
    assert not ids.intersection({'REVENGE','VICTORY','RIVAL','MILESTONE','CINEMA','HANDGLOW','ISLAND','WATERMARK','HISTORY'})
-   assert {'MEDIA','KILLFX','NSTUFF','SHULKERTIPS'}<=ids
+   assert {'MEDIA','KILLFX','NSTUFF','SHULKERTIPS','INVANIM'}<=ids
    assert b'pf_totems' in z.read('peaceful/Totems.class')
    assert b'remaining' in z.read('peaceful/Hud.class')
    assert b'peaceful/Media' in z.read('peaceful/mixin/MouseMixin.class')

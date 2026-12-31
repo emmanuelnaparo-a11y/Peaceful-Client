@@ -71,7 +71,7 @@ final class Pulse {
         int level=Module.MOTION.active()?Math.min(Module.MOTION.number("level"),Math.round(Math.max(dx,dy)/2f)):0;
         blur=level==0?0:level+(dy>dx?3:0);
         waves.removeIf(w->now-w.at>(w.jump?1050:420)||!(w.jump?Module.JUMPCIRCLE:Module.HITSPARK).active());
-        pops.removeIf(n->now-n.at>850||!Module.DAMAGENUM.active());
+        pops.removeIf(n->now-n.at>Module.DAMAGENUM.number("duration")||!Module.DAMAGENUM.active());
         for(int i=marks.size()-1;i>=0;i--){
             Mark m=marks.get(i);
             if(!Module.DAMAGENUM.active()||now-m.at>480||m.mob.isRemoved()||m.mob.isInvisible()){marks.remove(i);continue;}
@@ -79,10 +79,28 @@ final class Pulse {
             if(loss>.01f){
                 if(pops.size()>=8)pops.remove(0);
                 pops.add(new NumberPop(new Vec3d(m.mob.getX(),m.mob.getY()+m.mob.getHeight(),m.mob.getZ()),now,
-                    String.format(java.util.Locale.ROOT,Module.DAMAGENUM.is("decimal")?"%.1f":"%.0f",loss)));
+                    damageText(loss)));
                 marks.remove(i);
             }
         }
+    }
+    static String damageText(float loss){
+        var m=Module.DAMAGENUM;
+        float value=m.get("unit").equals("Hearts")?loss/2:loss;
+        boolean decimal=m.is("decimal");
+        if(value<(decimal?.05f:.5f))return decimal?"<0.1":"<1";
+        return String.format(java.util.Locale.ROOT,decimal?"%.1f":"%.0f",value);
+    }
+    static int damageRgb(){
+        var m=Module.DAMAGENUM;
+        return java.awt.Color.HSBtoRGB(m.is("rainbow")?System.currentTimeMillis()%3500/3500f:m.number("hue")/360f,.74f,1);
+    }
+    static int bit(char ch,int k){
+        return (ch=='<'?"001010100010001":DIGITS[ch=='.'?10:ch-'0']).charAt(k)-'0';
+    }
+    static double popScale(double t){
+        var m=Module.DAMAGENUM;
+        return m.number("tam")*.01*(m.get("look").equals("Burst")?1+.6*Math.sin(Math.min(1,t*3)*Math.PI):1);
     }
     static boolean moving(){return blur!=0 && Module.MOTION.active();}
     static int shader(){
@@ -105,14 +123,22 @@ final class Pulse {
         for(NumberPop n:pops){
             Vec3d p=n.pos.subtract(cam);
             Fx.ox=p.x;Fx.oy=p.y;Fx.oz=p.z;
-            double t=Math.min(1,(now-n.at)/850.);
+            var mod=Module.DAMAGENUM;
+            double t=Math.min(1,(now-n.at)/(double)mod.number("duration"));
+            double unit=.042*popScale(t);
+            int rgb=damageRgb();
+            Fx.tr=(rgb>>16&255)/255.;Fx.tg=(rgb>>8&255)/255.;Fx.tb=(rgb&255)/255.;
+            boolean arc=mod.get("look").equals("Arc");
+            double drift=((n.at%17)-8)*.025+(arc?(.65*t*(n.at%2==0?1:-1)):0);
+            double rise=.16+(arc?2.4*t-2*t*t:.88*t);
+            Fx.oy+=rise;
             for(int i=0;i<n.text.length();i++){
                 char ch=n.text.charAt(i);
-                if(ch!='.'&&(ch<'0'||ch>'9'))continue;
-                String bits=DIGITS[ch=='.'?10:ch-'0'];
-                for(int k=0;k<15;k++)if(bits.charAt(k)=='1'){
-                    double x=(4*i+k%3-2*n.text.length()+1)*.042;
-                    Fx.dot(x*Fx.right.x,.16+.72*t+(4-k/3)*.042,x*Fx.right.z,.021,1,1-t*t);
+                for(int k=0;k<15;k++)if(bit(ch,k)==1){
+                    double x=drift+(4*i+k%3-2*n.text.length()+1)*unit;
+                    double y=(4-k/3)*unit;
+                    Fx.dot(x*Fx.right.x,y-unit*.22,x*Fx.right.z,unit*.59,0,.8*(1-t*t));
+                    Fx.dot(x*Fx.right.x,y,x*Fx.right.z,unit*.48,1,1-t*t);
                 }
             }
         }

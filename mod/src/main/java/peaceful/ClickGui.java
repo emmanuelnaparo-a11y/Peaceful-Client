@@ -364,7 +364,7 @@ public class ClickGui extends Screen {
             round(ctx, rx, by, rw, 84, 10, 0x24FFFFFF);
             text(ctx, "Prévia", rx + 8, by + 5, 0xFF7C8280, MEDIUM);
             ctx.enableScissor(Math.round(rx * k), Math.round(by * k), Math.round((rx + rw) * k), Math.round((by + 84) * k));
-            if(m==Module.MARKER||m==Module.POPTWEAKS||m==Module.NSTUFF)Burst.preview(ctx,m,rx+rw/2,by+42);
+            if(m==Module.HURTCOLOR||m==Module.DAMAGENUM||m==Module.MARKER||m==Module.POPTWEAKS||m==Module.NSTUFF)Burst.preview(ctx,m,rx+rw/2,by+42);
             else Combat.preview(m, ctx, rx + rw / 2, by + 74, fade);
             ctx.disableScissor();
         } else if (m == Module.CROSSHAIR) {

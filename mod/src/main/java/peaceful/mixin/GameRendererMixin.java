@@ -22,8 +22,14 @@ abstract class GameRendererMixin {
         if (k != 1) cir.getReturnValue().m00(cir.getReturnValue().m00() * k);
     }
 
+    @Inject(method="renderHand",at=@At("HEAD"))
+    private void peaceful$hands(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){
+        peaceful.ItemEdge.begin();
+    }
+
     @Inject(method = "renderWorld", at = @At("RETURN"))
     private void peaceful$saturation(net.minecraft.client.render.RenderTickCounter tick, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        peaceful.ItemEdge.finish();
         peaceful.World.saturate(tick.getTickDelta(false));
     }
 }

@@ -112,6 +112,7 @@ public enum Module {
     PHYSICS("Item Physics", "Visual", "Giro no ar e repouso no chão", false, 0,0),
     HANDGLOW("Hand Glow", "Visual", "Brilho nas mãos em primeira pessoa e F5", false, 0,0),
     GLINT("Custom Glint", "Visual", "Cor e animação do encantamento", false, 0,0),
+    INVANIM("Inventory Animations", "Visual", "Abertura de inventários e baús", false, 0,0),
     INVPHOTO("Custom Inventory", "Visual", "Fundo do inventário com foto", false, 0,0),
     BAG("Inventory HUD", "HUD", "Mochila na tela", false, 1,.62f),
     PVPSTATS("Combat Statistics", "PvP", "Desempenho de combate na sessão", false, 0,.39f),
@@ -143,7 +144,10 @@ public enum Module {
         String[] yes = {"sim", "não"}, no = {"não", "sim"};
         for (Module m : values()) {
             if (m.isHud() && m!=BAG && m!=KEYS && m!=TARGET && m!=ARMOR && m!=ITEMS && m!=STREAKS && m!=KILLFEED && m!=HISTORY && m!=RECAP && m!=LASTDEATH && m!=COOLDOWN) m.opt("badge","Ícone",no);
-            if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("color", "Texto", "branco", "cinza"); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
+            if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("color", "Texto", "branco", "cinza","HSV");
+                m.axis("labelHue","Cor do rótulo",0,359,350);
+                m.axis("valueHue","Cor do valor",0,359,190);
+                m.opt("labelRainbow","Rainbow",no); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
             if (m == TARGETRING) m.opt("estilo", "Estilo", "bolinha", "trio", "atomo", "sobe", "vagalumes", "orbita", "anel", "quadrado", "losango", "espiral");
             if (m == THEMES) { m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); m.opt("inv", "Inventário", "suave", "escuro", "original", "azul", "roxo", "verde"); }
             if (m == TARGETRING) m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa");
@@ -203,12 +207,12 @@ public enum Module {
                     m.axis("rot","Rotação",-180,180,0,15,30,-15);
                     m.axis("flat","Altura dos itens",1,100,100);
                 }
-                case CROSSHAIR -> { m.opt("shape", "Formato", "cruz", "bolinha", "quadrado", "desenho"); m.opt("len", "Tamanho", "4", "6", "8", "2"); m.opt("gap", "Espaço", "0", "2", "4"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("out", "Contorno", "sim", "não"); m.opt("dot", "Ponto", "não", "sim"); }
+                case CROSSHAIR -> { m.opt("shape", "Formato", "cruz", "bolinha", "quadrado", "desenho"); m.opt("len", "Tamanho", "4", "6", "8", "2"); m.opt("gap", "Espaço", "0", "2", "4"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("tone", "Tom", "branco", "cinza", "preto","RGB");m.axis("red","Red",0,255,255);m.axis("green","Green",0,255,45);m.axis("blue","Blue",0,255,90);m.opt("rainbow","Rainbow",no); m.opt("out", "Contorno", "sim", "não"); m.opt("dot", "Ponto", "não", "sim"); }
                 case STRETCH -> { m.opt("r", "Proporção", "4:3", "5:4", "16:10"); }
                 case NOTILT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case NODISTORT -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
                 case NODARKPULSE -> { m.opt("n", "Intensidade", "0%", "25%", "50%"); }
-                case HURTCOLOR -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("alpha", "Opacidade", "50%", "70%", "30%"); }
+                case HURTCOLOR -> { m.opt("tone", "Tom", "branco", "cinza", "preto","RGB");m.axis("red","Red",0,255,255);m.axis("green","Green",0,255,45);m.axis("blue","Blue",0,255,90);m.opt("rainbow","Rainbow",no); m.opt("alpha", "Opacidade", "50%", "70%", "30%"); }
                 case KILLCOUNT -> {m.opt("players","Jogadores",yes);}
                 case MEDIA -> m.opt("artist","Artista",yes);
                 case ISLAND -> m.opt("time","Duração","3 s","2 s","5 s");
@@ -229,6 +233,7 @@ public enum Module {
                     m.opt("side","Mãos","Ambas","Direita","Esquerda");
                 }
                 case GLINT -> {m.axis("hue","Minha cor",0,359,282);m.opt("speed","Velocidade","100%","150%","200%");m.opt("power","Intensidade","100%","60%","140%");m.opt("rainbow","Rainbow",no);}
+                case INVANIM -> {m.opt("look","Estilo","Zoom","Slide","Bounce");m.axis("duration","Duração"," ms",80,400,180);}
                 case INVPHOTO -> {m.opt("chest","Foto dos baús",no);m.opt("photo","Foto",yes);m.opt("opacity","Opacidade","85%","100%","65%","40%","20%");m.opt("mix","Força da foto","65%","35%","85%","100%");m.opt("border","Borda",yes);m.axis("hue","Minha cor",0,359,210);}
                 case BAG -> {m.opt("bar","Hotbar",no);m.opt("count","Quantidade",yes);m.opt("empty","Espaços vazios",yes);}
                 case PVPSTATS -> m.opt("detail","Detalhes",yes);
@@ -241,7 +246,15 @@ public enum Module {
                 case MARKER -> {m.opt("shape","Estilo","X","Plus","Diamond","Ring","Brackets","Star");m.axis("size","Tamanho","%",50,220,100);}
                 case JUMPCIRCLE -> {m.axis("radius","Raio","%",40,220,100,75,150);m.opt("shape","Estilo","Nova","Orbit","Lotus","Pulse");m.opt("rainbow","Rainbow",yes);}
                 case HITSPARK -> {m.axis("density","Partículas",1,96,14,8,24);m.axis("size","Tamanho","%",30,350,110);m.opt("shape","Estilo","Spark","Star","Heart","Ring","Comet","Snow");m.opt("rainbow","Rainbow",yes);}
-                case DAMAGENUM -> m.opt("decimal","Casas decimais",yes);
+                case DAMAGENUM -> {
+                    m.opt("decimal","Casas decimais",yes);
+                    m.opt("look","Estilo","Float","Burst","Arc");
+                    m.opt("unit","Unidade","HP","Hearts");
+                    m.axis("tam","Tamanho","%",60,220,110);
+                    m.axis("duration","Duração"," ms",400,2000,900);
+                    m.axis("hue","Minha cor",0,359,8);
+                    m.opt("rainbow","Rainbow",no);
+                }
                 case MOTION -> m.opt("level","Intensidade","2","1","3");
                 case DESIGN -> {
                     m.opt("style","Preset","Midnight","Minimal","Sakura","Samurai","Glass");
@@ -253,8 +266,8 @@ public enum Module {
                 case WATERMARK -> m.opt("nick","Nick",yes);
                 case CAPESTUDIO -> m.opt("cape","Capa","preta","branca","personalizada");
                 case SATURATION -> m.opt("n", "Saturação", "150%", "200%", "100%", "50%", "0%");
-                case HITBOX -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("players", "Jogadores", "sim", "não"); m.opt("mobs", "Mobs", "sim", "não"); m.opt("items", "Itens", "não", "sim"); }
-                case BLOCKOUTLINE -> { m.opt("tone", "Tom", "branco", "cinza", "preto"); m.opt("thick", "Espessura", "2", "3", "1"); m.opt("fill", "Preenchimento", "não", "sim"); }
+                case HITBOX -> { m.opt("tone", "Tom", "branco", "cinza", "preto","RGB");m.axis("red","Red",0,255,255);m.axis("green","Green",0,255,45);m.axis("blue","Blue",0,255,90);m.opt("rainbow","Rainbow",no); m.opt("thick", "Espessura", "1", "2", "3"); m.opt("players", "Jogadores", "sim", "não"); m.opt("mobs", "Mobs", "sim", "não"); m.opt("items", "Itens", "não", "sim"); }
+                case BLOCKOUTLINE -> { m.opt("tone", "Tom", "branco", "cinza", "preto","RGB");m.axis("red","Red",0,255,255);m.axis("green","Green",0,255,45);m.axis("blue","Blue",0,255,90);m.opt("rainbow","Rainbow",no); m.opt("thick", "Espessura", "2", "3", "1"); m.opt("fill", "Preenchimento", "não", "sim"); }
                 case NOVIGNETTE -> m.opt("border", "Aviso da borda", yes);
                 case NOSCORE, NOBOSSBAR, NOEFFECTICONS -> m.opt("tab", "Mostrar no Tab", no);
                 default -> {}

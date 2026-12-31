@@ -728,15 +728,9 @@ if _pv<(1,20,5):
         var items=net.minecraft.util.collection.DefaultedList.ofSize(27,ItemStack.EMPTY);
         net.minecraft.inventory.Inventories.readNbt(data,items);
 '''+s[s.index('        if(items.isEmpty()'):];_sh.write_text(s,'utf8')
-if _pv==(1,19,2):
-    troca('ItemEdge.java','org.joml.Matrix4f','net.minecraft.util.math.Matrix4f')
-    troca('ItemEdge.java','net.minecraft.registry.Registries.ITEM','net.minecraft.util.registry.Registry.ITEM')
-if _pv<(1,21):troca('ItemEdge.java','.color(r,g,b,1f);','.color(r,g,b,1f).next();')
-if _pv<(1,20):troca('ItemEdge.java','RenderLayer.getDebugQuads()','RenderLayer.getLightning()')
-if _pv>=(1,21,9):
-    troca('ItemEdge.java','net.minecraft.client.render.VertexConsumerProvider','net.minecraft.client.render.command.OrderedRenderCommandQueue')
-    troca('ItemEdge.java','VertexConsumerProvider buffers','OrderedRenderCommandQueue buffers')
-    troca('ItemEdge.java','emit(matrices.peek().getPositionMatrix(),buffers.getBuffer(RenderLayer.getDebugQuads()),shape,rgb,width,left);','buffers.submitCustom(matrices,RenderLayer.getDebugQuads(),(entry,out)->emit(entry.getPositionMatrix(),out,shape,rgb,width,left));')
-if _pv>=(1,21,11):troca('ItemEdge.java','RenderLayer.getDebugQuads()','net.minecraft.client.render.RenderLayers.debugQuads()')
+if _pv>=(1,21,5):
+    for a in ['Color','Depth']:
+        call='fb.get'+a+'Attachment()'
+        troca('ItemEdge.java',call,'((net.minecraft.client.texture.GlTexture)'+call+').getGlId()')
 
 if _pv >= (1,21,9): troca('Guarda.java','item == Items.NETHERITE_SWORD;', 'item == Items.NETHERITE_SWORD || item == Items.COPPER_SWORD;')

@@ -76,7 +76,7 @@ final class Hud {
             case FPS -> out.add(row(label(m, "FPS") + mc.getCurrentFps()));
             case PING -> {
                 var e = net == null ? null : net.getPlayerListEntry(p.getUuid());
-                if (e != null && !mc.isInSingleplayer()) out.add(row(label(m, "Ping") + e.getLatency() + " ms"));
+                if (e != null && !mc.isInSingleplayer()) out.add(row(label(m, "PING") + e.getLatency() + " ms"));
             }
             case CPS -> out.add(row(label(m, "CPS") + Game.cps(Game.LEFT) + (m.get("buttons").equals("os dois") ? " | " + Game.cps(Game.RIGHT) : "")));
             case COORDS -> { if(Pulse.streamer()) break;
@@ -225,7 +225,27 @@ final class Hud {
                 | ((g + (255-g)*mix/256) << 8) | (b + (255-b)*mix/256);
     }
 
+    private static int accent,valueInk;
     private static void text(DrawContext ctx, String s, int x, int y, int color) {
+        if(color==valueInk || color==0xFFFFFFFF || color==0xFFF4F6F5){
+            var font=MinecraftClient.getInstance().textRenderer;
+            int at=0;
+            while(at<s.length()){
+                int split=s.indexOf("  ",at);
+                if(split<0)break;
+                String name=s.substring(at,split);
+                if(name.isBlank()||Character.isDigit(name.charAt(0)))break;
+                ctx.drawText(font,labelFor(name).text(),x,y,accent,shadow);
+                x+=width(name+"  ");
+                int end=s.indexOf("  ",split+2);
+                if(end<0){at=split+2;break;}
+                String v=s.substring(split+2,end);
+                ctx.drawText(font,labelFor(v).text(),x,y,valueInk,shadow);
+                x+=width(v+"  ");at=end+2;
+            }
+            if(at<s.length())ctx.drawText(font,labelFor(s.substring(at)).text(),x,y,valueInk,shadow);
+            return;
+        }
         ctx.drawText(MinecraftClient.getInstance().textRenderer, labelFor(s).text(), x, y, ink(color), shadow);
     }
 
@@ -302,7 +322,12 @@ final class Hud {
             sw = Math.round(w * s); sh = Math.round(h * s);
             x = preview[0] - sw / 2; y = preview[1] - sh / 2;
         }
-        int color = m.get("color").equals("cinza") ? 0xFFA9AFAD : 0xFFF4F6F5;
+        accent=java.awt.Color.HSBtoRGB(m.is("labelRainbow")?(System.currentTimeMillis()%4500)/4500f:m.number("labelHue")/360f,.76f,1);
+        int color=valueInk=switch(m.get("color")){
+            case "cinza" -> 0xFFCED2D4;
+            case "HSV" -> java.awt.Color.HSBtoRGB(m.number("valueHue")/360f,.68f,1);
+            default -> 0xFFFFFFFF;
+        };
         int bg = (m.number("bg") * 255 / 100) << 24 | 0x08090B;
         if(Module.DESIGN.active()){
             String style=Module.DESIGN.get("style");
@@ -388,7 +413,7 @@ final class Hud {
         } else if (m == Module.KEYS) keys(ctx, mc, m, bg);
         else if (alvo != null) card(ctx, mc, m, alvo, w, h, bg, color);
         else {
-            if ((bg >>> 24) != 0) Ui.round(ctx, 0, 0, w, h, capsule ? h / 2 : 7, bg);
+            if ((bg >>> 24) != 0) Ui.round(ctx, 0, 0, w, h, capsule ? 4 : 5, bg);
             if (badge) {
                 Ui.round(ctx, 2, (h - 11) / 2, 11, 11, 6, 0xF0F4F4F4);
                 com.mojang.blaze3d.systems.RenderSystem.enableBlend();

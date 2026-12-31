@@ -127,7 +127,9 @@ Esconder bossbar	Hide bossbar	Ocultar bossbar
 Sem barra de chefe	No boss bar	Sin barra de jefe
 Esconder efeitos	Hide effects	Ocultar efectos
 Sem ícones no topo	No icons at the top	Sin iconos arriba
-Cor de dano	Hurt colour	Color de daño
+Abertura de inventários e baús	Inventory and chest opening	Apertura de inventarios y cofres
+Unidade	Unit	Unidad
+Cor de dano	Hit Color	Color de daño
 Flash de quem apanha	Flash on whoever is hit	Destello en quien recibe
 Color Saturation	Color Saturation	Color Saturation
 Saturação do mundo	World saturation	Saturación del mundo
@@ -587,3 +589,5 @@ Contorno dos itens nas mãos	Outline held items	Contorno de objetos en mano
 Conteúdo da shulker ao apontar	Preview shulker contents on hover	Ver contenido de la shulker
 Só encantados	Enchanted only	Solo encantados
 Abates confirmados nesta sessão	Confirmed kills this session	Bajas confirmadas en esta sesión
+Cor do rótulo	Label colour	Color de etiqueta
+Cor do valor	Value colour	Color del valor

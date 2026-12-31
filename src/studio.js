@@ -1,8 +1,46 @@
+let wallRequest=0
+function wallStyle(){
+ const bg=$('#bg')
+ bg.style.setProperty('--wall-light',localStorage.wallLight||'55%')
+ bg.style.setProperty('--wall-fit',localStorage.wallFit==='contain'?'contain':'cover')
+}
 async function wallpaper(action){
- const url=await api.studio({action}),bg=$('#bg')
- bg.replaceChildren();if(!url)return
- const video=el('video');video.muted=true;video.loop=true;video.autoplay=true;video.src=url;video.style.cssText='width:100%;height:100%;object-fit:cover'
- video.onerror=()=>{video.remove();toast('Vídeo indisponível')};bg.append(video)
+ const ticket=++wallRequest,bg=$('#bg')
+ try{
+  const url=await api.studio({action})
+  if(ticket!==wallRequest||url===null)return
+  if(!url){bg.replaceChildren();return}
+  const video=/[.](mp4|webm)$/i.test(url),media=el(video?'video':'img','personalWall')
+  if(video){media.muted=true;media.loop=true;media.playsInline=true}
+  media.onerror=()=>{if(ticket===wallRequest){bg.replaceChildren();toast('Fundo indisponível')}}
+  media[video?'onloadeddata':'onload']=()=>{
+   if(ticket!==wallRequest)return
+   wallStyle();bg.replaceChildren(media)
+   if(video)syncWallpaper()
+  }
+  media.src=url
+ }catch{toast('Fundo indisponível')}
+}
+function syncWallpaper(){
+ const video=document.querySelector('#bg video')
+ if(video){
+  if(document.hidden||!document.hasFocus())video.pause()
+  else video.play().catch(()=>{})
+ }
+}
+document.addEventListener('visibilitychange',syncWallpaper)
+window.addEventListener('focus',syncWallpaper)
+window.addEventListener('blur',syncWallpaper)
+function wallControls(){
+ const row=linha('Enquadramento','', ['cover','contain'].map((fit,i)=>[i?'Ajustar':'Preencher',(localStorage.wallFit||'cover')===fit,()=>{
+  localStorage.wallFit=fit;wallStyle();telaCfg()
+ }]))
+ const brightness=linha('Brilho do fundo','',[]),slider=el('input'),label=el('output')
+ slider.type='range';slider.min=20;slider.max=100;slider.value=parseInt(localStorage.wallLight||'55',10)
+ label.textContent=slider.value+'%'
+ slider.oninput=()=>{localStorage.wallLight=label.textContent=slider.value+'%';wallStyle()}
+ brightness.lastChild.append(slider,label)
+ return [row,brightness]
 }
 function studioButton(text,fn){const b=el('button','btn',text);b.onclick=fn;return b}
 function studioPanel(title){const box=mostrar98(title);box.classList.add('studio');return box}
@@ -61,7 +99,8 @@ function studioRows(){
  linha('FPS Benchmark','Crash Assistant',[['Resultados',false,()=>plusPanel('bench')],['Crash Assistant',false,()=>plusPanel('crashInfo')]]),
  linha('Peaceful Wrapped','Estatísticas mensais',[['Abrir',false,()=>wrapped(false)],['Performance Center',false,()=>wrapped(true)]]),
  linha('Replay Gallery','Screenshots · MP4 · WebM',[['Abrir',false,galleryClips]]),
- linha('Live Wallpaper','MP4 · WebM',[['Escolher vídeo',false,()=>wallpaper('choose')],['Original',false,()=>wallpaper('clear')]]),
+ linha('Wallpaper Engine','PNG · JPG · WebP · GIF · MP4 · WebM',[['Escolher arquivo',false,()=>wallpaper('choose')],['Original',false,()=>wallpaper('clear')]]),
+ ...wallControls(),
  linha('Cloud Sync','Perfil via pasta sincronizada',[['Exportar',false,()=>cloud('push')],['Importar',false,()=>cloud('pull')]]),
  linha('Smart Repair','Diagnóstico da instância',[['Analisar',false,()=>{const i=S.instances.find(a=>a.id===sel);if(!i)return toast('Selecione uma instância');editar(i);$('#ver1').click()}]]),
  linha('Update Center','Peaceful · '+S.versao,[['Abrir',false,updates]])]

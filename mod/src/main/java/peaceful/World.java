@@ -25,10 +25,20 @@ public final class World {
     private static PostEffectProcessor saturation;
     private static int width, height;
 
+    static int hitRgb(){
+        if(HURTCOLOR.is("rainbow"))return java.awt.Color.HSBtoRGB(System.currentTimeMillis()%4000/4000f,.85f,1)&0xffffff;
+        return switch(HURTCOLOR.get("tone")){
+            case "RGB" -> HURTCOLOR.number("red")<<16 | HURTCOLOR.number("green")<<8 | HURTCOLOR.number("blue");
+            case "cinza" -> 0x808080;
+            case "preto" -> 0;
+            default -> 0xffffff;
+        };
+    }
     static void tick(MinecraftClient mc) {
         int want = VANILLA_HURT;
         if (HURTCOLOR.active()) {
-            int tone = switch (HURTCOLOR.get("tone")) { case "cinza" -> 0x808080; case "preto" -> 0; default -> 0xFFFFFF; };
+            int rgb=hitRgb();
+            int tone=(rgb&255)<<16 | (rgb&0xff00) | (rgb>>16);
             // no shader do jogo, alfa menor = cor mais forte
             want = (int) (255 * (1 - HURTCOLOR.number("alpha") / 100f)) << 24 | tone;
         }

@@ -1,7 +1,17 @@
 # Peaceful • Combate e inventário
 
 ## Visual
-**Outline NStuff** desenha uma borda nos itens planos das duas mãos em primeira pessoa. Ajuste Red, Green e Blue entre 0 e 255 ou ligue Rainbow. A opção Só encantados exige o brilho de encantamento. Totens comuns precisam dessa opção desligada. A borda usa a textura do pacote de recursos e a transformação padrão dos itens planos. Modelos 3D, texturas com caminho personalizado e pacotes que mudam a posição do item podem não alinhar. Na série 1.19, a mistura aditiva clareia as cores e pode tornar o preto invisível.
+**Outline NStuff** segue a silhueta em primeira pessoa, inclusive em itens 3D. A cor pode ser RGB ou Rainbow. Deixe Só encantados desligado para todos os itens. O efeito usa a profundidade das mãos em conjunto. Se uma das mãos estiver encantada, a outra também pode receber a borda. Partes do braço também podem entrar na silhueta. Shaders que alteram a profundidade podem interferir.
+
+**Cor de dano (Hit Color)** tem RGB, Rainbow e opacidade com prévia. Para a cor personalizada, selecione RGB e desligue Rainbow.
+
+**Inventory Animations** anima a abertura de inventários e contêineres com Zoom, Slide ou Bounce. A duração varia de 80 a 400 ms.
+
+**HUD** oferece cor do rótulo, Rainbow e cor do valor. Escolha HSV em Texto para usar a cor personalizada dos valores. Elementos com apresentação própria, como capas, barras e ícones, mantêm suas cores específicas.
+
+**Damage Numbers** mostra a perda de vida e absorção observada no alvo após um ataque. Escolha HP ou corações, Float, Burst ou Arc, duração, tamanho e cor. Dano simultâneo de outros jogadores pode entrar na diferença.
+
+**Wallpaper Engine** fica em Configurações → Recursos. Escolha uma imagem, GIF, MP4 ou WebM local. Mantenha o arquivo na mesma pasta. Vídeos ficam sem áudio e pausam quando o launcher perde o foco. Original remove a seleção.
 
 **Jump Circle** tem Nova, Orbit, Lotus e Pulse, controle de raio e Rainbow. A prévia fica nos ajustes.
 

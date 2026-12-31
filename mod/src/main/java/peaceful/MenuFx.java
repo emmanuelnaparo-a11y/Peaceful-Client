@@ -25,6 +25,26 @@ final class MenuFx {
                         }
             }
             if (screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) Inventario.aplicar(client);
+            final long start=System.nanoTime();
+            boolean[] pushed={false};
+            if(screen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>)
+                ScreenEvents.beforeRender(screen).register((s, ctx, mx, my, delta) -> {
+                    var m=Module.INVANIM;
+                    if(!m.active())return;
+                    double t=(System.nanoTime()-start)/(1000000.*m.number("duration"));
+                    if(t>=1)return;
+                    float k=(float)Math.pow(1-t,3);
+                    float z=switch(m.get("look")){
+                        case "Slide" -> 1f;
+                        case "Bounce" -> 1f-.18f*k*(float)Math.cos(t*8);
+                        default -> 1f-.16f*k;
+                    };
+                    float dy=m.get("look").equals("Slide")?34*k:0;
+                    ctx.getMatrices().push();
+                    pushed[0]=true;
+                    ctx.getMatrices().translate(width*(1-z)/2, height*(1-z)/2+dy, 0);
+                    ctx.getMatrices().scale(z, z, 1);
+                });
             ScreenEvents.afterRender(screen).register((s, ctx, mx, my, delta) -> {
                 if(Module.SHULKERTIPS.active() && s instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>)
                     ShulkerTips.draw(ctx,((peaceful.mixin.HandledScreenAccessor)s).peaceful$slot(),mx,my);
@@ -36,6 +56,10 @@ final class MenuFx {
                     Ui.outline(ctx, left - 1, top - 1, iw + 2, ih + 2, 9, Module.INVPHOTO.active() && s instanceof net.minecraft.client.gui.screen.ingame.InventoryScreen ? Inventario.edge() : 0xFFFFFFFF);
                     Ui.outline(ctx, left - 2, top - 2, iw + 4, ih + 4, 10, 0x80FFFFFF);
                     ctx.getMatrices().pop();
+                }
+                if(pushed[0]){
+                    ctx.getMatrices().pop();
+                    pushed[0]=false;
                 }
                 if (!Module.MENUS.active()) return;
                 boolean loading = s instanceof ConnectScreen || s instanceof LevelLoadingScreen || s instanceof DownloadingTerrainScreen;

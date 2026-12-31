@@ -7,9 +7,29 @@ import static java.lang.Math.*;
 
 final class Burst {
     static boolean previewed(Module m){
-        return m==Module.HITSPARK||m==Module.MARKER||m==Module.POPTWEAKS||m==Module.JUMPCIRCLE||m==Module.NSTUFF;
+        return m==Module.HURTCOLOR||m==Module.DAMAGENUM||m==Module.HITSPARK||m==Module.MARKER||m==Module.POPTWEAKS||m==Module.JUMPCIRCLE||m==Module.NSTUFF;
     }
     static void preview(DrawContext ctx,Module m,int x,int y){
+        if(m==Module.HURTCOLOR){
+            Ui.round(ctx,x-50,y-12,100,24,6,0xff777777);
+            Ui.round(ctx,x-50,y-12,100,24,6,(255*m.number("alpha")/100<<24)|World.hitRgb());
+            return;
+        }
+        if(m==Module.DAMAGENUM){
+            int duration=m.number("duration");
+            double t=(System.currentTimeMillis()%duration)/(double)duration;
+            int size=Math.max(1,(int)Math.round(3*Pulse.popScale(t)));
+            String sample=Pulse.damageText(7.5f);
+            boolean arc=m.get("look").equals("Arc");
+            int left=x-2*size*sample.length()+(arc?(int)(35*t):0);
+            int top=y-2*size+10-(int)(arc?90*t-75*t*t:24*t);
+            int rgb=Pulse.damageRgb()&0xffffff|(int)(255*(1-t*t))<<24;
+            for(int i=0;i<sample.length();i++)for(int k=0;k<15;k++)if(Pulse.bit(sample.charAt(i),k)==1){
+                int u=left+(4*i+k%3)*size,v=top+k/3*size;
+                ctx.fill(u,v,u+size,v+size,rgb);
+            }
+            return;
+        }
         if(m==Module.NSTUFF){Ui.round(ctx,x-50,y-8,100,16,8,ItemEdge.color());return;}
         if(m==Module.MARKER){marker(ctx,x,y,System.currentTimeMillis()%700/700.);return;}
         String pos=m.get("pos");
