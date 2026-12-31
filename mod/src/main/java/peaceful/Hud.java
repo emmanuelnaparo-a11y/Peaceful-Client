@@ -202,11 +202,11 @@ final class Hud {
         return value;
     }
     private static String clipSong(String s){
-        if(width(s)<=123)return s;
+        if(width(s)<=133)return s;
         int end=0;
         while(end<s.length()){
             int next=s.offsetByCodePoints(end,1);
-            if(width(s.substring(0,next)+"…")>123)break;
+            if(width(s.substring(0,next)+"…")>133)break;
             end=next;
         }
         return s.substring(0,end)+"…";
@@ -225,28 +225,11 @@ final class Hud {
                 | ((g + (255-g)*mix/256) << 8) | (b + (255-b)*mix/256);
     }
 
-    private static int accent,valueInk;
+    private static int valueInk;
+    private static boolean rainbow;
     private static void text(DrawContext ctx, String s, int x, int y, int color) {
-        if(color==valueInk || color==0xFFFFFFFF || color==0xFFF4F6F5){
-            var font=MinecraftClient.getInstance().textRenderer;
-            int at=0;
-            while(at<s.length()){
-                int split=s.indexOf("  ",at);
-                if(split<0)break;
-                String name=s.substring(at,split);
-                if(name.isBlank()||Character.isDigit(name.charAt(0)))break;
-                ctx.drawText(font,labelFor(name).text(),x,y,accent,shadow);
-                x+=width(name+"  ");
-                int end=s.indexOf("  ",split+2);
-                if(end<0){at=split+2;break;}
-                String v=s.substring(split+2,end);
-                ctx.drawText(font,labelFor(v).text(),x,y,valueInk,shadow);
-                x+=width(v+"  ");at=end+2;
-            }
-            if(at<s.length())ctx.drawText(font,labelFor(s.substring(at)).text(),x,y,valueInk,shadow);
-            return;
-        }
-        ctx.drawText(MinecraftClient.getInstance().textRenderer, labelFor(s).text(), x, y, ink(color), shadow);
+        int tone=rainbow && color!=0xFF101914 ? valueInk : color;
+        ctx.drawText(MinecraftClient.getInstance().textRenderer,labelFor(s).text(),x,y,tone,shadow);
     }
 
     /** Desenha um item e devolve {x, y, largura, altura}, ou null se não há nada. No editor sempre desenha. */
@@ -310,7 +293,7 @@ final class Hud {
         boolean capsule = rows.size() == 1 && rows.get(0).item == null && rows.get(0).sprite == null;
         boolean badge = capsule && m.is("badge") && m != Module.POTIONS;
         boolean cover = m==Module.MEDIA && Media.cover && !Pulse.streamer();
-        if(m==Module.MEDIA){w=190;h=58;badge=capsule=false;}
+        if(m==Module.MEDIA){w=206;h=66;badge=capsule=false;}
         if (badge) w += 16;
         if (capsule) h = Math.max(h, 15);
         float s = m.scale / 100f;
@@ -322,19 +305,15 @@ final class Hud {
             sw = Math.round(w * s); sh = Math.round(h * s);
             x = preview[0] - sw / 2; y = preview[1] - sh / 2;
         }
-        accent=java.awt.Color.HSBtoRGB(m.is("labelRainbow")?(System.currentTimeMillis()%4500)/4500f:m.number("labelHue")/360f,.76f,1);
-        int color=valueInk=switch(m.get("color")){
-            case "cinza" -> 0xFFCED2D4;
-            case "HSV" -> java.awt.Color.HSBtoRGB(m.number("valueHue")/360f,.68f,1);
-            default -> 0xFFFFFFFF;
-        };
+        rainbow=Module.THEMES.active()&&Module.THEMES.get("cor").equals("rainbow");
+        int color=valueInk=Theme.tint(0xFFFFFFFF);
         int bg = (m.number("bg") * 255 / 100) << 24 | 0x08090B;
         if(Module.DESIGN.active()){
             String style=Module.DESIGN.get("style");
             bg=(bg&0xFF000000)|switch(style){case "Sakura"->0x491935;case "Glass"->0x496479;case "Samurai"->0x300A0E;default->0x0B1021;};
             if(style.equals("Minimal"))bg=0;
-            if(style.equals("Sakura"))color=0xFFFFCDE3;
-            if(style.equals("Samurai"))color=0xFFFFB29C;
+
+
         }
         ctx.getMatrices().push();
         float a = editing || preview != null ? 1 : appear(m);
@@ -350,30 +329,17 @@ final class Hud {
             if(!editing && preview==null){
                 Media.left=x;Media.top=y;Media.scale=s;Media.drawn=System.nanoTime();
             }
-            Ui.round(ctx,0,0,w,h,8,0xF4121514);
+            Ui.round(ctx,0,0,w,h,9,0xF8101416);
             int green=0xFF1ED760;
-            if(cover) ctx.drawTexture(Media.COVER,6,6,46,46,0,0,64,64,64,64);
-            else {
-                Ui.round(ctx,6,6,46,46,5,0xFF23342D);
-                Ui.round(ctx,18,18,22,22,11,green);
-                for(int i=0;i<3;i++)Ui.round(ctx,22+i,25+i*4,14-i*2,2,1,0xFF101914);
-            }
-            text(ctx,clipSong(Media.title()),59,6,0xFFFFFFFF);
-            text(ctx,m.is("artist")?clipSong(Media.subtitle()):"Spotify",59,17,0xFFB4BEB7);
-            Ui.round(ctx,113,29,18,18,9,green);
-            for(int dir:new int[]{-1,1}){
-                int mid=122+dir*24;
-                for(int j=0;j<6;j++){
-                    int dx=mid+dir*(j-3);
-                    ctx.fill(dx,34+j/2,dx+1,42-j/2,0xFFFFFFFF);
-                }
-                ctx.fill(mid+dir*4,34,mid+dir*4+1,42,0xFFFFFFFF);
-            }
-            if(Media.playing){
-                ctx.fill(119,34,121,42,0xFF101914);ctx.fill(123,34,125,42,0xFF101914);
-            }else for(int j=0;j<7;j++)ctx.fill(120+j,34+j/2,121+j,42-j/2,0xFF101914);
-            ctx.fill(59,51,183,53,0xFF505552);
-            if(Media.duration>0)ctx.fill(59,51,59+(int)(124*Math.min(1,Math.max(0,Media.position/(double)Media.duration))),53,green);
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            ctx.drawTexture(cover?Media.COVER:Media.EMPTY,7,7,52,52,0,0,64,64,64,64);
+            text(ctx,clipSong(Media.title()),66,8,valueInk);
+            text(ctx,m.is("artist")?clipSong(Media.subtitle()):"Spotify",66,20,0xFFBCC5C2);
+            int progress=(int)(132*Media.fraction());
+            ctx.fill(66,32,198,34,0xFF41494B);
+            if(progress>0)ctx.fill(66,32,66+progress,34,green);
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            ctx.drawTexture(Media.playing?Media.PAUSE:Media.PLAY,66,37,132,24,0,0,528,96,528,96);
         } else if(m==Module.BAG){
             Ui.round(ctx,0,0,w,h,5,bg);
             if(m.is("border"))Ui.outline(ctx,0,0,w,h,5,color);

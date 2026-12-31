@@ -312,13 +312,33 @@ function recursos98(c){
  linha('Galeria do Profile','Códigos compartilhados e locais',[['Abrir',false,galeria98]])];
 }
 
+function limitControl(title,help,key,min,max,unit,start){
+ const value=S.cfg[key]||0
+ const row=linha(title,help,[]),bar=row.lastChild
+ const slider=el('input'),reading=el('output'),reset=el('button','btn'+(!value?' on':''),'Off')
+ slider.type='range';slider.min=min;slider.max=max;slider.step=1;slider.value=value||start
+ slider.setAttribute('aria-label',title)
+ slider.style.cssText='width:138px;accent-color:#fff;cursor:pointer'
+ bar.style.cssText='align-items:center;gap:10px'
+ reading.style.cssText='min-width:55px;text-align:center;font-variant-numeric:tabular-nums'
+ reading.textContent=value?value+unit:'—'
+ slider.oninput=()=>{reading.textContent=slider.value+unit;reset.classList.remove('on')}
+ slider.onchange=()=>salvar(key,+slider.value)
+ const enable=el('button','btn'+(value?' on':''),'On')
+ enable.onclick=()=>salvar(key,+slider.value)
+ reset.onclick=()=>salvar(key,0)
+ bar.append(slider,reading,enable,reset)
+ return row
+}
 function telaCfg(animar){const c=S.cfg;if(!c)return;
   const L=[
    [escolha('Ao abrir o jogo','O launcher volta quando o jogo fecha','aoAbrir',[['Manter aberto','manter'],['Minimizar','minimizar']]),
     escolha('Idioma · Language','English · Español · Português','idioma',[['English','en'],['Español','es'],['Português','pt']]),
     escolha('Animação de entrada','Vale na próxima abertura','intro',[['Ligada',true],['Desligada',false]]),
     escolha('Mostrar no Discord','Mostra "Jogando" no seu perfil. Não envia o servidor.','discord',[['Ligado',true],['Desligado',false]])],
-   [escolha('Memória das instâncias novas','As que já existem não mudam','ram',[2,3,4,6,8,12,16].filter(g=>g<=S.maxRam).map(g=>[g+' GB',g])),
+   [limitControl('Meta de GPU 3D','Windows · Ajusta os FPS para tentar manter o uso 3D do Minecraft. Sem leitura, limita a 60 FPS.','gpuTarget',20,95,'%',70),
+    limitControl('Limite de FPS','Vale na próxima abertura. O menor limite ativo prevalece.','fpsCap',30,240,' FPS',90),
+    escolha('Memória das instâncias novas','As que já existem não mudam','ram',[2,3,4,6,8,12,16].filter(g=>g<=S.maxRam).map(g=>[g+' GB',g])),
     escolha('Tela do jogo','Como o Minecraft abre','tela',[['Janela','janela'],['Tela cheia','cheia']]),
     ...(c.tela=='janela'?[escolha('Tamanho da janela','Largura × altura','tamanho',['854x480','1280x720','1600x900','1920x1080'].map(t=>[t.replace('x','×'),t]))]:[])],
    [linha('Java do jogo',c.java||'O launcher baixa e usa a versão certa',[['Automático',!c.java,async()=>{cfg(await api.javaAuto());toast('Salvo')}],

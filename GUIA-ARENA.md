@@ -12,7 +12,17 @@ Para ajustar um módulo desligado, abra as configurações dele e escolha **Ajus
 
 **Inventory Animations** anima a abertura de inventários e contêineres com Zoom, Slide ou Bounce. A duração varia de 80 a 400 ms.
 
-**HUD** oferece cor do rótulo, Rainbow e cor do valor. Escolha HSV em Texto para usar a cor personalizada dos valores. Elementos com apresentação própria, como capas, barras e ícones, mantêm suas cores específicas.
+**HUD** usa texto branco por padrão. Para colorir os indicadores juntos, ative Temas e escolha Rainbow. Capas, ícones e elementos de contraste mantêm cores próprias.
+
+**Spotify HUD** mostra capa, título, artista e progresso. Com uma faixa ativa, abra o chat para clicar em −, anterior, reproduzir ou pausar, próxima e +. Também há atalhos nas configurações do módulo. Cada clique ajusta o volume do aplicativo Spotify em cinco pontos no mixer do dispositivo padrão do Windows. O navegador e o volume geral do computador ficam intactos.
+
+## GPU e FPS
+No launcher, abra Configurações → Jogo. As duas opções são independentes e começam desligadas. Ative e reinicie o Minecraft para aplicar. Para começar, teste 60 FPS e ajuste conforme a fluidez.
+
+- **Limite de FPS** permite escolher de 30 a 240 FPS. Se o jogo ou o módulo Limite de FPS já limitar mais, o menor teto ativo prevalece.
+- **Meta de GPU 3D** permite escolher de 20% a 95%. O Windows informa o uso do motor 3D do processo do Minecraft. A cada amostra, o client ajusta o teto de FPS. A meta é aproximada e o teto adaptativo não desce de 30 FPS. Sem leitura, o teto de segurança é de 60 FPS. Gravação de vídeo, Discord, navegador e outros processos também podem elevar o total exibido pelo Gerenciador de Tarefas.
+
+## Combate
 
 **Damage Numbers** mostra a perda de vida e absorção observada no alvo após um ataque. Escolha HP ou corações, Float, Burst ou Arc, duração, tamanho e cor. Dano simultâneo de outros jogadores pode entrar na diferença.
 

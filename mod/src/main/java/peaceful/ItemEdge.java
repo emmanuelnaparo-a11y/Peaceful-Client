@@ -46,11 +46,13 @@ public final class ItemEdge {
             void main(){
                 ivec2 p=ivec2(gl_FragCoord.xy),end=textureSize(depthMap,0)-1;
                 if(texelFetch(depthMap,p,0).r<1.)discard;
-                for(int i=0;i<16;i++){
-                    float angle=float(i)*0.39269908;
-                    vec2 offset=vec2(cos(angle),sin(angle))*radius;
-                    if(texelFetch(depthMap,clamp(p+ivec2(round(offset)),ivec2(0),end),0).r<1. ||
-                       texelFetch(depthMap,clamp(p+ivec2(round(offset*.5)),ivec2(0),end),0).r<1.){
+                const vec2 taps[12]=vec2[12](
+                    vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),
+                    vec2(.707,.707),vec2(.707,-.707),vec2(-.707,.707),vec2(-.707,-.707),
+                    vec2(.5,0),vec2(-.5,0),vec2(0,.5),vec2(0,-.5));
+                for(int i=0;i<12;i++){
+                    ivec2 q=p+ivec2(round(taps[i]*radius));
+                    if(texelFetch(depthMap,clamp(q,ivec2(0),end),0).r<1.){
                         frag=vec4(tint,1.);
                         return;
                     }

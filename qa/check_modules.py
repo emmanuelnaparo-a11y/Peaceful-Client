@@ -22,6 +22,11 @@ with tempfile.TemporaryDirectory() as temp:
    assert b'pf_totems' in z.read('peaceful/Totems.class')
    assert b'remaining' in z.read('peaceful/Hud.class')
    assert b'peaceful/Media' in z.read('peaceful/mixin/MouseMixin.class')
+   assert b'GpuBudget' in z.read('peaceful/Visual.class')
+   assert b'peaceful.gpu' in z.read('peaceful/GpuBudget.class')
+   for sprite in ('play','pause','empty'):
+    assert 'assets/peaceful/textures/gui/player_'+sprite+'.png' in z.namelist()
+   assert b'Set-PeaceSpotifyVolume' in z.read('assets/peaceful/media.txt')
    assert b'GetTimelineProperties' in z.read('assets/peaceful/media.txt')
    assert b'finish' in z.read('peaceful/Combat.class')
    assert b'TARGETRING' in z.read('peaceful/ClickGui.class')

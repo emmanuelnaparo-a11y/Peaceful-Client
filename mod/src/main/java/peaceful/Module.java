@@ -144,10 +144,7 @@ public enum Module {
         String[] yes = {"sim", "não"}, no = {"não", "sim"};
         for (Module m : values()) {
             if (m.isHud() && m!=BAG && m!=KEYS && m!=TARGET && m!=ARMOR && m!=ITEMS && m!=STREAKS && m!=KILLFEED && m!=HISTORY && m!=RECAP && m!=LASTDEATH && m!=COOLDOWN) m.opt("badge","Ícone",no);
-            if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("color", "Texto", "branco", "cinza","HSV");
-                m.axis("labelHue","Cor do rótulo",0,359,350);
-                m.axis("valueHue","Cor do valor",0,359,190);
-                m.opt("labelRainbow","Rainbow",no); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
+            if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
             if (m == TARGETRING) m.opt("estilo", "Estilo", "bolinha", "trio", "atomo", "sobe", "vagalumes", "orbita", "anel", "quadrado", "losango", "espiral");
             if (m == THEMES) { m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); m.opt("inv", "Inventário", "suave", "escuro", "original", "azul", "roxo", "verde"); }
             if (m == TARGETRING) m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa");

@@ -22,11 +22,20 @@ public final class Media {
         org.lwjgl.glfw.GLFW.glfwGetCursorPos(win.getHandle(),x,y);
         double px=(x[0]*win.getScaledWidth()/win.getWidth()-left)/scale;
         double py=(y[0]*win.getScaledHeight()/win.getHeight()-top)/scale;
-        if(py<28||py>48||px<86||px>=158)return false;
-        action(1+(int)((px-86)/24));
+        if(py<37||py>=61||px<66||px>=198)return false;
+        action(px<88?4:px<118?1:px<146?2:px<176?3:5);
         return true;
     }
     static final Identifier COVER=Identifier.of("peaceful","dynamic/cover");
+    static final Identifier EMPTY=Identifier.of("peaceful","textures/gui/player_empty.png");
+    static final Identifier PLAY=Identifier.of("peaceful","textures/gui/player_play.png");
+    static final Identifier PAUSE=Identifier.of("peaceful","textures/gui/player_pause.png");
+    static volatile long sampled;
+    static double fraction(){
+        if(duration<=0)return 0;
+        double delta=playing?Math.min(2,(System.nanoTime()-sampled)/1e9):0;
+        return Math.min(1,Math.max(0,(position+delta)/duration));
+    }
     static boolean cover;
     private static final BlockingQueue<Integer> commands=new ArrayBlockingQueue<>(4);
     private static volatile boolean enabled;
@@ -41,11 +50,11 @@ public final class Media {
         return s.length()>38?s.substring(0,37)+"…":s;
     }
     static void action(int n){
-        if(enabled && n>=1 && n<=3)commands.offer(n);
+        if(enabled && n>=1 && n<=5)commands.offer(n);
     }
     static void stop(){
         enabled=false;Process p=process;if(p!=null)p.destroy();
-        commands.clear();song="";artist="";art=null;cover=false;
+        commands.clear();position=duration=0;playing=false;song="";artist="";art=null;cover=false;
     }
     static void tick(){
         boolean active=Module.MEDIA.active()&&!Pulse.streamer();
@@ -79,9 +88,15 @@ public final class Media {
                     if(!enabled||!read.ready())break;
                     String row=read.readLine();if(row==null)break;
                     String[] fields=row.split(":",-1);
+                    if(fields.length==2 && fields[0].equals("volume")){
+                        int level=Integer.parseInt(fields[1]);
+                        net.minecraft.client.MinecraftClient.getInstance().execute(()->Pulse.message(
+                            level<0?Lang.t("Volume do Spotify indisponível"):"Spotify  "+level+"%"));
+                        continue;
+                    }
                     if(fields.length!=6)continue;
                     playing=fields[3].equals("1");
-                    position=Integer.parseInt(fields[4]);duration=Integer.parseInt(fields[5]);
+                    position=Integer.parseInt(fields[4]);duration=Integer.parseInt(fields[5]);sampled=System.nanoTime();
                     String title=decode(fields[0]),who=decode(fields[1]);
                     if(!enabled)break;
                     if(!fields[2].equals("-"))art=Base64.getDecoder().decode(fields[2]);

@@ -286,6 +286,8 @@ public class ClickGui extends Screen {
             out.add(new String[]{"act_prev","Anterior"});
             out.add(new String[]{"act_play","Pausar ou continuar"});
             out.add(new String[]{"act_next","Próxima"});
+            out.add(new String[]{"act_quiet","Diminuir volume do Spotify"});
+            out.add(new String[]{"act_loud","Aumentar volume do Spotify"});
         }
         if(m==Module.WINGS)out.add(new String[]{"act_cape","Abrir pasta da elytra"});
         if(m==Module.CAPESTUDIO){
@@ -703,6 +705,7 @@ public class ClickGui extends Screen {
             else if (id.equals("act_cape")) CapeLocal.folder();
             else if (id.equals("act_reloadcape")) say(CapeLocal.reload());
             else if (id.equals("act_clearcount")) {Pulse.kills=0;say("Abates zerados");}
+            else if(id.equals("act_quiet")||id.equals("act_loud"))Media.action(id.equals("act_quiet")?4:5);
             else if (id.equals("act_prev")||id.equals("act_play")||id.equals("act_next")){
                 if(!Module.MEDIA.active()||Pulse.streamer())say("Mídia indisponível");
                 else Media.action(id.equals("act_prev")?1:id.equals("act_play")?2:3);

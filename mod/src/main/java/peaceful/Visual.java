@@ -32,7 +32,13 @@ public final class Visual {
         Map<SimpleOption<?>, Object> want = new HashMap<>();
         if (RENDERDIST.active()) want.put(o.getViewDistance(), RENDERDIST.number("n"));
         if (SIMDIST.active()) want.put(o.getSimulationDistance(), SIMDIST.number("n"));
-        if (MAXFPS.active()) want.put(o.getMaxFps(), MAXFPS.number("n"));
+        int limit=GpuBudget.limit();
+        if(MAXFPS.active())limit=Math.min(limit,MAXFPS.number("n"));
+        else if(limit< Integer.MAX_VALUE){
+            int saved=Integer.parseInt(BEFORE.getProperty("fps",o.getMaxFps().getValue().toString()));
+            limit=Math.min(limit,saved);
+        }
+        if(limit<Integer.MAX_VALUE)want.put(o.getMaxFps(),limit);
         if (NOVSYNC.active()) want.put(o.getEnableVsync(), false);
         if (NOAO.active()) want.put(o.getAo(), false);
         if (NOSHADOWS.active()) want.put(o.getEntityShadows(), false);
