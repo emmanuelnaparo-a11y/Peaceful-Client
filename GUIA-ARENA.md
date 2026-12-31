@@ -24,7 +24,9 @@ No launcher, abra Configurações → Jogo. As duas opções são independentes 
 
 ## Combate
 
-**Damage Numbers** mostra a perda de vida e absorção observada no alvo após um ataque. Escolha HP ou corações, Float, Burst ou Arc, duração, tamanho e cor. Dano simultâneo de outros jogadores pode entrar na diferença.
+**Damage Numbers** mostra as variações de vida que o servidor informa para jogadores próximos (até 24 blocos) e criaturas atingidas. O sinal + indica cura e o sinal − indica perda. A cor da perda depende da vida restante. Acima de 65% fica verde, acima de 25% até 65% fica amarelo e até 25% fica vermelho. Ajuste as quatro cores, unidade, estilo, duração e tamanho na prévia. Absorção temporária fica fora da conta. O indicador inclui dano causado por terceiros e não atribui abates.
+
+**Temas → RGB global** sincroniza as cores dos HUDs e efeitos visuais, com prioridade sobre cores locais. A opção de cor Rainbow também ativa a sincronização. Para voltar às cores individuais, desligue Temas ou desative RGB global e escolha uma cor fixa. Imagens e ícones originais preservam suas cores.
 
 **Wallpaper Engine** fica em Configurações → Recursos. Escolha uma imagem, GIF, MP4 ou WebM local. Mantenha o arquivo na mesma pasta. Vídeos ficam sem áudio e pausam quando o launcher perde o foco. Original remove a seleção.
 

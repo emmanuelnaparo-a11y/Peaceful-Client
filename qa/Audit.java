@@ -38,6 +38,17 @@ public class Audit {
    assert m.scale==100&&m.hotkey==0&&m.fav&&m.values.values().stream().allMatch(i->i==0);
    System.out.printf("%s\t%s\t%s\t%d\t%d\t%s%n",m.name(),m.title,m.category,m.options.size(),sliders,m.isHud());
   }
+  Module d=Module.DAMAGENUM;
+  assert d.number("healthy")==103 && d.number("hue")==48 && d.number("critical")==355 && d.number("heal")==156;
+  Module theme=Module.THEMES;
+  theme.on=true;
+  assert Theme.global();
+  theme.values.put("cor",1);
+  assert !Theme.global() && Theme.accent(0x78335577)==0x78335577;
+  theme.values.put("globalRGB",1);
+  assert Theme.global() && Theme.accent(0x78000000)>>>24==0x78;
+  theme.on=false;
+  assert !Theme.global();
   Module p=Module.POPTWEAKS;p.on=true;
   for(int i=0;i<=100;i++){
    p.drag("tam",i/100.);assert PopTweaks.scale()==i/100f;assert PopTweaks.hidden()==(i==0);

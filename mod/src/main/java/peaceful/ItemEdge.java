@@ -9,6 +9,7 @@ public final class ItemEdge {
     private static int program,vao,target,tint,radius;
     static int color(){
         Module m=Module.NSTUFF;
+        if(Theme.global())return 0xff000000|Theme.rgb();
         return m.is("rainbow")?java.awt.Color.HSBtoRGB(System.currentTimeMillis()%3600/3600f,1,1):
                 0xff000000|m.number("r")<<16|m.number("g")<<8|m.number("b");
     }

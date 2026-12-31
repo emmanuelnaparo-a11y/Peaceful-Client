@@ -228,7 +228,7 @@ final class Hud {
     private static int valueInk;
     private static boolean rainbow;
     private static void text(DrawContext ctx, String s, int x, int y, int color) {
-        int tone=rainbow && color!=0xFF101914 ? valueInk : color;
+        int tone=rainbow && color!=0xFF101914 && color!=0xFF0A0B0C ? valueInk : color;
         ctx.drawText(MinecraftClient.getInstance().textRenderer,labelFor(s).text(),x,y,tone,shadow);
     }
 
@@ -305,7 +305,7 @@ final class Hud {
             sw = Math.round(w * s); sh = Math.round(h * s);
             x = preview[0] - sw / 2; y = preview[1] - sh / 2;
         }
-        rainbow=Module.THEMES.active()&&Module.THEMES.get("cor").equals("rainbow");
+        rainbow=Theme.global();
         int color=valueInk=Theme.tint(0xFFFFFFFF);
         int bg = (m.number("bg") * 255 / 100) << 24 | 0x08090B;
         if(Module.DESIGN.active()){
@@ -330,7 +330,7 @@ final class Hud {
                 Media.left=x;Media.top=y;Media.scale=s;Media.drawn=System.nanoTime();
             }
             Ui.round(ctx,0,0,w,h,9,0xF8101416);
-            int green=0xFF1ED760;
+            int green=Theme.accent(0xFF1ED760);
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
             ctx.drawTexture(cover?Media.COVER:Media.EMPTY,7,7,52,52,0,0,64,64,64,64);
             text(ctx,clipSong(Media.title()),66,8,valueInk);

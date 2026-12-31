@@ -172,6 +172,7 @@ final class Arena {
         Fx.flat=false;Fx.sc=Fx.esp=Fx.al=1;Fx.glow=false;Fx.ox=Fx.oy=Fx.oz=0;
         double t=(now%3600000)/1000.,x=p.getX()-cam.x,y=p.getY()-cam.y,z=p.getZ()-cam.z;
         Fx.tr=.75;Fx.tg=.9;Fx.tb=1;
+        if(Theme.global())Fx.cor(0);
         if(SKY.active())for(int i=0;i<180;i++){
             double a=i*2.4,v=(i+.5)/180,r=72*Math.sqrt(1-v*v);
             Fx.dot(r*Math.cos(a),72*v,r*Math.sin(a),.08+.07*(i%3),1,.65+.3*Math.sin(t*2+i));
@@ -194,6 +195,7 @@ final class Arena {
         if(WEATHER.active()){
             String style=WEATHER.get("style");
             Fx.tr=1;Fx.tg=style.equals("Snow")?1:.52;Fx.tb=style.equals("Ember")?.12:.86;
+            if(Theme.global())Fx.cor(0);
             for(int i=0;i<120;i++){
                 double v=(i*1.731+t*1.4)%8;
                 Fx.dot(x+Math.sin(i*43)*8+Math.sin(t+i),y+(style.equals("Ember")?v:8-v)-2,z+Math.cos(i*12)*8,.024,1,.8);

@@ -8,7 +8,7 @@ final class Fx {
 static VertexConsumer buf; static Matrix4f mat; static double ox,oy,oz; static Vector3f right,up;
 static float mode=-2; static double tr=1,tg=1,tb=1;
 static double sc=1,esp=1,al=1; static boolean glow=true,flat;
-static void cor(double h){ if(mode==-2){tr=tg=tb=1;return;} int v=java.awt.Color.HSBtoRGB((float)(mode<0?h:mode),.75f,1); tr=(v>>16&255)/255.0; tg=(v>>8&255)/255.0; tb=(v&255)/255.0; }
+static void cor(double h){ boolean global=Theme.global(); if(!global&&mode==-2){tr=tg=tb=1;return;} int v=global?Theme.rgb():java.awt.Color.HSBtoRGB((float)(mode<0?h:mode),.75f,1); tr=(v>>16&255)/255.0; tg=(v>>8&255)/255.0; tb=(v&255)/255.0; }
 static void bola(double x,double y,double z,double s,double h){ cor(h); dot(x,y,z,s,1,1); dot(x-s*.25,y+s*.3,z,s*.3,2,.9); }
 static void play(String n,double t,double f){tr=tg=tb=1; switch(n){case "abismo" -> abismo(t,f);case "raio" -> raio(t,f);case "petalas" -> petalas(t,f);case "buraco" -> buraco(t,f);case "almas" -> almas(t,f);case "laminas" -> laminas(t,f);case "galaxia" -> galaxia(t,f);case "orbita" -> orbita(t,f);case "anel" -> anel(t,f);case "quadrado" -> quadrado(t,f);case "losango" -> losango(t,f);case "espiral" -> espiral(t,f);case "bolinha" -> bolinha(t,f);case "trio" -> trio(t,f);case "atomo" -> atomo(t,f);case "sobe" -> sobe(t,f);case "vagalumes" -> vagalumes(t,f);case "gelo" -> gelo(t,f);case "inferno" -> inferno(t,f);case "glitch" -> glitch(t,f);default -> {}}}
 static void finish(String style,double t,double fade){

@@ -146,7 +146,7 @@ public enum Module {
             if (m.isHud() && m!=BAG && m!=KEYS && m!=TARGET && m!=ARMOR && m!=ITEMS && m!=STREAKS && m!=KILLFEED && m!=HISTORY && m!=RECAP && m!=LASTDEATH && m!=COOLDOWN) m.opt("badge","Ícone",no);
             if (m.isHud()) { m.opt("bg", "Fundo", "50%", "75%", "25%", "0%"); m.opt("border", "Borda", no); m.opt("shadow", "Sombra do texto", yes); }
             if (m == TARGETRING) m.opt("estilo", "Estilo", "bolinha", "trio", "atomo", "sobe", "vagalumes", "orbita", "anel", "quadrado", "losango", "espiral");
-            if (m == THEMES) { m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); m.opt("inv", "Inventário", "suave", "escuro", "original", "azul", "roxo", "verde"); }
+            if (m == THEMES) { m.opt("globalRGB","RGB global",no); m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa", "minha"); m.axis("hue", "Minha cor", 0, 359, 210); m.axis("forca", "Força da cor", 20, 100, 65); m.opt("inv", "Inventário", "suave", "escuro", "original", "azul", "roxo", "verde"); }
             if (m == TARGETRING) m.opt("cor", "Cor", "rainbow", "branco", "vermelho", "laranja", "amarelo", "verde", "ciano", "azul", "roxo", "rosa");
             if (m == KILLFX) m.opt("estilo", "Estilo", "abismo", "raio", "petalas", "buraco", "almas", "laminas", "galaxia", "sortear", "gelo", "inferno", "glitch");
             if (m == KILLFX) { m.opt("tam", "Tamanho", "100%", "125%", "150%", "75%"); m.opt("dur", "Duração", "normal", "longa", "curta"); m.opt("players", "Só em jogadores", no); }
@@ -249,7 +249,10 @@ public enum Module {
                     m.opt("unit","Unidade","HP","Hearts");
                     m.axis("tam","Tamanho","%",60,220,110);
                     m.axis("duration","Duração"," ms",400,2000,900);
-                    m.axis("hue","Minha cor",0,359,8);
+                    m.axis("hue","Vida média",0,359,48);
+                    m.axis("healthy","Vida alta",0,359,103);
+                    m.axis("critical","Vida baixa",0,359,355);
+                    m.axis("heal","Cura",0,359,156);
                     m.opt("rainbow","Rainbow",no);
                 }
                 case MOTION -> m.opt("level","Intensidade","2","1","3");

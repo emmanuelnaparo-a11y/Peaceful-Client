@@ -18,9 +18,9 @@ final class Pulse {
     private static String notice = "";
     private record Wave(Vec3d pos,long at,boolean jump,int size) {}
     private static final List<Wave> waves = new ArrayList<>();
-    private record Mark(LivingEntity mob,float hp,long at) {}
-    private static final List<Mark> marks = new ArrayList<>();
-    private record NumberPop(Vec3d pos,long at,String text) {}
+    private static final java.util.Map<LivingEntity,Float> marks=new java.util.IdentityHashMap<>();
+    private record NumberPop(Vec3d pos,long at,String text,String tone,int lane) {}
+    private static int lane;
     private static final List<NumberPop> pops = new ArrayList<>();
     private static final int[] samples = new int[80];
     private static int head;
@@ -45,9 +45,7 @@ final class Pulse {
             waves.add(new Wave(new Vec3d(e.getX(), e.getY()+e.getHeight()*.55, e.getZ()),now,false,Module.HITSPARK.number("density")));
         }
         if(Module.DAMAGENUM.active() && !e.isInvisible()){
-            marks.removeIf(m->m.mob==e);
-            if(marks.size()>=8)marks.remove(0);
-            marks.add(new Mark(e,e.getHealth()+e.getAbsorptionAmount(),now));
+            marks.putIfAbsent(e,e.getHealth());
         }
     }
     static void tick(MinecraftClient mc){
@@ -72,31 +70,44 @@ final class Pulse {
         blur=level==0?0:level+(dy>dx?3:0);
         waves.removeIf(w->now-w.at>(w.jump?1050:420)||!(w.jump?Module.JUMPCIRCLE:Module.HITSPARK).active());
         pops.removeIf(n->now-n.at>Module.DAMAGENUM.number("duration")||!Module.DAMAGENUM.active());
-        for(int i=marks.size()-1;i>=0;i--){
-            Mark m=marks.get(i);
-            if(!Module.DAMAGENUM.active()||now-m.at>480||m.mob.isRemoved()||m.mob.isInvisible()){marks.remove(i);continue;}
-            float loss=m.hp-m.mob.getHealth()-m.mob.getAbsorptionAmount();
-            if(loss>.01f){
-                if(pops.size()>=8)pops.remove(0);
-                pops.add(new NumberPop(new Vec3d(m.mob.getX(),m.mob.getY()+m.mob.getHeight(),m.mob.getZ()),now,
-                    damageText(loss)));
-                marks.remove(i);
-            }
+        if(!Module.DAMAGENUM.active()){marks.clear();return;}
+        for(var other:mc.world.getPlayers()){
+            if(other!=p && !other.isInvisible() && !other.isSpectator() && p.squaredDistanceTo(other)<=576)
+                marks.putIfAbsent(other,other.getHealth());
         }
+        var it=marks.entrySet().iterator();
+        while(it.hasNext()){
+            var entry=it.next();
+            var mob=entry.getKey();
+            if(mob.isRemoved()||mob.isInvisible()||mob.isSpectator()||p.squaredDistanceTo(mob)>576){
+                it.remove();continue;
+            }
+            float hp=mob.getHealth(), delta=hp-entry.getValue();
+            if(Math.abs(delta)<.01f)continue;
+            entry.setValue(hp);
+            if(!p.canSee(mob))continue;
+            if(pops.size()>=16)pops.remove(0);
+            String tone=healthTone(delta,hp/Math.max(1,mob.getMaxHealth()));
+            pops.add(new NumberPop(new Vec3d(mob.getX(),mob.getY()+mob.getHeight(),mob.getZ()),
+                now,damageText(delta),tone,Math.floorMod(lane++,5)-2));
+        }
+    }
+    static String healthTone(float delta,float fraction){
+        return delta>0?"heal":fraction>.65f?"healthy":fraction>.25f?"hue":"critical";
     }
     static String damageText(float loss){
         var m=Module.DAMAGENUM;
-        float value=m.get("unit").equals("Hearts")?loss/2:loss;
+        float value=Math.abs(loss)/(m.get("unit").equals("Hearts")?2:1);
         boolean decimal=m.is("decimal");
-        if(value<(decimal?.05f:.5f))return decimal?"<0.1":"<1";
-        return String.format(java.util.Locale.ROOT,decimal?"%.1f":"%.0f",value);
+        String digits=value<(decimal?.05f:.5f)?(decimal?"<0.1":"<1"):
+            String.format(java.util.Locale.ROOT,decimal?"%.1f":"%.0f",value);
+        if(digits.endsWith(".0"))digits=digits.substring(0,digits.length()-2);
+        return (loss>0?"+":"-")+digits;
     }
-    static int damageRgb(){
+    static int damageRgb(String tone){
         var m=Module.DAMAGENUM;
-        return java.awt.Color.HSBtoRGB(m.is("rainbow")?System.currentTimeMillis()%3500/3500f:m.number("hue")/360f,.74f,1);
-    }
-    static int bit(char ch,int k){
-        return (ch=='<'?"001010100010001":DIGITS[ch=='.'?10:ch-'0']).charAt(k)-'0';
+        if(Theme.global())return 0xff000000|Theme.rgb();
+        return java.awt.Color.HSBtoRGB(m.is("rainbow")?System.currentTimeMillis()%3500/3500f:m.number(tone)/360f,.78f,1);
     }
     static double popScale(double t){
         var m=Module.DAMAGENUM;
@@ -107,7 +118,6 @@ final class Pulse {
         return (Module.SATURATION.active()?Module.SATURATION.number("n"):100)+(moving()?blur*400:0);
     }
     static boolean hasWorld(){return !waves.isEmpty()||!pops.isEmpty();}
-    private static final String[] DIGITS={"111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111","000000000000010"};
     static void drawWorld(Vec3d cam,long now){
         if(!hasWorld())return;
         Fx.flat=false; Fx.sc=Fx.esp=Fx.al=1; Fx.glow=false;
@@ -125,22 +135,13 @@ final class Pulse {
             Fx.ox=p.x;Fx.oy=p.y;Fx.oz=p.z;
             var mod=Module.DAMAGENUM;
             double t=Math.min(1,(now-n.at)/(double)mod.number("duration"));
-            double unit=.042*popScale(t);
-            int rgb=damageRgb();
+            double unit=.013*popScale(t);
+            int rgb=damageRgb(n.tone);
             Fx.tr=(rgb>>16&255)/255.;Fx.tg=(rgb>>8&255)/255.;Fx.tb=(rgb&255)/255.;
             boolean arc=mod.get("look").equals("Arc");
-            double drift=((n.at%17)-8)*.025+(arc?(.65*t*(n.at%2==0?1:-1)):0);
-            double rise=.16+(arc?2.4*t-2*t*t:.88*t);
-            Fx.oy+=rise;
-            for(int i=0;i<n.text.length();i++){
-                char ch=n.text.charAt(i);
-                for(int k=0;k<15;k++)if(bit(ch,k)==1){
-                    double x=drift+(4*i+k%3-2*n.text.length()+1)*unit;
-                    double y=(4-k/3)*unit;
-                    Fx.dot(x*Fx.right.x,y-unit*.22,x*Fx.right.z,unit*.59,0,.8*(1-t*t));
-                    Fx.dot(x*Fx.right.x,y,x*Fx.right.z,unit*.48,1,1-t*t);
-                }
-            }
+            double drift=n.lane*(.49+(arc?.27:.08)*t);
+            double rise=.12+.22*(n.lane&1)+(arc?2.4*t-2*t*t:.95*t*(2-t));
+            DamageFont.world(n.text,unit,drift,rise,1-t*t*t);
         }
         Fx.tr=Fx.tg=Fx.tb=1;
     }
@@ -155,6 +156,7 @@ final class Pulse {
             current=slot+(from-slot)*p*p*p;
             int x=mid-90+(int)Math.round(current*20);
             int rgb=java.awt.Color.HSBtoRGB(Module.SMOOTHSLOT.is("rainbow")?(now%5000L)/5000f:Module.SMOOTHSLOT.number("hue")/360f,.62f,1);
+            rgb=Theme.accent(rgb);
             switch(Module.SMOOTHSLOT.get("look")){
                 case "Frame" -> Ui.outline(ctx,x-1,h-22,22,22,4,rgb);
                 case "Glow" -> {Ui.round(ctx,x,h-21,20,20,4,(rgb&0xffffff)|0x44000000);Ui.round(ctx,x+3,h-3,14,2,1,rgb);}
@@ -165,7 +167,7 @@ final class Pulse {
             var title=Ui.text(Match.announcement);
             int w=mc.textRenderer.getWidth(title);
             Ui.round(ctx,mid-w/2-8,h/3-4,w+16,17,5,0xC0101015);
-            ctx.drawText(mc.textRenderer,title,mid-w/2,h/3,0xFFFFFFFF,true);
+            ctx.drawText(mc.textRenderer,title,mid-w/2,h/3,Theme.accent(0xFFFFFFFF),true);
         }
         if(Module.ISLAND.active() && now-noticeAt<Module.ISLAND.number("time")*1000L){
             long left=Module.ISLAND.number("time")*1000L-now+noticeAt;
@@ -187,9 +189,9 @@ final class Pulse {
             for(int i=0;i<samples.length;i++){
                 int ms=samples[(head+i)%samples.length];max=Math.max(ms,max);
                 int v=Math.min(18,Math.max(1,ms/2));
-                ctx.fill(x+4+i,y+33-v,x+5+i,y+33,ms>33?0xFFFF7777:tint);
+                ctx.fill(x+4+i,y+33-v,x+5+i,y+33,ms>33&&!Theme.global()?0xFFFF7777:tint);
             }
-            ctx.drawText(mc.textRenderer,Ui.text("Pico "+max+" ms"),x+5,y+4,0xFFF4F6F5,false);
+            ctx.drawText(mc.textRenderer,Ui.text("Pico "+max+" ms"),x+5,y+4,Theme.accent(0xFFF4F6F5),false);
         }else frame=0;
     }
 }

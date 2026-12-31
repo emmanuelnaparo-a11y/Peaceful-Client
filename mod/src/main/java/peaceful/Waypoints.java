@@ -63,7 +63,7 @@ final class Waypoints {
             Module o = Module.WAYPOINTS;
             if (!o.get("max").equals("sem limite") && dist > o.number("max")) continue;
             String tone = o.get("wtom");
-            int color = tone.equals("preto") ? 0xFF0A0B0C : tone.equals("cinza") ? 0xFFA8AAAE : 0xFFFFFFFF;
+            int color = Theme.global() ? 0xff000000|Theme.rgb() : tone.equals("preto") ? 0xFF0A0B0C : tone.equals("cinza") ? 0xFFA8AAAE : 0xFFFFFFFF;
             // texto preto precisa de fundo claro para continuar legível
             int back = !o.is("wfundo") ? 0 : tone.equals("preto") ? 0x80F4F6F5 : 0x8008090B;
             if (dist > 30) d = d.multiply(30 / dist);

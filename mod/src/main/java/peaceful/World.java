@@ -26,6 +26,7 @@ public final class World {
     private static int width, height;
 
     static int hitRgb(){
+        if(Theme.global())return Theme.rgb();
         if(HURTCOLOR.is("rainbow"))return java.awt.Color.HSBtoRGB(System.currentTimeMillis()%4000/4000f,.85f,1)&0xffffff;
         return switch(HURTCOLOR.get("tone")){
             case "RGB" -> HURTCOLOR.number("red")<<16 | HURTCOLOR.number("green")<<8 | HURTCOLOR.number("blue");
@@ -109,7 +110,8 @@ public final class World {
     private static float shade(String tone) { return tone.equals("cinza") ? .55f : tone.equals("preto") ? 0 : 1; }
 
     private static void fill(MatrixStack m, VertexConsumer buffer, Box b, float c, float alpha) {
-        WorldRenderer.renderFilledBox(m, buffer, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, c, c, c, alpha);
+        int rgb=Theme.global()?Theme.rgb():Math.round(c*255)*0x010101;
+        WorldRenderer.renderFilledBox(m, buffer, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, (rgb>>16&255)/255f, (rgb>>8&255)/255f, (rgb&255)/255f, alpha);
     }
 
     /** 12 arestas como barras finas, para a espessura funcionar em qualquer placa. */

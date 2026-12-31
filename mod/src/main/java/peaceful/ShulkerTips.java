@@ -22,7 +22,7 @@ final class ShulkerTips {
         Ui.outline(ctx,x,y,170,62,5,0xFFB895ED);
         for(int i=0;i<27;i++){
             int u=x+5+18*(i%9),v=y+5+18*(i/9);
-            ctx.fill(u,v,u+16,v+16,0x22FFFFFF);
+            ctx.fill(u,v,u+16,v+16,Theme.accent(0x22FFFFFF));
             if(i>=items.size()||items.get(i).isEmpty())continue;
             var item=items.get(i);
             ctx.drawItem(item,u,v);
@@ -31,7 +31,7 @@ final class ShulkerTips {
                 String count=String.valueOf(item.getCount());
                 ctx.getMatrices().push();
                 ctx.getMatrices().translate(0, 0, 500);
-                ctx.drawText(font,count,u+16-font.getWidth(count),v+9,0xFFFFFFFF,true);
+                ctx.drawText(font,count,u+16-font.getWidth(count),v+9,Theme.accent(0xFFFFFFFF),true);
                 ctx.getMatrices().pop();
             }
         }

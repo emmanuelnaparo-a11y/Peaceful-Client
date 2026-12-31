@@ -6,7 +6,7 @@ Use o Click GUI para ligar os módulos. Todos os 11 começam desligados. O Profi
 
 - **HUD** — Abates estima as mortes do último alvo atingido em até cinco segundos. A contagem é local e pode incluir abates de terceiros. Dynamic Island mostra avisos curtos ao alternar módulos e ao contar abates.
 - **Spotify HUD** — Usa a sessão de mídia do Windows por PowerShell, prioriza o Spotify e tenta outra sessão se necessário. Ative, inicie a reprodução e abra os ajustes do módulo para voltar, pausar ou avançar. A capa depende do aplicativo. Se o Windows bloquear a integração, a mídia pode ficar indisponível.
-- **PvP** — Hit Particles acompanha o ataque. Damage Numbers observa a queda de vida e absorção por até 480 ms. Servidores que escondem os valores ou outras fontes de dano podem afetar o resultado.
+- **PvP** — Hit Particles acompanha o ataque. Damage Numbers mostra perdas e recuperações de vida visíveis. Consulte o GUIA-ARENA.md para ajustar as cores.
 - **Visual** — Jump Circle marca o salto. Hotbar Animations move o indicador sob o slot selecionado. Motion Blur aplica desfoque direcional ao girar a câmera e pode reduzir FPS. A partir de 1.21.6, o shader arredonda a saturação para a dezena mais próxima.
 - **Cape Studio** — Escolha preta, branca ou personalizada. Na pasta aberta pelo módulo, coloque cape.png em 64 × 32 ou múltiplo proporcional até 1024 × 512 e recarregue. Confira em terceira pessoa com capas habilitadas. Só aparece localmente.
 - **Streamer Mode** — Oculta servidor, coordenadas, mídia e dados do menu de pausa do Peaceful. O nome do alvo é opcional. Não cobre chat, lista de jogadores, placar do servidor, outros mods ou gravações externas.

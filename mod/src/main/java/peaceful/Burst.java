@@ -18,15 +18,13 @@ final class Burst {
         if(m==Module.DAMAGENUM){
             int duration=m.number("duration");
             double t=(System.currentTimeMillis()%duration)/(double)duration;
-            int size=Math.max(1,(int)Math.round(3*Pulse.popScale(t)));
-            String sample=Pulse.damageText(7.5f);
-            boolean arc=m.get("look").equals("Arc");
-            int left=x-2*size*sample.length()+(arc?(int)(35*t):0);
-            int top=y-2*size+10-(int)(arc?90*t-75*t*t:24*t);
-            int rgb=Pulse.damageRgb()&0xffffff|(int)(255*(1-t*t))<<24;
-            for(int i=0;i<sample.length();i++)for(int k=0;k<15;k++)if(Pulse.bit(sample.charAt(i),k)==1){
-                int u=left+(4*i+k%3)*size,v=top+k/3*size;
-                ctx.fill(u,v,u+size,v+size,rgb);
+            int top=y+9-(int)(m.get("look").equals("Arc")?90*t-75*t*t:24*t);
+            double scale=Math.min(1.15,.67*Pulse.popScale(t));
+            String[] tones={"healthy","hue","critical","heal"};
+            float[] amounts={-2,-13.5f,-4,3};
+            for(int i=0;i<4;i++){
+                int rgb=Pulse.damageRgb(tones[i])&0xffffff|(int)(255*(1-t*t*t))<<24;
+                DamageFont.preview(ctx,Pulse.damageText(amounts[i]),x-105+i*70,top,scale,rgb);
             }
             return;
         }
@@ -46,7 +44,7 @@ final class Burst {
     static void marker(DrawContext ctx,int x,int y,double t){
         String style=Module.MARKER.get("shape");
         double size=Module.MARKER.number("size")*.01*(1+.32*exp(-8*t));
-        int color=((int)(255*(1-t*t))<<24)|0xffffff;
+        int color=Theme.accent(((int)(255*(1-t*t))<<24)|0xffffff);
         for(int i=0;i<80;i++){
             double a=i*PI/40,r=7,u=cos(a),v=sin(a);
             switch(style){
@@ -64,7 +62,7 @@ final class Burst {
         }
     }
     private static void tint(Module m,double h){
-        int c=m.is("rainbow")?java.awt.Color.HSBtoRGB((float)h,.78f,1):Theme.tint(0xffffffff);
+        int c=Theme.global()?Theme.rgb():m.is("rainbow")?java.awt.Color.HSBtoRGB((float)h,.78f,1):Theme.tint(0xffffffff);
         Fx.tr=(c>>16&255)/255.;Fx.tg=(c>>8&255)/255.;Fx.tb=(c&255)/255.;
     }
     static void sparks(double t,int count){

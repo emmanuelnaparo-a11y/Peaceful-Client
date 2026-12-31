@@ -140,12 +140,13 @@ public final class Visual {
         var m = CROSSHAIR;
         int len = m.number("len"), gap = m.number("gap"), t = m.number("thick"), h = t / 2;
         int color = switch (m.get("tone")) { case "cinza" -> 0xFF9A9A9A; case "preto" -> 0xFF000000; default -> 0xFFFFFFFF; };
+        color=Theme.accent(color);
         String shape = m.get("shape");
         if (shape.equals("desenho")) {
             int[] px = Arte.mira();
             int e = Math.max(1, len / 4);
             for (int i = 0; i < px.length; i++)
-                if ((px[i] >>> 24) != 0) ctx.fill(x + (i % 15 - 7) * e, y + (i / 15 - 7) * e, x + (i % 15 - 6) * e, y + (i / 15 - 6) * e, px[i]);
+                if ((px[i] >>> 24) != 0) ctx.fill(x + (i % 15 - 7) * e, y + (i / 15 - 7) * e, x + (i % 15 - 6) * e, y + (i / 15 - 6) * e, Theme.accent(px[i]));
             return;
         }
         if (shape.equals("bolinha")) ball(ctx, x, y, len, color);

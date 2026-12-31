@@ -60,7 +60,7 @@ public final class Inventario {
             }finally{reader.dispose();}
         }
     }
-    static int edge(){return java.awt.Color.HSBtoRGB(Module.INVPHOTO.number("hue")/360f,.65f,1);}
+    static int edge(){if(Theme.global())return 0xff000000|Theme.rgb();return java.awt.Color.HSBtoRGB(Module.INVPHOTO.number("hue")/360f,.65f,1);}
     // Coordinates are in the vanilla 256 x 256 inventory sheet, even for HD packs.
     private static int cell(int u,int v,int x,int y,int nx,int ny){
         u-=x;v-=y;
@@ -92,13 +92,13 @@ public final class Inventario {
         long time=System.currentTimeMillis()/50;
         if(time==tick)return;
         tick=time;
-        int hue=mod.is("rainbow")?(int)(time*3%360):mod.number("hue");
+        int hue=Theme.global()?(int)(System.currentTimeMillis()%4000*360/4000):mod.is("rainbow")?(int)(time*3%360):mod.number("hue");
         int speed=mod.number("speed")-100;
         String key=enabled?hue+":"+speed+":"+mod.number("power"):"";
         boolean reset=!key.equals(glintKey);
         if(!reset&&speed==0)return;
         glintKey=key;
-        int tint=java.awt.Color.HSBtoRGB(hue/360f,.85f,1);
+        int tint=Theme.accent(java.awt.Color.HSBtoRGB(hue/360f,.85f,1));
         for(String name:new String[]{"enchanted_glint_item","enchanted_glint_entity","enchanted_glint_armor","enchanted_item_glint"}){
             var id=Identifier.of("minecraft","textures/misc/"+name+".png");
             try{
