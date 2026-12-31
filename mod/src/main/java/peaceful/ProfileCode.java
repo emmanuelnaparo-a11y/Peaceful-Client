@@ -50,10 +50,10 @@ final class ProfileCode {
     }
 
     private static boolean checkMove(String line) {
-        float[] keep = new float[Movable.values().length * 2];
-        for (Movable m : Movable.values()) { keep[m.ordinal() * 2] = m.dx; keep[m.ordinal() * 2 + 1] = m.dy; }
+        float[] keep = new float[Movable.values().length * 3];
+        for (Movable m : Movable.values()) { keep[m.ordinal() * 3] = m.dx; keep[m.ordinal() * 3 + 1] = m.dy; keep[m.ordinal()*3+2]=m.scale; }
         boolean good = Movable.load(line);
-        for (Movable m : Movable.values()) { m.dx = keep[m.ordinal() * 2]; m.dy = keep[m.ordinal() * 2 + 1]; }
+        for (Movable m : Movable.values()) { m.dx = keep[m.ordinal() * 3]; m.dy = keep[m.ordinal() * 3 + 1]; m.scale=(int)keep[m.ordinal()*3+2]; }
         return good;
     }
 

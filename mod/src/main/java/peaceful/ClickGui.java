@@ -270,6 +270,7 @@ public class ClickGui extends Screen {
         if (m.isHud()) {
             out.add(new String[]{"#", "APARÊNCIA"});
             out.add(new String[]{"size", "Tamanho"});
+            out.add(new String[]{"act_resizehud","Ajustar no editor de HUD"});
         }
         List<String> look = List.of("press", "wtam", "wtom", "wfundo", "bg", "color", "border", "shadow", "label", "badge");
         m.options.values().stream().filter(o -> look.contains(o.key())).forEach(o -> out.add(new String[]{o.key(), o.label()}));
@@ -706,6 +707,7 @@ public class ClickGui extends Screen {
                 if(!Module.MEDIA.active()||Pulse.streamer())say("Mídia indisponível");
                 else Media.action(id.equals("act_prev")?1:id.equals("act_play")?2:3);
             }
+            else if (id.equals("act_resizehud")) client.setScreen(new HudEditor(picked));
             else if (id.equals("act_chest")) Inventario.openChest();
             else if (id.equals("act_folder")) OwnSound.openFolder();
             else for (int[] c : chips(picked, id, x + 12 + w - 24 - 6))

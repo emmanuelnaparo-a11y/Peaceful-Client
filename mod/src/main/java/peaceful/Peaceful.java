@@ -116,7 +116,7 @@ public class Peaceful implements ClientModInitializer {
             m.values.forEach((k, v) -> b.append(' ').append(k).append('=').append(v));
             lines.add(b.toString());
         }
-        for (Movable m : Movable.values()) if (m.dx != 0 || m.dy != 0) lines.add(m.line());
+        for (Movable m : Movable.values()) if (m.dx != 0 || m.dy != 0 || m.scale != 100) lines.add(m.line());
         return lines;
     }
 

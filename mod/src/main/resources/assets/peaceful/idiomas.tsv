@@ -396,7 +396,7 @@ Pico 	Peak 	Pico
 Abates  ·  	Kills  ·  	Abates  ·  
 Controles do jogo	Game controls	Controles do jogo
 ! também em: 	! also bound to: 	! também em: 
-Barra de chefe	Boss bar	Barra de chefe
+Barra de chefe	Boss bar	Barra de jefe
 Sem mídia	No media	Sem mídia
 Pasta indisponível	Folder unavailable	Pasta indisponível
 Restaurar	Restore	Restaurar
@@ -589,5 +589,9 @@ Contorno dos itens nas mãos	Outline held items	Contorno de objetos en mano
 Conteúdo da shulker ao apontar	Preview shulker contents on hover	Ver contenido de la shulker
 Só encantados	Enchanted only	Solo encantados
 Abates confirmados nesta sessão	Confirmed kills this session	Bajas confirmadas en esta sesión
+Ajustar no editor de HUD	Resize in HUD editor	Ajustar en el editor de HUD
+Arraste a bolinha para redimensionar • Ctrl+Z desfaz	Drag the dot to resize • Ctrl+Z to undo	Arrastra el punto para cambiar el tamaño • Ctrl+Z para deshacer
 Cor do rótulo	Label colour	Color de etiqueta
 Cor do valor	Value colour	Color del valor
+Placar	Scoreboard	Marcador
+Efeitos	Effects	Efectos

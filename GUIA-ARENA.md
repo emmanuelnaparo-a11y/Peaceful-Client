@@ -1,5 +1,10 @@
 # Peaceful • Combate e inventário
 
+## Edit HUD
+Arraste a bolinha branca do canto para ajustar cada HUD de 50% a 200%. Durante o arraste, a bolinha muda de cor e mostra a porcentagem. Para mover, arraste o corpo do HUD. Ctrl+Z desfaz o último ajuste e Concluir salva. Placar, barra de chefe e efeitos também têm controle de tamanho.
+
+Para ajustar um módulo desligado, abra as configurações dele e escolha **Ajustar no editor de HUD**. Ele fica visível para edição sem ser ativado. Ao ligá-lo mais tarde, o tamanho escolhido já estará salvo.
+
 ## Visual
 **Outline NStuff** segue a silhueta em primeira pessoa, inclusive em itens 3D. A cor pode ser RGB ou Rainbow. Deixe Só encantados desligado para todos os itens. O efeito usa a profundidade das mãos em conjunto. Se uma das mãos estiver encantada, a outra também pode receber a borda. Partes do braço também podem entrar na silhueta. Shaders que alteram a profundidade podem interferir.
 
