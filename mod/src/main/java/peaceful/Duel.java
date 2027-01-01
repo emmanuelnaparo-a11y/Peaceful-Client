@@ -35,7 +35,9 @@ public final class Duel {
 
     public static void damage(Entity victim, Entity source) {
         var mc = MinecraftClient.getInstance();
-        if (!ready(mc) || victim == source || source == null || victim == null) return;
+        if (!ready(mc) || victim == null) return;
+        if (victim != self && source != self && victim instanceof AbstractClientPlayerEntity v) Match.stolen(v);
+        if (victim == source || source == null) return;
         Entity other = victim == self ? source : source == self ? victim : null;
         if (other instanceof AbstractClientPlayerEntity p && p.isAlive() && !p.isSpectator()
                 && !p.getUuid().equals(mc.player.getUuid())) {
@@ -67,6 +69,7 @@ public final class Duel {
             damage(e, MinecraftClient.getInstance().player);
             pending = null;
         }
+        else if (e instanceof AbstractClientPlayerEntity v) Match.stolen(v);
     }
 
     static void tick(MinecraftClient mc) {

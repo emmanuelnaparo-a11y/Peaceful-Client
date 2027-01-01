@@ -29,6 +29,7 @@
    "!teste_diagnostico.js",
    "*.json",
    "src/**/*",
+   "NOVIDADES.md",
    "peaceful*.jar",
    "!teste98.js",
    "!teste_*.js",

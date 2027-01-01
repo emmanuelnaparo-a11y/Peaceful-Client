@@ -158,7 +158,8 @@ final class Hud {
                                 e.getEffectType().value().getName().getString() + " " + (e.getAmplifier() + 1) + "  "
                                         + (e.isInfinite() ? "∞" : String.format("%d:%02d", s / 60, s % 60))));
                     });
-            case SPRINT, SNEAK -> { if (m.is("ind")) out.add(row(Lang.t(m.title))); }
+            case SPRINT -> { if (m.is("aviso")) out.add(row(SprintTextScreen.label())); }
+            case SNEAK -> { if (m.is("ind")) out.add(row(Lang.t(m.title))); }
             case TSPRINT -> { if (m.is("ind") && p != null && (mc.options.sprintKey.isPressed() || p.isSprinting())) out.add(row(Lang.t("Correndo (alternado)"))); }
             case TSNEAK -> { if (m.is("ind") && p != null && (mc.options.sneakKey.isPressed() || p.isSneaking())) out.add(row(Lang.t("Agachado (alternado)"))); }
             default -> {}
@@ -184,21 +185,22 @@ final class Hud {
     private record Label(Text text, int width) {}
     private static final java.util.Map<String,Label> LABELS = new java.util.HashMap<>();
     private static long renewLabels;
-    private static Style lastFont;
+    private static int sharp; // >0 enquanto desenha o texto do player
     private static Label labelFor(String s) {
         long now = System.nanoTime();
         Style selected=Arena.font(FONT);
-        if (lastFont!=selected || renewLabels == 0 || now - renewLabels >= 0) {
-            lastFont=selected;
+        if(sharp>0 && selected==FONT) selected=Style.EMPTY.withFont(Identifier.of("peaceful","hud_"+sharp));
+        if (renewLabels == 0 || now - renewLabels >= 0) {
             LABELS.clear();
             renewLabels = now + 1000000000L;
         }
-        Label hit = LABELS.get(s);
+        String key = selected.hashCode()+":"+s;
+        Label hit = LABELS.get(key);
         if (hit != null) return hit;
         Text t = Text.literal(s).setStyle(selected);
         Label value = new Label(t, MinecraftClient.getInstance().textRenderer.getWidth(t));
         if (LABELS.size() >= 256) LABELS.clear();
-        LABELS.put(s, value);
+        LABELS.put(key, value);
         return value;
     }
     private static String clipSong(String s){
@@ -297,14 +299,18 @@ final class Hud {
         if (badge) w += 16;
         if (capsule) h = Math.max(h, 15);
         float s = m.scale / 100f;
+        double gui = mc.getWindow().getScaleFactor();
+        if(m==Module.MEDIA) s = Sharp.snap(s, gui);
         int sw = Math.round(w * s), sh = Math.round(h * s);
         int x = 4 + Math.round(m.px * (ctx.getScaledWindowWidth() - 8 - sw));
         int y = 4 + Math.round(m.py * (ctx.getScaledWindowHeight() - 8 - sh));
         if (preview != null) {
             s = Math.min(s, Math.min(260f/Math.max(1,w),preview[2] / (float) h));
             sw = Math.round(w * s); sh = Math.round(h * s);
+            if(m==Module.MEDIA){s=Sharp.snap(s,gui);sw=Math.round(w*s);sh=Math.round(h*s);}
             x = preview[0] - sw / 2; y = preview[1] - sh / 2;
         }
+        float pixels=(float)(s*gui); // pixels reais por unidade do HUD, antes da animação
         rainbow=Theme.global();
         int color=valueInk=Theme.tint(0xFFFFFFFF);
         int bg = (m.number("bg") * 255 / 100) << 24 | 0x08090B;
@@ -332,9 +338,14 @@ final class Hud {
             Ui.round(ctx,0,0,w,h,9,0xF8101416);
             int green=Theme.accent(0xFF1ED760);
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-            ctx.drawTexture(cover?Media.COVER:Media.EMPTY,7,7,52,52,0,0,64,64,64,64);
+            int side=Math.max(1,Math.round(52*pixels));
+            var art=cover?Media.coverAt(side):null;
+            if(art!=null)ctx.drawTexture(art,7,7,52,52,0,0,side,side,side,side);
+            else ctx.drawTexture(Media.EMPTY,7,7,52,52,0,0,64,64,64,64);
+            sharp=Sharp.quarters(pixels);
             text(ctx,clipSong(Media.title()),66,8,valueInk);
             text(ctx,m.is("artist")?clipSong(Media.subtitle()):"Spotify",66,20,0xFFBCC5C2);
+            sharp=0;
             int progress=(int)(132*Media.fraction());
             ctx.fill(66,32,198,34,0xFF41494B);
             if(progress>0)ctx.fill(66,32,66+progress,34,green);

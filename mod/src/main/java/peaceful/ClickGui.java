@@ -299,6 +299,7 @@ public class ClickGui extends Screen {
         if(m==Module.BENCH)out.add(new String[]{"act_bench","Iniciar teste"});
         if(m==Module.KILLCOUNT)out.add(new String[]{"act_clearcount","Zerar abates"});
         if (m == Module.KILLSOUND) out.add(new String[]{"act_killhear", "Ouvir"});
+        if (m == Module.SPRINT) out.add(new String[]{"act_sprinttext", "Mudar o texto do aviso"});
         if (m == Module.CROSSHAIR) out.add(new String[]{"act_draw", "Desenhar minha mira"});
         out.add(new String[]{"reset", "Restaurar padrão"});
         return out;
@@ -698,6 +699,7 @@ public class ClickGui extends Screen {
             else if(id.equals("act_bench")){picked.on=true;Benchmark.start();close();}
             else if (id.equals("act_test")) { Combat.test(client); close(); }
             else if (id.equals("act_killhear")) Combat.sound(Module.KILLSOUND, "som");
+            else if (id.equals("act_sprinttext")) client.setScreen(new SprintTextScreen(new ClickGui()));
             else if (id.equals("act_draw")) client.setScreen(new EditorScreen(new ClickGui(), 0));
             else if (id.equals("act_hear")) Combat.sound("som");
             else if (id.equals("act_hearcrit")) Combat.sound("crit");

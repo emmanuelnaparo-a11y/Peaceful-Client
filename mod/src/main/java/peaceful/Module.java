@@ -186,7 +186,8 @@ public enum Module {
                 case FREELOOK -> { m.opt("sens", "Sensibilidade", "100%", "150%", "50%"); m.opt("invert", "Inverter", no); }
                 case WAYPOINTS -> { m.opt("max", "Distância máxima", "sem limite", "100 m", "500 m", "2000 m"); m.opt("meters", "Mostrar metros", yes);
                     m.opt("wtam", "Tamanho", "100%", "150%", "75%"); m.opt("wtom", "Tom", "branco", "cinza", "preto"); m.opt("wfundo", "Fundo", yes); }
-                case SPRINT, SNEAK -> m.opt("ind", "Indicador", no);
+                case SPRINT -> m.opt("aviso", "Indicador", yes);
+                case SNEAK -> m.opt("ind", "Indicador", no);
                 case TSNEAK, TSPRINT -> m.opt("ind", "Indicador", yes);
                 case ZOOM -> { m.opt("level", "Nível", "4x", "6x", "8x", "2x"); m.opt("smooth", "Suave", yes); m.opt("slow", "Mira lenta", yes); }
                 case BRIGHT -> m.opt("power", "Intensidade", "máxima", "média");
