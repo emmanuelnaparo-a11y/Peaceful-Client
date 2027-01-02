@@ -1,0 +1,6 @@
+Peaceful 13d.109 • Patch do launcher
+Mescle o conteúdo de launcher/ na raiz da sua fonte original, junto de main.js e package.json, mantendo os demais arquivos. O patch é cumulativo. Se já instalou a 13d.108, pode apagar catalog107.js da raiz. Ele deixou de ser usado. Não substitua mod/. Para esta mudança não é necessário atualizar o servidor. Compile pelo GitHub Actions como de costume.
+
+Menu com Início, Instâncias, Modrinth e Ajustes. Para arquivos externos use Instâncias → Mods → Adicionar .jar. Preserve adm-zip e semver nas dependências e os arquivos Studio da sua fonte original.
+
+A prévia foi renderizada no Chromium com dados de exemplo. Foram verificadas as quatro abas, a pesquisa simulada, navegação e leitura de JAR local. Sem compilação ou execução do Minecraft.
