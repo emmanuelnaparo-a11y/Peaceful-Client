@@ -18,7 +18,7 @@ const state=()=>({name:session?.name||null,instances:list(),versions:VERSIONS,ma
 const photo=f=>typeof f=='string'&&f.length<300000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)?f:'';
 const emit=m=>win&&!win.isDestroyed()&&win.webContents.send('ev',m);
 // sem conta Microsoft nada funciona, nem que a tela peça
-const LIVRE=['state','login','logout','perfil','abrirLogin'];
+const LIVRE=['state','login','logout','perfil','abrirLogin','novidades'];
 const rota=(canal,fn)=>ipcMain.handle(canal,(...a)=>session||LIVRE.includes(canal)?fn(...a):null);
 let pagina='';
 rota('state',async()=>{if(!session)try{session=await auth.restore();guardar()}catch(e){return{...state(),error:'Não consegui entrar com a conta salva: '+e.message}}return state()});
