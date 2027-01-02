@@ -186,6 +186,7 @@ body:is([data-tema=aurora],[data-tema=brasa],[data-tema=noite]) #bg:after{conten
 <button id="acc" class="in" style="--d:.5s">Entrar com Microsoft</button>
 <section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><button id="importCode" class="btn">Import Profile</button><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
 <dialog id="dlg"><h2 id="dt"></h2><label class="foto" id="prev" title="Escolher foto"></label><input type="file" id="file" accept="image/*" hidden><input id="nm" placeholder="Nome da instância" maxlength="32"><select id="ver"></select><select id="ram"></select><div id="manut"><button class="btn" id="shareCode">Copy Profile Code</button><button class="btn" id="rep">Reparar instância</button><button class="btn" id="ver1">Diagnóstico</button><button class="btn" id="vlog">Ver registro</button><button class="btn" id="dup">Duplicar</button><button class="btn" id="bkp">Fazer backup</button><button class="btn" id="rst">Restaurar backup</button><button class="btn" id="imp">Importar pasta</button><button class="btn" id="pexp">JSON ↑</button><button class="btn" id="pimp">JSON ↓</button></div><div id="diag" style="max-height:170px;overflow:auto"></div><div class="acts"><button class="btn" id="nofoto">Tirar foto</button><button class="btn" id="fechar">Cancelar</button><button class="btn" id="add">Salvar</button></div></dialog>
+<dialog id="dnov"><h2>NOVIDADES</h2><div class="lista" style="display:grid;gap:8px;margin:14px 0;max-height:58vh;overflow:auto"></div><form method="dialog"><button class="btn">Fechar</button></form></dialog>
 <dialog id="painel98"><h2></h2><article></article><form method="dialog"><button class="btn">Fechar</button></form></dialog>
 <dialog id="dlog"><h2>REGISTRO</h2><pre></pre><div class="acts"><button class="btn" id="lcopy">Copiar</button><button class="btn" id="lfechar">Fechar</button></div></dialog>
 <dialog id="dmods"><h2>MODS</h2><div id="mods"></div><div class="acts"><button class="btn" id="fmods">Fechar</button></div></dialog>
@@ -462,4 +463,26 @@ requestAnimationFrame(loop)})(0);
 if(api)conferir();else porta('entrar');
 </script>
 <dialog id="profileDialog"></dialog>
-<script src="shareUI.js"></script></html>
+<script src="shareUI.js"></script>
+<script>
+// Novidades: abre sozinho uma vez por versão e fica disponível em Ajustes
+(async()=>{
+  const n=await window.peace?.novidades?.();if(!n?.texto)return;
+  const d=document.querySelector('#dnov');
+  d.querySelector('h2').textContent='✨ NOVIDADES · '+n.versao;
+  d.style.cssText='width:min(520px,92vw);max-height:90vh;background:linear-gradient(160deg,#111720,#08090c);color:#fff';
+  const cores=['#57e389','#ff7b72','#8fe9ff','#ffd866','#c9a0ff','#ffa657'];
+  d.querySelector('.lista').replaceChildren(...[...n.texto.matchAll(/^- (\S+) \*\*(.+?)\*\* — (.+?)\r?$/gm)].map((m,i)=>{
+    const c=document.createElement('div'),e=document.createElement('span'),t=document.createElement('div'),a=document.createElement('b'),s=document.createElement('small');
+    c.style.cssText='display:flex;gap:14px;align-items:center;padding:8px 14px;border-radius:14px;background:#ffffff0d;border-left:3px solid '+cores[i%6];
+    e.style.fontSize='22px';s.style.cssText='display:block;opacity:.7';
+    e.textContent=m[1];a.textContent=m[2];s.textContent=m[3];t.append(a,s);c.append(e,t);return c}));
+  const b=document.createElement('button');b.className='btn';b.textContent='Novidades';b.onclick=()=>d.showModal();
+  document.querySelector('#cfg>div').append(b);
+  let visto;try{visto=localStorage.getItem('novidades2')}catch{}
+  if(visto!==n.versao)setTimeout(()=>{
+    if(document.querySelector('dialog[open]'))return;
+    d.showModal();try{localStorage.setItem('novidades2',n.versao)}catch{}
+  },6000);
+})();
+</script></html>

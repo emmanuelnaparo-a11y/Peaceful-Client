@@ -84,4 +84,4 @@ jobs:
           $v="0.3.$env:GITHUB_RUN_NUMBER"
           node delta.js "dist/PeacefulClient-Instalador-$v.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Falha no mapa incremental' }
-          gh release create "v$v" "dist/PeacefulClient-Instalador-$v.exe" "dist/PeacefulClient-Instalador-$v.exe.delta.json" --title "Peaceful Client $v" --notes "Atualização automática" --target $env:GITHUB_SHA --latest
+          gh release create "v$v" "dist/PeacefulClient-Instalador-$v.exe" "dist/PeacefulClient-Instalador-$v.exe.delta.json" --title "Peaceful Client $v" --notes-file NOVIDADES.md --target $env:GITHUB_SHA --latest

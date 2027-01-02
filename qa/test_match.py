@@ -37,13 +37,18 @@ with tempfile.TemporaryDirectory() as tmp:
  public class Events{
  public static void main(String[] args){
  PlayerEntity a=new PlayerEntity("Beta"),b=new PlayerEntity("Gamma");
- Match.attack(a);Match.damage(a,true);Combat.deathNotice(a);
+ Match.attack(a);Match.damage(a,true);Match.stolen(a);Combat.deathNotice(a);
  assert Match.kills==0;
  Match.message("Delta matou Beta");assert Match.kills==0;
  Match.attack(b);Combat.deathNotice(b);assert Match.kills==0;
  Match.message("Gamma was slain by Alpha");assert Match.kills==1;
  Match.message("Alpha matou Gamma");assert Match.kills==1;
- System.out.println("OK assist, delayed confirmation, duplicate");
+ PlayerEntity c=new PlayerEntity("Epsilon");
+ Match.attack(c);Match.damage(c,true);Combat.deathNotice(c);assert Match.kills==2;
+ Match.message("Epsilon was slain by Alpha");assert Match.kills==2;
+ PlayerEntity d=new PlayerEntity("Zeta");
+ Match.attack(d);Match.damage(d,true);Match.stolen(d);Match.damage(d,true);Combat.deathNotice(d);assert Match.kills==3;
+ System.out.println("OK last hit, assist, delayed confirmation, duplicate");
  }
  }"""}
  paths=[]

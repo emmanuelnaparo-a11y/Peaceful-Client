@@ -158,6 +158,7 @@ rota('fix',(_,id)=>copia(id,(i,root)=>diag.reparar(__dirname,root,alvo(i),pct=>e
 rota('verify',(_,id)=>copia(id,async(i,root)=>{
   const r=await verificar(root,i.version,pct=>emit({verificando:pct}));
   return r.defeito?`${r.defeito} com defeito apagado(s). Serão baixados de novo ao jogar.`:`Tudo certo: ${r.conferidos} arquivos conferidos.`}));
+rota('novidades',()=>({versao:app.getVersion(),texto:fs.readFileSync(path.join(__dirname,'NOVIDADES.md'),'utf8')}));
 rota('atualizacao',async()=>{try{return await atualizar()}catch(e){return{error:'Não consegui procurar: '+e.message}}});
 let atualizando=false;
 rota('baixar',async()=>{

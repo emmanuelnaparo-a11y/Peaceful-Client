@@ -102,6 +102,8 @@ public enum Module {
     CINEMA("Kill Cinematic", "Visual", "Barras de cinema após abate", false, 0f, 0.326f),
     TRAIL("Sword Trails", "Visual", "Rastro ao atacar com espada", false, 1f, 0.374f),
     SKY("Custom Sky", "Visual", "Estrelas ao redor do jogador", false, 0.5f, 0.422f),
+    HALO("Auréola Neon", "Visual", "Anel de luz sobre a cabeça", false, 0, 0),
+    CRYSTALWINGS("Asas de Cristal", "Visual", "Asas de luz que batem nas costas", false, 0, 0),
     AURA("Aura", "Visual", "Partículas ao redor do corpo", false, 0.5f, 0.47f),
     STEPS("Footsteps", "Visual", "Rastros ao caminhar", false, 0f, 0.518f),
     WEATHER("Custom Weather", "Visual", "Neve ou pétalas locais", false, 0.5f, 0.566f),
@@ -186,7 +188,8 @@ public enum Module {
                 case FREELOOK -> { m.opt("sens", "Sensibilidade", "100%", "150%", "50%"); m.opt("invert", "Inverter", no); }
                 case WAYPOINTS -> { m.opt("max", "Distância máxima", "sem limite", "100 m", "500 m", "2000 m"); m.opt("meters", "Mostrar metros", yes);
                     m.opt("wtam", "Tamanho", "100%", "150%", "75%"); m.opt("wtom", "Tom", "branco", "cinza", "preto"); m.opt("wfundo", "Fundo", yes); }
-                case SPRINT, SNEAK -> m.opt("ind", "Indicador", no);
+                case SPRINT -> m.opt("aviso", "Indicador", yes);
+                case SNEAK -> m.opt("ind", "Indicador", no);
                 case TSNEAK, TSPRINT -> m.opt("ind", "Indicador", yes);
                 case ZOOM -> { m.opt("level", "Nível", "4x", "6x", "8x", "2x"); m.opt("smooth", "Suave", yes); m.opt("slow", "Mira lenta", yes); }
                 case BRIGHT -> m.opt("power", "Intensidade", "máxima", "média");
@@ -314,7 +317,7 @@ public enum Module {
         return switch(this) {
             case RIVAL, REVENGE, VICTORY, MILESTONE, CINEMA, HANDGLOW, ISLAND, WATERMARK, HISTORY,
                  RECAP, COMBOTIME, LASTDEATH, TAG, ANNOUNCE, FOCUS, DIRECTION, STREAMER,
-                 TRAIL, SKY, AURA, STEPS, LIFE, CAPESTUDIO -> true;
+                 TRAIL, SKY, AURA, HALO, CRYSTALWINGS, STEPS, LIFE, CAPESTUDIO -> true;
             default -> false;
         };
     }

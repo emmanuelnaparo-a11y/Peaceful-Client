@@ -165,7 +165,7 @@ final class Arena {
             }
         }
     }
-    static boolean effects(){return SKY.active()||WEATHER.active()||AURA.active()||STEPS.active()||(TRAIL.active()&&System.currentTimeMillis()-trail<340);}
+    static boolean effects(){return SKY.active()||WEATHER.active()||AURA.active()||HALO.active()||CRYSTALWINGS.active()||STEPS.active()||(TRAIL.active()&&System.currentTimeMillis()-trail<340);}
     static void world(Vec3d cam,long now){
         if(!effects())return;
         var p=MinecraftClient.getInstance().player;if(p==null)return;
@@ -180,6 +180,23 @@ final class Arena {
         if(AURA.active())for(int i=0;i<32;i++){
             double a=i*2.4+t*1.8;
             Fx.dot(x+.76*Math.cos(a),y+.1+(i*.31+t*.4)%1.85,z+.76*Math.sin(a),.025,1,.7);
+        }
+        boolean fora=!MinecraftClient.getInstance().options.getPerspective().isFirstPerson();
+        if(fora && HALO.active()){
+            double hy=y+(p.isSneaking()?1.85:2.15)+.03*Math.sin(t*2);
+            for(int i=0;i<64;i++){
+                double a=i*Math.PI/32+t;
+                Fx.dot(x+.34*Math.cos(a),hy,z+.34*Math.sin(a),.022,1,.75+.25*Math.sin(a*3-t*4));
+            }
+        }
+        if(fora && CRYSTALWINGS.active()){
+            double yaw=Math.toRadians(p.bodyYaw),fx=-Math.sin(yaw),fz=Math.cos(yaw),rx=Math.cos(yaw),rz=Math.sin(yaw);
+            double flap=.18+.14*Math.sin(t*3),base=y+(p.isSneaking()?1.05:1.3);
+            for(int side=-1;side<=1;side+=2)for(int f=0;f<5;f++)for(int i=1;i<=14;i++){
+                double d=i/14.,out=.1+d*(1-f*.11),back=.18+out*flap;
+                double up=base+.55*Math.sin(d*2.2)-f*.17*d-.04*f;
+                Fx.dot(x+side*rx*out-fx*back,up,z+side*rz*out-fz*back,.024,1,1-d*.45);
+            }
         }
         if(STEPS.active())for(var s:steps){
             var d=s.pos.subtract(cam);double f=1-(now-s.time)/1250.;

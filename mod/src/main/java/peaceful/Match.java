@@ -11,9 +11,10 @@ public final class Match {
     private static final class Entry {
         long attacked, confirmed, credited;
         boolean rejected;
+        boolean mine; // o último golpe confirmado foi seu
     }
     private static final Map<LivingEntity,Entry> targets=new LinkedHashMap<>();
-    private static final Pattern FEED=Pattern.compile("(?iu)(?:^|[|:»>]\\s*|\\]\\s*)([a-z0-9_]{1,16})\\s+(?:(killed|slew|eliminated|matou|eliminou|abateu|mató a|eliminó a|⚔|➜|→)|(?:was slain by|was killed by|was shot by|was eliminated by|foi mort[oa] por|foi eliminad[oa] por|foi abatido por|fue asesinado por))\\s+([a-z0-9_]{1,16})(?![a-z0-9_])");
+    private static final Pattern FEED=Pattern.compile("(?iu)(?:^|[|:»>]\\s*|\\]\\s*)([a-z0-9_]{1,16})\\s+(?:(killed|slew|eliminated|matou|eliminou|abateu|mató a|eliminó a|⚔|➜|→)|(?:was (?:slain|killed|shot|eliminated|knocked into the void|thrown into the void) by|foi (?:mort[oa]|eliminad[oa]|abatid[oa]|assassinad[oa]|jogad[oa] no void) (?:por|pelo|pela)|fue (?:asesinad[oa]|eliminad[oa]) por))\\s+([a-z0-9_]{1,16})(?![a-z0-9_])");
     static int kills,deaths,best,attempts,hits;
     static long tag,announced;
     static String announcement="";
@@ -45,15 +46,20 @@ public final class Match {
         if(!outgoing)return;
         Entry x=targets.computeIfAbsent(other,k->new Entry());
         if(x.attacked>x.confirmed && now-x.attacked<1000)hits++;
-        x.confirmed=now;
+        x.confirmed=now;x.mine=true;
+    }
+    /** Outra pessoa acertou depois de você: se morrer agora, foi assistência. */
+    static void stolen(LivingEntity e){
+        Entry x=targets.get(e);
+        if(x!=null)x.mine=false;
     }
     static boolean credit(LivingEntity e,boolean server){
         Entry x=targets.get(e);
         if(x==null||x.credited!=0||x.rejected)return false;
         long now=System.currentTimeMillis();
         if(server && now-Math.max(x.confirmed,x.attacked)>12000)return false;
-        if(!server && (now-Math.max(x.confirmed,x.attacked)>5000 ||
-            e instanceof PlayerEntity))return false;
+        if(!server && now-Math.max(x.confirmed,x.attacked)>5000)return false;
+        if(!server && e instanceof PlayerEntity && !(x.mine && now-x.confirmed<=5000))return false;
         x.credited=now;
         return true;
     }

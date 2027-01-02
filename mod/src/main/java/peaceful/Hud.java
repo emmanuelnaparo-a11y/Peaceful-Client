@@ -158,7 +158,8 @@ final class Hud {
                                 e.getEffectType().value().getName().getString() + " " + (e.getAmplifier() + 1) + "  "
                                         + (e.isInfinite() ? "∞" : String.format("%d:%02d", s / 60, s % 60))));
                     });
-            case SPRINT, SNEAK -> { if (m.is("ind")) out.add(row(Lang.t(m.title))); }
+            case SPRINT -> { if (m.is("aviso")) out.add(row(SprintTextScreen.label())); }
+            case SNEAK -> { if (m.is("ind")) out.add(row(Lang.t(m.title))); }
             case TSPRINT -> { if (m.is("ind") && p != null && (mc.options.sprintKey.isPressed() || p.isSprinting())) out.add(row(Lang.t("Correndo (alternado)"))); }
             case TSNEAK -> { if (m.is("ind") && p != null && (mc.options.sneakKey.isPressed() || p.isSneaking())) out.add(row(Lang.t("Agachado (alternado)"))); }
             default -> {}
@@ -182,23 +183,34 @@ final class Hud {
 
     // Até 256 rótulos, sem guardar entidades. Renova métricas após mudança de fonte.
     private record Label(Text text, int width) {}
-    private static final java.util.Map<String,Label> LABELS = new java.util.HashMap<>();
-    private static long renewLabels;
+    @SuppressWarnings("unchecked")
+    private static final java.util.HashMap<String,Label>[] LABELS = new java.util.HashMap[33];
+    static { for (int i=0;i<LABELS.length;i++) LABELS[i]=new java.util.HashMap<>(); }
+    private static final Style[] SHARP_FONTS = new Style[33];
     private static Style lastFont;
+    private static long renewLabels;
+    private static int sharp; // >0 enquanto desenha o texto do player
     private static Label labelFor(String s) {
+        // Sem criar objetos quando o texto já está no cache: isto roda várias vezes por quadro.
         long now = System.nanoTime();
         Style selected=Arena.font(FONT);
-        if (lastFont!=selected || renewLabels == 0 || now - renewLabels >= 0) {
-            lastFont=selected;
-            LABELS.clear();
+        int slot = sharp>0 && selected==FONT ? sharp : 0;
+        if (slot>0) {
+            if (SHARP_FONTS[slot]==null) SHARP_FONTS[slot]=Style.EMPTY.withFont(Identifier.of("peaceful","hud_"+slot));
+            selected=SHARP_FONTS[slot];
+        }
+        if (renewLabels == 0 || now - renewLabels >= 0 || (slot==0 && lastFont!=selected)) {
+            for (var cache : LABELS) cache.clear();
+            if (slot==0) lastFont=selected;
             renewLabels = now + 1000000000L;
         }
-        Label hit = LABELS.get(s);
+        var labels = LABELS[slot];
+        Label hit = labels.get(s);
         if (hit != null) return hit;
         Text t = Text.literal(s).setStyle(selected);
         Label value = new Label(t, MinecraftClient.getInstance().textRenderer.getWidth(t));
-        if (LABELS.size() >= 256) LABELS.clear();
-        LABELS.put(s, value);
+        if (labels.size() >= 256) labels.clear();
+        labels.put(s, value);
         return value;
     }
     private static String clipSong(String s){
@@ -237,6 +249,10 @@ final class Hud {
 
     /** preview = {centro x, centro y, altura máxima}: desenha dentro do Click GUI. */
     static int[] draw(DrawContext ctx, Module m, boolean editing, int[] preview) {
+        try { return desenhar(ctx, m, editing, preview); }
+        finally { sharp = 0; } // a fonte nítida vale só enquanto o HUD é desenhado
+    }
+    private static int[] desenhar(DrawContext ctx, Module m, boolean editing, int[] preview) {
         if(Pulse.streamer() && (m==Module.SERVER || m==Module.SERVERNAME || m==Module.COORDS || m==Module.MEDIA)) return null;
         shadow = m.is("shadow");
         var mc = MinecraftClient.getInstance();
@@ -297,14 +313,19 @@ final class Hud {
         if (badge) w += 16;
         if (capsule) h = Math.max(h, 15);
         float s = m.scale / 100f;
+        double gui = mc.getWindow().getScaleFactor();
+        s = Sharp.snap(s, gui);
+        sharp = Sharp.quarters((float)(s*gui));
         int sw = Math.round(w * s), sh = Math.round(h * s);
         int x = 4 + Math.round(m.px * (ctx.getScaledWindowWidth() - 8 - sw));
         int y = 4 + Math.round(m.py * (ctx.getScaledWindowHeight() - 8 - sh));
         if (preview != null) {
             s = Math.min(s, Math.min(260f/Math.max(1,w),preview[2] / (float) h));
             sw = Math.round(w * s); sh = Math.round(h * s);
+            s=Sharp.snap(s,gui);sharp=Sharp.quarters((float)(s*gui));sw=Math.round(w*s);sh=Math.round(h*s);
             x = preview[0] - sw / 2; y = preview[1] - sh / 2;
         }
+        float pixels=(float)(s*gui); // pixels reais por unidade do HUD, antes da animação
         rainbow=Theme.global();
         int color=valueInk=Theme.tint(0xFFFFFFFF);
         int bg = (m.number("bg") * 255 / 100) << 24 | 0x08090B;
@@ -332,7 +353,10 @@ final class Hud {
             Ui.round(ctx,0,0,w,h,9,0xF8101416);
             int green=Theme.accent(0xFF1ED760);
             com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-            ctx.drawTexture(cover?Media.COVER:Media.EMPTY,7,7,52,52,0,0,64,64,64,64);
+            int side=Math.max(1,Math.round(52*pixels));
+            var art=cover?Media.coverAt(side):null;
+            if(art!=null)ctx.drawTexture(art,7,7,52,52,0,0,side,side,side,side);
+            else ctx.drawTexture(Media.EMPTY,7,7,52,52,0,0,64,64,64,64);
             text(ctx,clipSong(Media.title()),66,8,valueInk);
             text(ctx,m.is("artist")?clipSong(Media.subtitle()):"Spotify",66,20,0xFFBCC5C2);
             int progress=(int)(132*Media.fraction());

@@ -31,3 +31,11 @@ body:has(#bg .personalWall) #hero,body:has(#bg .personalWall) #moon,body:has(#bg
 #bg .personalWall{display:block;width:100%;height:100%;object-fit:var(--wall-fit);pointer-events:none}
 #bg:has(.personalWall)::after{display:none}
 #ops output{min-width:4ch;text-align:right}
+
+/* renovação visual: cartões, janelas e navegação */
+#cards>*{transition:transform .25s var(--e),box-shadow .25s}
+#cards>*:hover{transform:translateY(-4px);box-shadow:0 14px 32px -16px #8fe9ff99}
+dialog{border-radius:20px;border:1px solid #ffffff26;box-shadow:0 30px 80px -30px #000}
+.btn:hover{border-color:#8fe9ff;box-shadow:0 0 16px -6px #8fe9ff}
+nav button.on{text-shadow:0 0 12px #8fe9ff}
+.play:hover{transform:translateY(-2px);box-shadow:0 10px 34px -10px #8fe9ffcc}

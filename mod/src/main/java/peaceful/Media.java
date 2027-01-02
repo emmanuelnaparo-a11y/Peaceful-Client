@@ -26,7 +26,6 @@ public final class Media {
         action(px<88?4:px<118?1:px<146?2:px<176?3:5);
         return true;
     }
-    static final Identifier COVER=Identifier.of("peaceful","dynamic/cover");
     static final Identifier EMPTY=Identifier.of("peaceful","textures/gui/player_empty.png");
     static final Identifier PLAY=Identifier.of("peaceful","textures/gui/player_play.png");
     static final Identifier PAUSE=Identifier.of("peaceful","textures/gui/player_pause.png");
@@ -37,6 +36,16 @@ public final class Media {
         return Math.min(1,Math.max(0,(position+delta)/duration));
     }
     static boolean cover;
+    private static byte[] source;
+    private static final java.util.Map<Integer,Identifier> ids=new java.util.HashMap<>();
+    private static final java.util.Set<Integer> sizes=new java.util.HashSet<>();
+    /** Capa redimensionada para o tamanho exato em pixels; uma textura por tamanho usado. */
+    static Identifier coverAt(int side){
+        Identifier id=ids.computeIfAbsent(side,n->Identifier.of("peaceful","dynamic/cover_"+n));
+        if(source==null)return null;
+        if(!sizes.contains(side))try{CapeLocal.upload(id,Sharp.resize(source,side));sizes.add(side);}catch(Exception e){return null;}
+        return id;
+    }
     private static final BlockingQueue<Integer> commands=new ArrayBlockingQueue<>(4);
     private static volatile boolean enabled;
     private static volatile Process process;
@@ -54,7 +63,7 @@ public final class Media {
     }
     static void stop(){
         enabled=false;Process p=process;if(p!=null)p.destroy();
-        commands.clear();position=duration=0;playing=false;song="";artist="";art=null;cover=false;
+        commands.clear();position=duration=0;playing=false;song="";artist="";art=null;source=null;sizes.clear();cover=false;
     }
     static void tick(){
         boolean active=Module.MEDIA.active()&&!Pulse.streamer();
@@ -68,7 +77,7 @@ public final class Media {
         byte[] bytes=art;
         if(bytes!=null){
             art=null;cover=false;
-            if(bytes.length>0)try{CapeLocal.upload(COVER,bytes);cover=true;}catch(Exception ignored){}
+            source=bytes.length>0?bytes:null;sizes.clear();cover=source!=null;
         }
     }
     private static String decode(String v){return new String(Base64.getDecoder().decode(v),StandardCharsets.UTF_8);}

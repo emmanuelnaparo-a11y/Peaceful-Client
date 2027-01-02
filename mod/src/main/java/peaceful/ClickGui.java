@@ -18,8 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 
 public class ClickGui extends Screen {
-    private static final String[] DOCK = {"Todos", "HUD", "PvP", "Jogo", "Visual", "FPS", "Armas", "Editar HUD"};
-    private static final String[] ICONS = {"todos", "hud", "pvp", "jogo", "visual", "speed", "armas", "edit"};
+    private static final String[] DOCK = {"Todos", "HUD", "PvP", "Jogo", "Visual", "FPS", "Favoritos", "Armas", "Editar HUD"};
+    private static final String[] ICONS = {"todos", "hud", "pvp", "jogo", "visual", "speed", "star", "armas", "edit"};
     private static final Identifier MEDIUM = Identifier.of("peaceful", "medium"), SEMI = Identifier.of("peaceful", "semi");
     private static final int CARD_H = 64, ROW = 22;
     private static String tab = "Todos";
@@ -86,7 +86,7 @@ public class ClickGui extends Screen {
         if (filtered != null && language.equals(lastLanguage) && tab.equals(lastTab) && q.equals(lastQuery)) return filtered;
         lastQuery=q; lastTab=tab;lastLanguage=language;
         return filtered=Arrays.stream(Module.values())
-                .filter(m -> !m.retired() && m != Module.THEMES && (tab.equals("Todos") || m.category.equals(tab))) // o tema fica nas Configurações
+                .filter(m -> !m.retired() && m != Module.THEMES && (tab.equals("Todos") || (tab.equals("Favoritos") ? m.fav : m.category.equals(tab)))) // o tema fica nas Configurações
                 .filter(m -> (m.title.toLowerCase().contains(q) || Lang.t(m.title).toLowerCase().contains(q)))
                 .sorted(Comparator.comparing((Module m) -> !m.fav)).toList();
     }
@@ -95,8 +95,8 @@ public class ClickGui extends Screen {
     private int cardW() { return (w - 24 - 8 * (cols() - 1)) / cols(); }
     private int cardX(int i) { return x + 12 + i % cols() * (cardW() + 8); }
     private int cardY(int i) { return y + 46 + i / cols() * (CARD_H + 8) - Math.round(scroll); }
-    private int dockX() { return x + (w - 362) / 2; }
-    private int itemX(int i) { return dockX() + 4 + i * 44 + (i > 5 ? 4 : 0); }
+    private int dockX() { return x + (w - 406) / 2; }
+    private int itemX(int i) { return dockX() + 4 + i * 44 + (i > 6 ? 4 : 0); }
     private int dockY() { return y + h + 6; }
 
     private int contentHeight() {
@@ -180,7 +180,7 @@ public class ClickGui extends Screen {
         float rise = back((age - 220) / 380f);
         fade = open * MathHelper.clamp(rise, 0, 1);
         int dy = dockY() + up + Math.round((1 - rise) * 36);
-        round(ctx, dockX(), dy, 362, 36, 14, Math.min(255, glass + 14) << 24 | 0x0B0C0E);
+        round(ctx, dockX(), dy, 406, 36, 14, Math.min(255, glass + 14) << 24 | 0x0B0C0E);
         int sel = Arrays.asList(DOCK).indexOf(tab);
         float pill = ease("pill", itemX(sel), itemX(sel));
         round(ctx, Math.round(pill), dy + 3, 42, 30, 10, 0xFFF4F6F5);
@@ -299,6 +299,7 @@ public class ClickGui extends Screen {
         if(m==Module.BENCH)out.add(new String[]{"act_bench","Iniciar teste"});
         if(m==Module.KILLCOUNT)out.add(new String[]{"act_clearcount","Zerar abates"});
         if (m == Module.KILLSOUND) out.add(new String[]{"act_killhear", "Ouvir"});
+        if (m == Module.SPRINT) out.add(new String[]{"act_sprinttext", "Mudar o texto do aviso"});
         if (m == Module.CROSSHAIR) out.add(new String[]{"act_draw", "Desenhar minha mira"});
         out.add(new String[]{"reset", "Restaurar padrão"});
         return out;
@@ -664,8 +665,8 @@ public class ClickGui extends Screen {
         if (button == 0 && in(mx, my, x + w - 32, y + 10, 20, 20)) { close(); return true; }
         for (int i = 0; i < DOCK.length; i++) {
             if (button != 0 || !in(mx, my, itemX(i), dockY() + 3, 42, 30)) continue;
-            if (i < 6) { back(); tab = DOCK[i]; changed = Util.getMeasuringTimeMs(); }
-            else client.setScreen(i == 6 ? new Wardrobe() : new HudEditor());
+            if (i < 7) { back(); tab = DOCK[i]; changed = Util.getMeasuringTimeMs(); }
+            else client.setScreen(i == 7 ? new Wardrobe() : new HudEditor());
             return true;
         }
         if (keysPage) {
@@ -698,6 +699,7 @@ public class ClickGui extends Screen {
             else if(id.equals("act_bench")){picked.on=true;Benchmark.start();close();}
             else if (id.equals("act_test")) { Combat.test(client); close(); }
             else if (id.equals("act_killhear")) Combat.sound(Module.KILLSOUND, "som");
+            else if (id.equals("act_sprinttext")) client.setScreen(new SprintTextScreen(new ClickGui()));
             else if (id.equals("act_draw")) client.setScreen(new EditorScreen(new ClickGui(), 0));
             else if (id.equals("act_hear")) Combat.sound("som");
             else if (id.equals("act_hearcrit")) Combat.sound("crit");

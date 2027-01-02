@@ -1,0 +1,16 @@
+- 🎵 **Spotify nítido** — Capa, logo e letras sem pixel
+- 🔊 **Spotify com volume** — Player redesenhado, com + e -
+- 🔎 **HUDs mais nítidos** — Texto no tamanho certo da tela
+- ⚔️ **Abates certos** — Conta o último golpe, sem assistência
+- 🏃 **Aviso de Auto Sprint** — Com o texto que você quiser
+- ⭐ **Aba Favoritos** — No Click GUI
+- ✨ **Cosméticos novos** — Auréola Neon e Asas de Cristal
+- 💥 **Damage Numbers novo** — Mostra cura e cores pela vida
+- 🌈 **RGB global** — Nos efeitos e HUDs, além do Rainbow
+- 📐 **Editor de HUD** — Redimensione cada HUD pela bolinha
+- 🗡️ **Espada 3D** — Em todos os materiais do jogo
+- 🎒 **Inventário renovado** — Animações, slots e foto nos baús
+- 📦 **PvP e visual** — Shulkers, contornos e prévias
+- 🎯 **Meta de FPS** — Meta de GPU e limite de FPS
+- ⚡ **Mais leveza** — Menos trabalho dos HUDs a cada quadro
+- 📰 **Novidades** — Aviso no launcher e no jogo

@@ -69,6 +69,10 @@ public final class MainMenu extends Screen {
     @Override
     public boolean shouldCloseOnEsc() { return false; }
 
+    public void tick() {
+        if (NewsScreen.pending()) client.setScreen(new NewsScreen(this));
+    }
+
     private final class Tile extends PressableWidget {
         private final String sub, icon;
         private final int order;

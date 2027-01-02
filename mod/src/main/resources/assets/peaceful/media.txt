@@ -107,7 +107,13 @@ while($null -ne ($cmd=[Console]::ReadLine())){
       $inputStream=$random.GetMethod('GetInputStreamAt').Invoke($raw,@([uint64]0))
       $stream=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($inputStream)
       $img=[Drawing.Image]::FromStream($stream)
-      $small=[Drawing.Bitmap]::new($img,64,64)
+      $side=[Math]::Min(512,[Math]::Max($img.Width,$img.Height))
+      $small=[Drawing.Bitmap]::new($side,$side)
+      $g=[Drawing.Graphics]::FromImage($small)
+      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $g.DrawImage($img,0,0,$side,$side)
+      $g.Dispose()
       $bytes=[IO.MemoryStream]::new()
       $small.Save($bytes,[Drawing.Imaging.ImageFormat]::Png)
       $art=[Convert]::ToBase64String($bytes.ToArray())
