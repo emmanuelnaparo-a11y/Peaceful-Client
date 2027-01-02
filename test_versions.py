@@ -21,36 +21,56 @@ for v in versions:
         java=root/"src/main/java/peaceful"
         assets=root/"src/main/resources/assets"
         version=tuple(map(int,v.split(".")))
-        glow=(java/'HandGlow.java').read_text('utf8')
-        feature=(java/'HandGlowFeature.java').read_text('utf8')
-        assert ('submitCustom' in glow)==(version>=(1,21,9))
-        assert ('arm.applyTransform' in glow)==(version>=(1,21,5))
-        assert ('state.id' in feature)==(version>=(1,21,2))
-        assert 'HandGlowFeature.register()' in (java/'Peaceful.java').read_text('utf8')
-        assert 'GlowArmMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
-        assert 'GlowItemMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
-        assert (java/'Match.java').is_file()
-        assert 'peaceful$feed' in (java/'mixin/TotemMixin.java').read_text('utf8')
-        assert 'DropMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
-        assert 'int kind=slot' in (java/'Inventario.java').read_text('utf8')
-        assert ('translate(0,0,300); text(ctx,amount' in (java/'Hud.java').read_text('utf8'))==(version<(1,21,6))
+        for cls in ("CombatStats","MatchLog","SprintLabel"):
+            assert (java/(cls+".java")).is_file()
+        hud=(java/'Hud.java').read_text('utf8')
+        assert "CombatStats.kills()" in hud and "CombatStats.deaths()" in hud
+        assert "p.isSprinting()&&!p.isSpectator()" in hud and "SprintLabel.value" in hud
+        assert "CombatStats.hit(e)" in (java/"Combat.java").read_text("utf8")
+        status=(java/'mixin/TotemMixin.java').read_text("utf8")
+        assert "CombatStats.status" in status and "packet.content()" in status
+        assert "sprintOwner=p" in (java/"Game.java").read_text("utf8")
+        gui=(java/'ClickGui.java').read_text("utf8")
+        assert "finishRun(true)" in gui and "act_runlabel" in gui
+        assert ("nameField.render(ctx.getMatrices(), mx, my, 0f)" in gui)==(version<(1,20))
+        assert (assets/"peaceful/textures/gui/combatstats.png").is_file()
+        legacy=version<(1,21,4)
+        assert (java/'mixin/BladePackMixin.java').is_file()==legacy
+        assert ('BladePackMixin' in json.loads((root/'src/main/resources/peaceful.mixins.json').read_text())['client'])==legacy
+        assert (java/'BladeResources.java').is_file()==legacy
+        assert 'BladeBadge.draw(ctx,mc)' in (java/'Pulse.java').read_text('utf8')
+        assert 'verifyBlades' in (root/'build.gradle').read_text('utf8')
+        badge=(java/'BladeBadge.java').read_text('utf8')
+        assert 'getOffHandStack()' in badge and 'crosshairTarget' in badge and 'other.isInvisible()' in badge
+        assert ('SwordItem' in badge)==(version<(1,21,5))
+        assert ('getNbt()' in (java/'Guarda.java').read_text('utf8'))==(version<(1,20,5))
+        if legacy:
+            bridge=(java/'BladeResources.java').read_text('utf8')
+            assert ('original.getResourcePackName()' in bridge)==(v=='1.19.2')
+            assert ('original.getPack()' in bridge)==(v!='1.19.2')
+            assert 'items/' in bridge and 'models/item/diamond_sword.json' in bridge
         pop=(java/'mixin/PopMixin.java').read_text('utf8')
         assert 'PopMixin' in (root/'src/main/resources/peaceful.mixins.json').read_text('utf8')
         assert 'PopTweaks.hidden()' in pop and 'getModelViewStack' not in pop and 'ctx.getMatrices()' not in pop
         if version<(1,21,6):
-            assert 'MatrixStack;scale(FFF)V' in pop
-            if v=='1.19.2':
-                assert not (assets/'minecraft/font/default.json').exists()
-                assert 'stack.scale(x * factor, y * factor, z * factor)' in pop
-                assert all('.withFont(' not in f.read_text('utf8') for f in java.rglob('*.java'))
-            else: assert 'original * factor' in pop
+            assert 'MatrixStack;scale(FFF)V' in pop and 'original * factor' in pop
             assert 'translate(DDD)V' in pop and ('translate(FFF)V' in pop)==(version!=(1,19,2))
         else:
             assert 'InGameOverlayRenderer' in pop and 'matrices.scale(s, s, 1)' in pop
             assert ('OrderedRenderCommandQueue' in pop)==(version>=(1,21,9))
-        assert 'Module.STREAKS' in (java/'Hud.java').read_text('utf8')
-        for icon in ['streaks','killfeed']:
-            assert (assets/f'peaceful/textures/gui/{icon}.png').exists()
+        for cls in ["Atelier","Backdrop","Bench"]: assert (java/(cls+".java")).is_file()
+        assert "Atelier.draw(" in (java/"Combat.java").read_text("utf8")
+        assert "Visual.swing(" in (java/"mixin/HeldItemMixin.java").read_text("utf8")
+        assert (assets/"peaceful/atelier.json").read_bytes()==Path("mod/src/main/resources/assets/peaceful/atelier.json").read_bytes()
+        atelier=(java/"Atelier.java").read_text("utf8")
+        assert "Models.all.getNow(null)" in atelier and "j<=10;j+=3" in atelier
+        assert (".next();" in atelier)==(not v.startswith("1.21")),v
+        for i in range(10):
+            frames=[(assets/f"peaceful/textures/capes/s{i}_{f}.png").read_bytes() for f in range(8)]
+            assert len(set(frames))==8 and all(b[16:24]==bytes.fromhex('0000004000000020') for b in frames)
+        assert len(list((assets/"peaceful/textures/capes").glob("s?_?.png")))==80
+        for cls,sub in [("Peaceful","Bench.frame()"),("CapeLocal","studio/frame"),("mixin/MenuBgMixin","Backdrop.draw("),("Combat","Pulse.critical("),("World","0x31C1FF")]:
+            assert sub in (java/(cls+".java")).read_text("utf8"),(v,cls,sub)
         catalog=(assets/"peaceful/guarda_novas.txt").read_text().splitlines()
         assert len(set(catalog))>=63 and "nova_machado_rhitta 3" in catalog
         assert "w.matches(query)" in (java/"Wardrobe.java").read_text("utf8")

@@ -23,6 +23,7 @@ public final class Game {
     private static Double gammaBefore;
     private static Boolean sneakBefore, sprintBefore;
     private static boolean heldSneak;
+    private static LivingEntity sprintOwner;
     private static Perspective perspective;
     private static final boolean[] warned = new boolean[4];
     static long warnAt;
@@ -96,13 +97,21 @@ public final class Game {
         else if (heldSneak) o.sneakKey.setPressed(false);
         heldSneak = sneak;
 
-        if (p == null) { target = null; java.util.Arrays.fill(warned,false); warnAt=0; return; }
-        if (Module.SPRINT.active() && p.input.movementForward > 0 && !p.isSneaking() && !p.isUsingItem()
-                && !p.horizontalCollision && p.getHungerManager().getFoodLevel() > 6) p.setSprinting(true);
+        if (p == null) { target = sprintOwner = null; return; }
+        if(sprintOwner!=p||!p.isSprinting()||o.sprintKey.isPressed())sprintOwner=null;
+        if(sprintOwner==p&&!Module.SPRINT.active()){
+            p.setSprinting(false);
+            sprintOwner=null;
+        }
+        if (Module.SPRINT.active() && mc.currentScreen==null && p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isSprinting() && p.input.movementForward > 0 && !p.isSneaking() && !p.isUsingItem()
+                && !p.horizontalCollision && (p.getAbilities().allowFlying || p.getHungerManager().getFoodLevel() > 6)
+                && !p.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.BLINDNESS)){
+            p.setSprinting(true);
+            if(!o.sprintKey.isPressed())sprintOwner=p;
+        }
 
         if (target != null && (!target.isAlive() || target.isRemoved() || target.getWorld() != mc.world || p.distanceTo(target) > 24)) target = null;
 
-        if (!Module.ARMORWARN.active()) {java.util.Arrays.fill(warned,false); warnAt=0;}
         if (Module.ARMORWARN.active()) {
             var slots = new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
             for (int i = 0; i < 4; i++) {

@@ -1,8 +1,8 @@
-# Peaceful 13d.109
+# Peaceful 13d.111
 
-- 🧩 **Mods do computador** — Selecione um ou vários arquivos .jar em Instâncias → Mods → Adicionar .jar.
-- 🔎 **Verificação de mods** — O launcher avisa se já encontrar o mesmo mod ou detectar uma versão incompatível.
-- 🎮 **Encerramento do jogo** — Avisos comuns ao sair do Minecraft deixaram de abrir o painel de erro por conta própria.
-- ✨ **Menu simplificado** — A aba CurseForge saiu. O Modrinth continua disponível e a tela Editar ficou mais enxuta.
-- 📦 **Modpacks Fabric** — Importe um arquivo .mrpack para criar uma instância separada.
-- 🔗 **Perfis compartilhados** — Com o serviço online configurado, gere um código de dez letras sem fechar o jogo. Ele vale por sete dias.
+- 🪽 **Elytra Disable** — Em Visual, esconda as elytras dos outros jogadores durante o PvP. Sua elytra e o voo continuam iguais.
+
+- 🖼️ **Foto inteira** — O wallpaper acompanha a janela sem esticar nem cortar a imagem. Um fundo desfocado preenche o espaço que sobrar.
+- 🎛️ **Enquadramento** — Em Ajustes → Recursos → Wallpapers, confira a prévia e escolha entre Foto inteira e Preencher com corte.
+- 🧩 **Importar mods do PC** — O botão em destaque em Instâncias → Editar ou Mods permite selecionar vários arquivos .jar para a mesma instância.
+- ✨ **Menu Editar** — O menu mantém a importação de mods, o compartilhamento, o reparo, a duplicação e a criação de backup.

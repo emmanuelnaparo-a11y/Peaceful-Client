@@ -17,6 +17,7 @@ try {
   fs.writeFileSync('wrangler.toml', fs.readFileSync('wrangler.toml', 'utf8').replace(/^database_id = .*$/m, `database_id = "${id}"`));
   mostrar('d1 execute peaceful --remote --file schema.sql --yes');
   console.log('\n3/4  Publicando o servidor...');
+  try { mostrar("r2 bucket info peaceful-profiles"); } catch { mostrar("r2 bucket create peaceful-profiles"); }
   const saida = ler('deploy'); console.log(saida);
   const url = saida.match(/https:\/\/[A-Za-z0-9.-]+\.workers\.dev/)?.[0];
   if (!url) throw new Error('sem endereco workers.dev. Abra "Workers & Pages" no site da Cloudflare e rode de novo');

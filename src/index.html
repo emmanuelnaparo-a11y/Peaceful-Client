@@ -173,23 +173,42 @@ body:not(.other) #toast{right:320px}
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 input:focus,select:focus,textarea:focus{border-color:#fff9!important}
 .mais{grid-column:1/-1;justify-self:center;margin:12px auto}
-#ops{max-height:calc(100vh - 225px);overflow-y:auto}
+#ops{grid-auto-rows:max-content;overscroll-behavior:contain;max-height:calc(100vh - 225px);overflow-y:auto}
 #painel98{width:min(620px,92vw);max-height:82vh;overflow:auto}#painel98 article,#painel98 article>div{display:grid;gap:10px;margin:12px 0}#painel98 pre{white-space:pre-wrap;overflow-wrap:anywhere}#painel98 textarea,#painel98 input{width:100%;padding:10px;border-radius:14px;background:#ffffff12;color:white;border:1px solid #ffffff28}
 body[data-tema=aurora]{--luz:#1ceeb088;--cor:#866bed77}body[data-tema=brasa]{--luz:#ff7622aa;--cor:#e8224766}body[data-tema=noite]{--luz:#547aff99;--cor:#42198faa}
 body:is([data-tema=aurora],[data-tema=brasa],[data-tema=noite]) #bg:after{content:'';position:absolute;inset:-18%;background:radial-gradient(ellipse at 25% 30%,var(--luz),transparent 52%),radial-gradient(ellipse at 74% 80%,var(--cor),transparent 60%);animation:luz98 10s ease-in-out infinite alternate}
 @keyframes luz98{from{transform:translate(-8%,6%)}to{transform:translate(9%,-6%)}}
+#painel98 input[hidden]{display:none}#painel98 canvas{position:static;pointer-events:auto;touch-action:none;width:100%;height:auto;cursor:grab}
+#painel98 .skin101{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#16181c;border-radius:16px;padding:8px}
+.skin101 canvas:first-child{image-rendering:pixelated;cursor:crosshair!important;background:repeating-conic-gradient(#292b30 0% 25%,#1d2025 0% 50%) 0 / 16px 16px}
+#painel98 .tools101{display:flex;align-items:center;flex-wrap:wrap}
+#painel98 .tools101 input[type=color]{width:48px;height:36px;padding:3px}
+#painel98 select{padding:8px 12px;color:#eee;background:#202125;border:1px solid #fff2;border-radius:12px}
+.grid101 button{overflow-wrap:anywhere;white-space:normal}.grid101 img{width:160px;border-radius:10px;vertical-align:middle;margin-right:12px}
+.stage101{overflow:hidden;border-radius:14px}.stage101 img,.stage101 video{width:100%;max-height:260px;object-fit:contain}
+body.personal #bg{inset:0;transform:none!important;transition:none;filter:none;background:#090b0d;overflow:hidden}
+body.personal #bg>*,.stage101 .wallPreview>*{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-position:center;object-fit:contain}
+.stage101 .wallPreview{position:relative;margin:auto;overflow:hidden;background:#090b0d;width:min(100%,calc(250px * var(--ratio)));aspect-ratio:var(--ratio)}
+#bg>.wallEdge,.stage101 .wallPreview>.wallEdge{object-fit:cover;filter:blur(26px) brightness(.45);transform:scale(1.14);pointer-events:none}
+.stage101 select{margin:10px 0;max-width:100%}
+body.personal #hero,body.personal #bg:after,body.compact101>canvas{display:none}
+body.compact101 #bg:after,body.compact101 #hero,body.compact101>canvas{display:none}
+body.compact101 #bg{transform:none!important;transition:none}
+body.playing101 #bg:after{animation-play-state:paused!important}
+#painel98 .tools101 .cape101{width:150px;height:240px;image-rendering:pixelated;touch-action:none;background:#333;border-radius:8px}
+#manut #editJar,#modsJar{background:var(--a);color:#111}#manut #shareCode,#manut #editJar{flex:1 0 100%}#shortField[hidden]{display:none!important}
 </style>
 <body>
 <div class="layer" id="bg"></div><div id="hero"></div><div id="moon"></div><div id="shade"></div><div id="mist"></div><canvas></canvas>
 <img class="seal in" style="--d:.3s" src="img/sigla.png" alt="">
 <section id="home" class="v"><h1 class="in" style="--d:.45s">PEACEFUL</h1><div class="line in" style="--d:.6s"></div><div class="in" style="--d:.75s"><button class="play"><span>JOGAR</span></button><p id="cur"></p><div id="prog"><div class="now"><span></span><small></small></div><div class="bar"><i></i></div><ol><li>Java</li><li>Fabric</li><li>Arquivos</li><li>Jogo</li></ol><button class="btn" id="cancel">Cancelar</button></div><div id="err"><pre></pre><button class="btn" id="copy">Copiar erro</button></div></div></section>
 <button id="acc" class="in" style="--d:.5s">Entrar com Microsoft</button>
-<section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><button id="importCode" class="btn">Import Profile</button><button id="mrp" class="btn">Importar .mrpack</button><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
-<dialog id="dlg"><h2 id="dt"></h2><label class="foto" id="prev" title="Escolher foto"></label><input type="file" id="file" accept="image/*" hidden><input id="nm" placeholder="Nome da instância" maxlength="32"><select id="ver"></select><select id="ram"></select><div id="manut"><button class="btn" id="shareCode">Copy Profile Code</button><button class="btn" id="rep">Reparar instância</button><button class="btn" id="ver1">Diagnóstico</button><button class="btn" id="vlog">Ver registro</button><button class="btn" id="dup">Duplicar</button><button class="btn" id="bkp">Fazer backup</button><button class="btn" id="rst">Restaurar backup</button><button class="btn" id="imp">Importar pasta</button><button class="btn" id="pexp">JSON ↑</button><button class="btn" id="pimp">JSON ↓</button></div><div id="diag" style="max-height:170px;overflow:auto"></div><div class="acts"><button class="btn" id="nofoto">Tirar foto</button><button class="btn" id="fechar">Cancelar</button><button class="btn" id="add">Salvar</button></div></dialog>
-<dialog id="dnov"><h2>NOVIDADES</h2><div class="lista" style="display:grid;gap:8px;margin:14px 0;max-height:58vh;overflow:auto"></div><form method="dialog"><button class="btn">Fechar</button></form></dialog>
+<section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><button class="btn" id="shortImport">Importar código</button><button id="mrp" class="btn">Importar .mrpack</button><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
+<dialog id="dlg"><h2 id="dt"></h2><label class="foto" id="prev" title="Escolher foto"></label><input type="file" id="file" accept="image/*" hidden><input id="nm" placeholder="Nome da instância" maxlength="32"><select id="ver"></select><select id="ram"></select><div id="manut"><button class="btn" id="editJar">Importar mods do PC (.jar)</button><button class="btn" id="shareCode">Compartilhar perfil</button><button class="btn" id="rep">Reparar instância</button><button class="btn" id="dup">Duplicar</button><button class="btn" id="bkp">Fazer backup</button></div><div id="diag" style="max-height:170px;overflow:auto"></div><div class="acts"><button class="btn" id="nofoto">Tirar foto</button><button class="btn" id="fechar">Cancelar</button><button class="btn" id="add">Salvar</button></div></dialog>
 <dialog id="painel98"><h2></h2><article></article><form method="dialog"><button class="btn">Fechar</button></form></dialog>
-<dialog id="dlog"><h2>REGISTRO</h2><pre></pre><div class="acts"><button class="btn" id="lcopy">Copiar</button><button class="btn" id="lfechar">Fechar</button></div></dialog>
-<dialog id="dmods"><h2>MODS</h2><div id="mods"></div><div class="acts"><button class="btn" id="fmods">Fechar</button></div></dialog>
+
+<dialog id="shortProfile" style="width:min(420px,95vw)"><h2 id="shortTitle"></h2><p id="shortInfo" style="line-height:1.55;font-size:13px"></p><input id="shortField" style="width:100%;text-align:center;font:22px monospace;letter-spacing:4px;user-select:text" autocomplete="off" spellcheck="false" placeholder="abcdefghij"><div class="acts"><button class="btn" id="shortSend"></button><button class="btn" id="shortClose">Fechar</button></div></dialog>
+<dialog id="dmods"><h2>MODS</h2><div id="mods"></div><div class="acts"><button class="btn" id="shortExport">Compartilhar perfil</button><button class="btn" id="modsJar">Importar mods do PC (.jar)</button><button class="btn" id="fmods">Fechar</button></div></dialog>
 <nav class="in" style="--d:.9s"><i></i><button data-p="home" class="on">Início</button><button data-p="inst">Instâncias</button><button data-p="explore">Modrinth</button><button data-p="cfg">Ajustes</button></nav>
 <section id="cfg"><div><h2>AJUSTES</h2></div><div class="corpo"><div id="cats"><i></i></div><div id="ops"></div></div></section>
 <section id="explore"><div class="head"><h2>MODRINTH</h2><div id="form"><input id="q" placeholder="Buscar no Modrinth..."><select id="type"><option value="mod">Mods</option><option value="shader">Shaders</option><option value="resourcepack">Texturas</option></select><select id="target"></select></div></div><div id="cards" class="res"></div></section>
@@ -199,7 +218,7 @@ body:is([data-tema=aurora],[data-tema=brasa],[data-tema=noite]) #bg:after{conten
 <div id="toast"></div>
 <div id="gate"><div class="porta"><img src="img/sigla.png" alt=""><h2>PEACEFUL</h2><p id="gmsg"></p><div id="codigo" hidden></div><div class="gira"></div><button class="btn forte" id="gentrar" hidden></button><button class="btn" id="goutra" hidden>Entrar com outra conta</button></div></div>
 <div id="intro"><canvas id="fx"></canvas><div class="stage"><div class="emb"><img src="img/sigla.png" alt=""></div><div id="word"></div><div class="line"></div><div id="ola"><canvas width="72" height="72"></canvas><span></span></div></div></div>
-<link rel="stylesheet" href="studio.css"><script src="studio.js"></script><script src="i18n.js"></script>
+<script src="atelier.js"></script><script src="studio.js"></script><script src="i18n.js"></script>
 <script>
 function petal(g,x,y,s,rot,t){g.save();g.translate(x,y);g.rotate(rot);g.scale(1,.25+Math.abs(Math.sin(t))*.75);g.beginPath();g.moveTo(-s,0);g.bezierCurveTo(-s*.4,-s,s*.8,-s*.8,s,-s*.18);g.lineTo(s*.72,0);g.lineTo(s,s*.18);g.bezierCurveTo(s*.8,s*.8,-s*.4,s,-s,0);g.fill();g.restore()}
 const $=s=>document.querySelector(s);let timer,tt;
@@ -231,7 +250,7 @@ setTimeout(()=>$('#ola').classList.add('v'),2100)}
 function skip(){if($('#gate').classList.contains('fora')===false)return;clearTimeout(timer);$('#intro').classList.add('off');document.body.classList.add('on')}
 $('#intro').onclick=skip;onkeydown=e=>{if(e.key=='Escape')skip()};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('v');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('v'),4000)}
-function go(p){if(p==="inst")window.profileLabels?.();document.querySelectorAll('section').forEach(s=>s.classList.toggle('v',s.id==p));document.body.classList.toggle('browse',p=='explore');document.body.classList.toggle('other',p!='home');document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',b.dataset.p==p);if(b.dataset.p==p)$('nav i').style.transform=`translateX(${i*84}px)`})}
+function go(p){clearTimeout(st);seq++;document.querySelectorAll('section').forEach(s=>s.classList.toggle('v',s.id==p));document.body.classList.toggle('browse',p=='explore');document.body.classList.toggle('other',p!='home');document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',b.dataset.p==p);if(b.dataset.p==p)$('nav i').style.transform=`translateX(${i*84}px)`})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{go(b.dataset.p);if(b.dataset.p=='explore')find();if(b.dataset.p=='cfg'){padrao=false;telaCfg(true)}});
 const api=window.peace;let S={instances:[]},sel,busy=false;try{sel=localStorage.sel}catch{}
 const el=(t,c,x)=>{const e=document.createElement(t);e.className=c||'';e.textContent=x||'';return e};
@@ -243,13 +262,13 @@ const q=$('#find').value.trim().toLowerCase(),nova=el('button','ic nova');nova.i
 $('#inst #cards').replaceChildren(...s.instances.filter(i=>`${i.name} ${i.version}`.toLowerCase().includes(q)).map((i,n)=>{const d=el('div','ic'+(i.id==sel?' on':'')),t=el('div','t'),a=el('div','acts');d.style.animationDelay=n*40+'ms';
 const bt=(txt,fn)=>{const b=el('button','btn',txt);b.onclick=e=>{e.stopPropagation();fn(b)};a.append(b)},pick=()=>{if(busy)return toast('Feche o jogo antes de trocar de instância');sel=i.id;try{localStorage.sel=sel}catch{}render({...S,error:null})};
 bt('Jogar',()=>{if(busy)return toast('O jogo já está abrindo');pick();go('home');$('.play').click()});bt('Editar',()=>editar(i));bt('Mods',()=>{openMods=i.id;$('#mods').replaceChildren();$('#dmods').showModal();showMods()});
-bt('Excluir',async b=>{if((b.textContent===b.firstChild?._out?b.firstChild._pt:b.textContent)=='Excluir'){b.textContent='Certeza?';return}render(await api.del(i.id))});
+bt('Excluir',async b=>{if(b.textContent=='Excluir'){b.textContent='Certeza?';return}render(await api.del(i.id))});
 t.append(el('b','',i.name),el('small','',i.version));d.append(capa(i.foto,i.name),t,a);d.onclick=pick;return d}),nova);
 if(s.error)toast(s.error)}
 // ajustes: cada escolha é salva na hora
 let aba=0,padrao=false;const CATS=['Geral','Jogo','Java','Sobre','Recursos'];
-function cfg(c){if(!c)return;window.peaceLanguage?.(c.idioma);S.cfg=c;window.profileLabels?.();document.body.dataset.tema=c.tema||'original';if($('#cfg').classList.contains('v'))telaCfg()}
-const salvar=async(k,v)=>{cfg(await api.cfg({k,v}));toast('Salvo')};
+function cfg(c){if(!c)return;S.cfg=c;kit101.wallpaper();document.body.dataset.tema=c.tema||'original';if($('#cfg').classList.contains('v'))telaCfg()}
+const salvar=async(k,v)=>{if(k==='tema'&&S.cfg.wall)await api.cfg({k:'wall',v:null});cfg(await api.cfg({k,v}));toast('Salvo')};
 function linha(titulo,texto,botoes){const d=el('div','op'),t=el('div'),a=el('div','esc');t.append(el('b','',titulo),el('small','',texto));
   for(const[nome,on,fn]of botoes){const b=el('button','btn'+(on?' on':''),nome);b.onclick=()=>fn(b);a.append(b)}d.append(t,a);return d}
 const escolha=(titulo,texto,k,lista)=>linha(titulo,texto,lista.map(([nome,v])=>[nome,S.cfg[k]===v,()=>salvar(k,v)]));
@@ -263,7 +282,7 @@ function mostrar98(title,text){
 async function ferramenta(action,title){
  const id=sel;
  if(!id)return toast('Selecione uma instância');
- if(action==='disable'&&!confirm(S.cfg.idioma==='en'?'Disable identical copies only? You can enable them again in Mods.':'Desativar apenas cópias com conteúdo idêntico? É possível reativá-las em Mods.'))return;
+ if(action==='disable'&&!confirm('Desativar apenas cópias com conteúdo idêntico? É possível reativá-las em Mods.'))return;
  const body=mostrar98(title,'…');body.dataset.pending=action;
  try{
   const result=await api.central({id,action});
@@ -277,15 +296,13 @@ async function galeria98(){
  const list=el('div'),help=el('small','','Copie o código e importe no Profile do Click GUI. Salve o perfil atual antes de aplicar.');
  const name=el('input'),code=el('textarea'),save=el('button','btn','Guardar código');
  name.placeholder='Nome';name.maxLength=48;code.placeholder='PAZ1-…';code.maxLength=8000;
- const query=el('input');query.placeholder='Buscar perfil';query.oninput=()=>draw();
- const paste=studioButton('Colar código',async()=>{try{code.value=(await navigator.clipboard.readText()).trim().slice(0,8000)}catch{code.focus()}});
- body.replaceChildren(help,query,list,name,code,paste,save);
+ body.replaceChildren(help,list,name,code,save);
  let cached=[];
  try{cached=JSON.parse(localStorage.getItem('paz.gallery')||'[]');if(!Array.isArray(cached))cached=[]}catch{}
  const remote=[];
  function draw(){
   list.replaceChildren();
-  for(const row of [...remote,...cached]){if(!row.name.toLowerCase().includes(query.value.trim().toLowerCase()))continue;
+  for(const row of [...remote,...cached]){
    const buttons=[['Copiar',false,async()=>{try{await navigator.clipboard.writeText(row.code);help.textContent='Código copiado'}catch{code.value=row.code;code.select()}}]];
    if(cached.includes(row))buttons.push(['Remover',false,()=>{cached=cached.filter(r=>r!==row);localStorage.setItem('paz.gallery',JSON.stringify(cached));draw()}]);
    list.append(linha(row.name,cached.includes(row)?'Local':'Comunidade',buttons));
@@ -299,53 +316,40 @@ async function galeria98(){
  draw();
  try{const entries=await api.galeria();remote.push(...entries);draw()}catch{}
 }
+$('#painel98').addEventListener('close',()=>$('#painel98 article').replaceChildren());
 function recursos98(c){
+ const open=(kind,title)=>[title,false,()=>kit101.library(kind,title)];
  const botao=(label,id)=>[label,false,()=>ferramenta(id,label)];
  const current=S.instances.find(i=>i.id===sel)?.name||'—';
  return [
  escolha('Fundo animado','','tema',[['Original','original'],['Aurora','aurora'],['Brasa','brasa'],['Noite','noite']]),
+ linha('Estúdio','',[open('wallpaper','Wallpapers'),['Skin Studio',false,kit101.skin],['Cape Studio',false,kit101.cape]]),
+ linha('Biblioteca',current,[open('resourcepack','Texturas'),open('shader','Shaders')]),
+ linha('Galeria',current,[open('screens','Capturas'),open('replay','Replays')]),
+ linha('Desempenho',current,[['FPS Benchmark',false,kit101.bench]]),
+ escolha('Modo compacto','Minimiza e pausa efeitos ao jogar','compact',[['Sim',true],['Não',false]]),
+ escolha('Reparo automático','Verifica os arquivos antes de jogar','autoFix',[['Sim',true],['Não',false]]),
+ escolha('Discord','Dados exibidos se ativado em Geral','presence',[['Privado','private'],['Versão','version'],['Instância','instance']]),
  escolha('Memória automática','Calculada ao jogar, sem alterar o valor salvo','autoRam',[['Sim',true],['Não',false]]),
  escolha('Backup automático','Antes de jogar, uma vez ao dia. Mantém os três últimos.','autoBackup',[['Sim',true],['Não',false]]),
  linha('Instância',current,[botao('RAM','ram'),botao('Tempo','stats'),botao('Backups','folder')]),
- linha('Diagnóstico','Mods e registro da instância',[botao('Conflitos','scan'),botao('Falhas','crash')]),
  linha('Cópias idênticas','Apenas arquivos com o mesmo SHA-256',[botao('Desativar cópias','disable')]),
- ...studioRows(),
  linha('Galeria do Profile','Códigos compartilhados e locais',[['Abrir',false,galeria98]])];
 }
 
-function limitControl(title,help,key,min,max,unit,start){
- const value=S.cfg[key]||0
- const row=linha(title,help,[]),bar=row.lastChild
- const slider=el('input'),reading=el('output'),reset=el('button','btn'+(!value?' on':''),'Off')
- slider.type='range';slider.min=min;slider.max=max;slider.step=1;slider.value=value||start
- slider.setAttribute('aria-label',title)
- slider.style.cssText='width:138px;accent-color:#fff;cursor:pointer'
- bar.style.cssText='align-items:center;gap:10px'
- reading.style.cssText='min-width:55px;text-align:center;font-variant-numeric:tabular-nums'
- reading.textContent=value?value+unit:'—'
- slider.oninput=()=>{reading.textContent=slider.value+unit;reset.classList.remove('on')}
- slider.onchange=()=>salvar(key,+slider.value)
- const enable=el('button','btn'+(value?' on':''),'On')
- enable.onclick=()=>salvar(key,+slider.value)
- reset.onclick=()=>salvar(key,0)
- bar.append(slider,reading,enable,reset)
- return row
-}
 function telaCfg(animar){const c=S.cfg;if(!c)return;
   const L=[
    [escolha('Ao abrir o jogo','O launcher volta quando o jogo fecha','aoAbrir',[['Manter aberto','manter'],['Minimizar','minimizar']]),
     escolha('Idioma · Language','English · Español · Português','idioma',[['English','en'],['Español','es'],['Português','pt']]),
     escolha('Animação de entrada','Vale na próxima abertura','intro',[['Ligada',true],['Desligada',false]]),
     escolha('Mostrar no Discord','Mostra "Jogando" no seu perfil. Não envia o servidor.','discord',[['Ligado',true],['Desligado',false]])],
-   [limitControl('Meta de GPU 3D','Windows · Ajusta os FPS para tentar manter o uso 3D do Minecraft. Sem leitura, limita a 60 FPS.','gpuTarget',20,95,'%',70),
-    limitControl('Limite de FPS','Vale na próxima abertura. O menor limite ativo prevalece.','fpsCap',30,240,' FPS',90),
-    escolha('Memória das instâncias novas','As que já existem não mudam','ram',[2,3,4,6,8,12,16].filter(g=>g<=S.maxRam).map(g=>[g+' GB',g])),
+   [escolha('Memória das instâncias novas','As que já existem não mudam','ram',[2,3,4,6,8,12,16].filter(g=>g<=S.maxRam).map(g=>[g+' GB',g])),
     escolha('Tela do jogo','Como o Minecraft abre','tela',[['Janela','janela'],['Tela cheia','cheia']]),
     ...(c.tela=='janela'?[escolha('Tamanho da janela','Largura × altura','tamanho',['854x480','1280x720','1600x900','1920x1080'].map(t=>[t.replace('x','×'),t]))]:[])],
    [linha('Java do jogo',c.java||'O launcher baixa e usa a versão certa',[['Automático',!c.java,async()=>{cfg(await api.javaAuto());toast('Salvo')}],
      ['Escolher…',!!c.java,async()=>{const r=await api.javaEscolher();cfg(r.cfg);if(r.msg)toast(r.msg)}]])],
-   [linha('Peaceful Client','Versão '+(S.versao||''),S.temRepo?[['Procurar atualização',false,async()=>{const r=await api.atualizacao();avisar(r);
-      toast(r.error||(r.nova?'Há uma versão nova: '+r.nova:'Você já está na versão mais nova'))}]]:[]),
+   [linha('Peaceful Client','Versão '+(S.versao||''),S.temRepo?[['Procurar atualização',false,async b=>{b.disabled=true;try{const r=await api.atualizacao();avisar(r);
+      toast(r.error||(r.nova?'Há uma versão nova: '+r.nova:'Você já está na versão mais nova'))}finally{b.disabled=false}}]]:[]),
     linha('Pasta do jogo','Instâncias, backups e Java baixado',[['Abrir pasta',false,async()=>{const e=await api.pasta();if(e)toast(e)}]]),
     linha('Restaurar padrão','Só os ajustes desta tela; instâncias ficam',[[padrao?'Confirmar?':'Restaurar',false,async()=>{
      if(!padrao){padrao=true;return telaCfg()}padrao=false;cfg(await api.cfgPadrao());toast('Ajustes restaurados')}]])],recursos98(c)][aba];
@@ -355,36 +359,79 @@ CATS.forEach((n,i)=>{const b=el('button',i?'':'on',n);b.onclick=()=>{aba=i;padra
 let openMods=null,editing=null,foto='';
 function capa(src,name){const d=el('div','foto',(name||'+').trim().charAt(0).toUpperCase());if(src){const m=el('img');m.src=src;d.append(m)}return d}
 function previa(){const p=capa(foto,$('#nm').value);$('#prev').replaceChildren(...p.childNodes)}
-function editar(i){editing=i||null;if(!i)$('#ram').value=Math.min(S.cfg?.ram||4,S.maxRam||4);foto=i?.foto||'';$('#dt').textContent=i?'EDITAR':'NOVA';$('#dlg').classList.toggle('edit',!!i);$('#nm').value=i?.name||'';if(i){$('#ver').value=i.version;$('#ram').value=i.ram}$('#ver').disabled=!!i;$('#manut').style.display=i?'flex':'none';$('#diag').textContent='';$('#rep').textContent='Reparar instância';$('#rst').textContent='Restaurar backup';previa();$('#dlg').showModal()}
+function editar(i){editing=i||null;if(!i)$('#ram').value=Math.min(S.cfg?.ram||4,S.maxRam||4);foto=i?.foto||'';$('#dt').textContent=i?'EDITAR':'NOVA';$('#dlg').classList.toggle('edit',!!i);$('#nm').value=i?.name||'';if(i){$('#ver').value=i.version;$('#ram').value=i.ram}$('#ver').disabled=!!i;$('#manut').style.display=i?'flex':'none';$('#diag').textContent='';$('#rep').textContent='Reparar instância';previa();$('#dlg').showModal()}
 $('#prev').onclick=()=>$('#file').click();
-$('#rep').onclick=async()=>{const b=$('#rep');if((b.textContent===b.firstChild?._out?b.firstChild._pt:b.textContent)=='Reparar instância'){b.textContent='Confirmar reparo?';return}
+$('#rep').onclick=async()=>{const b=$('#rep');if(b.textContent=='Reparar instância'){b.textContent='Confirmar reparo?';return}
 const e=await api.repair(editing.id);b.textContent='Reparar instância';toast(e||'Pronto. Os arquivos serão baixados de novo ao jogar.')};
-const mostrarDiag=r=>{const d=$('#diag');d.textContent='';if(typeof r==='string'){toast(r);return}
-for(const i of r){const p=document.createElement('p');p.style.cssText='margin:4px 0;font-size:12px;opacity:'+(i.nivel==='ok'?.6:1);p.textContent=({ok:'✓ ',aviso:'• ',reparar:'! ',manual:'✕ '})[i.nivel]+i.texto;d.append(p)}
-if(r.some(i=>i.nivel==='reparar')){const b=document.createElement('button');b.className='btn';b.textContent='Reparar o que foi apontado';b.onclick=async()=>{b.disabled=true;mostrarDiag(await api.fix(editing.id))};d.append(b)}};
-$('#ver1').onclick=async()=>{$('#diag').textContent='Analisando, sem alterar nada…';const id=editing.id,r=await api.diag(id);if(editing?.id===id)mostrarDiag(r)};
-function avisar(r){const b=$('#upd');b.hidden=!r?.nova;if(r?.nova)b.textContent=`Nova versão ${r.nova} · Atualizar`}
-$('#upd').onclick=async()=>{const b=$('#upd');b.disabled=true;toast('Baixando atualização…');const r=await api.baixar();b.disabled=false;if(r?.error)toast(r.error)};
+function avisar(r){const b=$('#upd');b.hidden=!r?.nova;b.dataset.manual=r?.instalador?'':'1';if(r?.nova)b.textContent=r.instalador?`Nova versão ${r.nova} · Atualizar`:'Abrir versão no GitHub'}
+$('#upd').onclick=async()=>{const b=$('#upd');b.disabled=true;if(!b.dataset.manual)toast('Baixando atualização…');const r=await api.baixar();b.disabled=false;if(r?.error)toast(r.error)};
 $('#dup').onclick=async()=>{toast('Copiando…');const s=await api.dup(editing.id);$('#dlg').close();render(s);toast(s.msg)};
 $('#bkp').onclick=async()=>{$('#dlg').close();toast('Guardando…');toast(await api.backup(editing.id))};
-$('#rst').onclick=async()=>{const b=$('#rst');if((b.textContent===b.firstChild?._out?b.firstChild._pt:b.textContent)=='Restaurar backup'){b.textContent='Trocar os arquivos?';return}
-b.textContent='Restaurar backup';$('#dlg').close();toast('Restaurando…');toast(await api.restore(editing.id))};
-$('#imp').onclick=async()=>{$('#dlg').close();const m=await api.import(editing.id);if(m)toast(m)};
-for(const [b,f] of [['#pexp','expPerfil'],['#pimp','impPerfil']])$(b).onclick=async()=>{$('#dlg').close();const m=await api[f](editing.id);if(m)toast(m)};
-$('#vlog').onclick=async()=>{const t=await api.log(editing.id);$('#dlg').close();$('#dlog pre').textContent=t||'Ainda não há registro. Abra o jogo uma vez.';$('#dlog').showModal();$('#dlog pre').scrollTop=1e9};
-$('#lfechar').onclick=()=>$('#dlog').close();$('#lcopy').onclick=()=>{navigator.clipboard.writeText($('#dlog pre').textContent);toast('Registro copiado')};$('#nm').oninput=previa;$('#nofoto').onclick=()=>{foto='';previa()};$('#fechar').onclick=()=>$('#dlg').close();$('#fmods').onclick=()=>$('#dmods').close();$('#dmods').onclose=()=>openMods=null;
+$('#nm').oninput=previa;$('#nofoto').onclick=()=>{foto='';previa()};$('#fechar').onclick=()=>$('#dlg').close();$('#fmods').onclick=()=>$('#dmods').close();$('#dmods').onclose=()=>openMods=null;
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const m=await createImageBitmap(f),c=el('canvas'),l=Math.min(m.width,m.height);c.width=c.height=320;c.getContext('2d').drawImage(m,(m.width-l)/2,(m.height-l)/2,l,l,0,0,320,320);foto=c.toDataURL('image/jpeg',.85);previa()}catch{toast('Não consegui abrir essa imagem')}};
 
 function drawMods(id,l){const box=$('#mods');box.replaceChildren(...l.map(m=>{const d=el('div','mod'+(m.on?'':' off')),t=el('button','btn',m.on?'Desativar':'Ativar'),x=el('button','btn','Desinstalar'),ic=el(m.icon?'img':'b','mic',m.icon?'':m.name[0].toUpperCase());if(m.icon){ic.src=m.icon;ic.alt=''}
 const act=async action=>{const r=await api.modChange({id,file:m.file,action});if(r.error)toast(r.error);if(openMods==id)drawMods(id,r.mods)};
-t.onclick=()=>act('toggle');x.onclick=()=>{if((x.textContent===x.firstChild?._out?x.firstChild._pt:x.textContent)=='Desinstalar'){x.textContent='Confirmar?';return}act('remove')};d.append(ic,el('span','',m.name),t,x);return d}));
+t.onclick=()=>act('toggle');x.onclick=()=>{if(x.textContent=='Desinstalar'){x.textContent='Confirmar?';return}act('remove')};d.append(ic,el('span','',m.name),t,x);return d}));
 if(!l.length)box.append(el('div','mod','Nenhum mod nesta instância'))}
 async function showMods(){const id=openMods;if(!id)return;const l=await api.mods(id);if(openMods==id)drawMods(id,l)}
+function profileCode(id){
+ const dlg=$('#shortProfile'),field=$('#shortField'),send=$('#shortSend'),info=$('#shortInfo'),close=$('#shortClose');
+ const lang=(pt,en,es)=>({en,es,pt})[S.cfg?.idioma]||pt;
+ $('#shortTitle').textContent=id?lang('Compartilhar perfil','Share profile','Compartir perfil'):lang('Importar perfil','Import profile','Importar perfil');
+ field.value='';field.readOnly=!!id;field.hidden=!!id;send.disabled=false;
+ info.textContent=id?lang('Envia mods ativos, pacotes ZIP, shaders e ajustes Peaceful para o servidor. Quem tiver o código pode baixar por 7 dias. Até 80 MiB. Compartilhe apenas arquivos autorizados.','Uploads enabled mods, ZIP packs, shaders and Peaceful settings. Anyone with the code can download for 7 days. Up to 80 MiB. Only share authorized files.','Sube mods activos, paquetes ZIP, shaders y ajustes. Quien tenga el código puede descargar por 7 días. Hasta 80 MiB. Comparte solo archivos autorizados.'):lang('Cole as 10 letras para conferir os arquivos.','Paste the 10 letters to review the files.','Pega las 10 letras para revisar los archivos.');
+ const action=id?lang('Gerar e copiar','Generate & copy','Generar y copiar'):lang('Conferir','Review','Revisar');
+ send.textContent=action;close.onclick=()=>dlg.close();dlg.oncancel=e=>{if(send.disabled)e.preventDefault()};
+ field.onkeydown=e=>{if(e.key==='Enter')send.click()};
+ send.onclick=async()=>{
+  if(field.readOnly&&field.value){field.select();try{await navigator.clipboard.writeText(field.value)}catch{}return}
+  send.disabled=close.disabled=true;
+  info.textContent=id?lang('Enviando…','Uploading…','Enviando…'):lang('Baixando…','Downloading…','Descargando…');
+  try{
+   const r=await api.shareProfile(id?{id}:{code:field.value});
+   if(!r||r.cancelled){dlg.close();return}
+   if(r.error){info.textContent=r.error;return}
+   if(id){
+    field.hidden=false;field.value=r.code;field.select();
+    info.textContent=r.copied?lang('Copiado. Válido por 7 dias.','Copied. Valid for 7 days.','Copiado. Válido por 7 días.'):lang('Use Ctrl+C para copiar.','Use Ctrl+C to copy.','Usa Ctrl+C para copiar.');
+    send.textContent=lang('Copiar','Copy','Copiar');return
+   }
+   dlg.close();if(!busy){sel=r.selectedId;try{localStorage.sel=sel}catch{}}
+   $('#find').value='';render(r);toast(lang('Perfil importado','Profile imported','Perfil importado'));
+  }catch(e){info.textContent=e.message}finally{send.disabled=close.disabled=false}
+ };
+ dlg.showModal();if(!id)field.focus();
+}
+$('#shortExport').onclick=()=>profileCode(openMods);
+$('#shortImport').onclick=()=>profileCode();
+$('#shareCode').onclick=()=>profileCode(editing.id);
+async function local106(id){
+ if(!id)return toast('Selecione uma instância');
+ const r=await api.externalMods({action:'local',id});
+ if(r?.error){window.alert(r.error);return}
+ if(r?.ok&&openMods===id)await showMods();
+}
+$('#editJar').onclick=()=>local106(editing.id);
+$('#modsJar').onclick=()=>local106(openMods);
+
+
+$('#mrp').onclick=async()=>{
+  if(busy)return toast('Feche o jogo antes de importar');
+  $('#mrp').disabled=true;
+  try{
+    const r=await api.importMrpack();
+    if(!r)return;
+    if(r.error)return toast(r.error);
+    sel=r.selectedId;try{localStorage.sel=sel}catch{}
+    $('#find').value='';render(r);toast('Modpack importado!');
+  }catch(e){toast(e.message)}finally{$('#mrp').disabled=false}
+};
 $('#find').oninput=()=>render({...S,error:null});
 const NOMES={assets:'Sons e texturas','assets-copy':'Sons e texturas',natives:'Componentes do sistema',classes:'Bibliotecas','classes-custom':'Bibliotecas do Fabric'};
 function stage(n,title,pct){$('#prog .now span').textContent=title;$('#prog .now small').textContent=pct!=null?pct+'%':'';$('#prog .bar i').style.transform=`scaleX(${pct!=null?pct/100:(n+1)/4})`;
 document.querySelectorAll('#prog li').forEach((l,i)=>l.className=i<n?'ok':i==n?'at':'')}
-function progress(on){if(on)stage(0,'Conferindo sua conta');busy=on;$('#prog').style.display=on?'block':'none';$('.play').style.display=on?'none':''}
+function progress(on){if(on)stage(0,'Conferindo sua conta');busy=on;document.body.classList.toggle("playing101",!!on);document.body.classList.toggle('compact101',!!(busy&&S.cfg?.compact));kit101.wallpaper();$('#prog').style.display=on?'block':'none';$('.play').style.display=on?'none':''}
 async function jogar(server){
  if(busy)return toast('O jogo já está aberto ou em preparação');
  if(!S.name)return toast('Entre com sua conta Microsoft');
@@ -397,7 +444,7 @@ async function jogar(server){
  }catch(e){progress(false);$('#err').style.display='block';$('#err pre').textContent=e.message}
 }
 $('.play').onclick=()=>jogar();
-$('#acc').onclick=async()=>{if(busy)return toast('Feche o jogo antes de sair');await api.logout();S={instances:[]};clearTimeout(timer);run++;$('#intro').style.display='none';document.body.classList.remove('on');go('home');porta('entrar')};
+$('#acc').onclick=async()=>{if(busy)return toast('Feche o jogo antes de sair');await api.logout();S={instances:[]};kit101.wallpaper();clearTimeout(timer);run++;$('#intro').style.display='none';document.body.classList.remove('on');go('home');porta('entrar')};
 // ordem: login, abertura, client
 const DIZ={conferindo:'Conferindo sua conta…',entrar:'Entre com a conta Microsoft que tem o Minecraft.',pedindo:'Pedindo o código à Microsoft…',codigo:'Digite este código na página da Microsoft. Ele já foi copiado.',erro:''};
 function porta(estado,extra){$('#gate').classList.remove('fora');$('#gmsg').textContent=extra&&estado=='erro'?extra:DIZ[estado];
@@ -407,7 +454,7 @@ const b=$('#gentrar');b.hidden=!['entrar','codigo','erro'].includes(estado);b.te
 b.onclick=estado=='codigo'?()=>{navigator.clipboard?.writeText($('#codigo').textContent).catch(()=>{});api.abrirLogin()}:estado=='erro'?conferir:entrar;
 $('#goutra').hidden=estado!='erro'}
 function liberar(s){render(s);$('#gate').classList.add('fora');if(s.cfg?.intro===false)skip();else intro();
-wallpaper("wall");api.servers().then(drawServers);if(s.temRepo)api.atualizacao().then(avisar)}
+api.servers().then(drawServers);if(s.temRepo)api.atualizacao().then(avisar)}
 async function entrar(){porta('pedindo');const s=await api.login();if(s.name)liberar(s);else porta('erro',s.error)}
 async function conferir(){porta('conferindo');const s=await api.state();if(s.name)liberar(s);else porta(s.error?'erro':'entrar',s.error)}
 $('#goutra').onclick=entrar;
@@ -425,22 +472,14 @@ async function load(n){const box=$('.res'),id=$('#target').value,i=S.instances.f
 const r=await api.search({q:$('#q').value,type,version:i?.version||S.versions[0],offset:page*24});if(n!=seq)return;loading=false;
 if(r.error){const b=el('button','btn','Tentar de novo');if(page){b.classList.add('mais');b.onclick=()=>{b.remove();load(seq)};box.querySelector('.mais')?.remove();return box.append(b)}b.onclick=find;return box.replaceChildren(el('p','',r.error),b)}
 box.querySelector('.mais')?.remove();
-if(!page){have=new Set(i?await api.installed(id):[]);box.replaceChildren();box.scrollTop=0;if(!r.hits.length)box.append(el('p','','Nada encontrado'))}
+if(!page){have=new Set(i?await api.installed(id):[]);if(n!==seq)return;box.replaceChildren();box.scrollTop=0;if(!r.hits.length)box.append(el('p','','Nada encontrado'))}
 end=r.hits.length<24;box.append(...r.hits.map(h=>card(h,type,i?.id)));
 if(!end){const b=el('button','btn mais','Carregar mais');b.onclick=()=>{if(loading)return;b.textContent='Carregando...';page++;load(seq)};box.append(b)}}
-function find(){clearTimeout(st);const t=$('#target'),old=t.value||sel;t.replaceChildren(...S.instances.map(i=>new Option(`${i.name} · ${i.version}`,i.id)));if(!S.instances.length)t.add(new Option('Sem instância',''));else if(S.instances.some(i=>i.id==old))t.value=old;
+function find(){clearTimeout(st);seq++;const t=$('#target'),old=t.value||sel;t.replaceChildren(...S.instances.map(i=>new Option(`${i.name} · ${i.version}`,i.id)));if(!S.instances.length)t.add(new Option('Sem instância',''));else if(S.instances.some(i=>i.id==old))t.value=old;
 st=setTimeout(()=>{page=0;end=false;$('.res').replaceChildren(el('p','','Buscando...'));load(++seq)},300)}
 $('#q').oninput=$('#type').onchange=$('#target').onchange=find;
-function drawServers(l){
- let fav=[];try{fav=JSON.parse(localStorage.getItem('peace.favs')||'[]').filter(x=>l.includes(x))}catch{}
- const sorted=[...l].sort((a,b)=>Number(fav.includes(b))-Number(fav.includes(a)))
- $('.srv').replaceChildren(...sorted.slice(0,32).map(ip=>{const d=el('div','sv'),ic=el('i','noicon'),n=el('span'),info=el('small','','Verificando...'),j=el('button','','Entrar'),x=el('button','','×');const card=serverStyle(ip);
-d.style.setProperty('--server-color',card.color);n.append(el('b','',card.name||ip),info);
-d.oncontextmenu=e=>{e.preventDefault();editServerCard(ip,l)};
-ic.title='Personalizar cartão';ic.onclick=()=>editServerCard(ip,l);const star=el('button','pin',fav.includes(ip)?'★':'☆');star.title='Favoritas';
- star.onclick=()=>{localStorage.setItem('peace.favs',JSON.stringify(fav.includes(ip)?fav.filter(v=>v!==ip):[...fav,ip]));drawServers(l)};
- d.append(ic,n,star,j,x);
-api.ping(ip).then(r=>{info.textContent=r.ok?`${r.online}/${r.max} · ${r.ms} ms`:'Sem resposta';if(!r.ok)return;n.title=r.motd;if(r.icon){const m=el('img');m.src=r.icon;m.title=ic.title;m.onclick=ic.onclick;m.style.cursor='pointer';ic.replaceWith(m)}});
+function drawServers(l){$('.srv').replaceChildren(...l.slice(0,3).map(ip=>{const d=el('div','sv'),ic=el('i','noicon'),n=el('span'),info=el('small','','Verificando...'),j=el('button','','Entrar'),x=el('button','','×');n.append(el('b','',ip),info);d.append(ic,n,j,x);
+api.ping(ip).then(r=>{info.textContent=r.ok?`${r.online}/${r.max} · ${r.ms} ms`:'Sem resposta';if(!r.ok)return;n.title=r.motd;if(r.icon){const m=el('img');m.src=r.icon;ic.replaceWith(m)}});
 n.onclick=()=>{navigator.clipboard.writeText(ip);toast('IP copiado')};j.onclick=()=>jogar(ip);
 x.onclick=async()=>drawServers(await api.delServer(ip));return d}))}
 $('#adds').onclick=async()=>{drawServers(await api.addServer($('#ip').value));$('#ip').value=''};
@@ -451,47 +490,49 @@ if(m.phase){const p=m.phase,t=p.startsWith('Baixando ')?p.slice(9):'';
 if(m.step!=null)stage(m.step,p,m.pct);else if(p.includes('Java'))stage(0,'Instalando o Java');else if(p.includes('Fabric')&&!t.startsWith('class'))stage(1,'Montando o Fabric');else if(t)stage(2,NOMES[t]||'Arquivos do jogo',m.pct||0);else stage(0,'Preparando sua instância')}
 if(m.running){stage(3,'Abrindo o Minecraft');$('#cancel').style.display='none'}
 if(m.ready){stage(4,'Bom jogo');$('#prog .bar i').style.transform='scaleX(1)'}
-if(m.done){progress(false);if(m.error){$('#err').style.display='block';$('#err pre').textContent=m.error}}});}
+if(m.unconfirmed)toast("Minecraft encerrado sem confirmação.");if(m.done){progress(false);$('#err').style.display='none';if(m.error){$('#err').style.display='block';$('#err pre').textContent=m.error}}});}
 
-onpointermove=e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;$('#bg').style.transform=`translate(${-x*24}px,${-y*16}px)`};
+onpointermove=e=>{if(document.body.classList.contains("personal"))return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;$('#bg').style.transform=`translate(${-x*24}px,${-y*16}px)`};
 const c=$('body>canvas'),g=c.getContext('2d'),R=Math.random;
 function size(){c.width=innerWidth;c.height=innerHeight}onresize=size;size();
 const P=Array.from({length:30},()=>({x:R(),y:R(),z:.3+R(),a:R()*6}));
-(function loop(t){if(!document.body.classList.contains('on')||busy&&!document.hasFocus())return requestAnimationFrame(loop);g.clearRect(0,0,c.width,c.height);g.fillStyle='#f4f6f5';
+(function loop(t){if(busy&&S.cfg?.compact||document.hidden)return setTimeout(()=>requestAnimationFrame(loop),500);if(!document.body.classList.contains('on')||busy&&!document.hasFocus())return requestAnimationFrame(loop);g.clearRect(0,0,c.width,c.height);g.fillStyle='#f4f6f5';
 for(const p of P){p.y=(p.y+p.z*.0006)%1;p.x=(p.x+.0003*p.z+Math.sin(t/1400+p.a)*.0004)%1;g.globalAlpha=p.z*.4;g.globalAlpha=p.z>1.15?.35:p.z*.65;petal(g,p.x*c.width,p.y*c.height,p.z*p.z*6,p.a+t/1300,t/600+p.a)}
 requestAnimationFrame(loop)})(0);
 if(api)conferir();else porta('entrar');
 </script>
-<dialog id="profileDialog"></dialog>
-<script src="shareUI.js"></script>
+<dialog id="dnov" style="width:min(480px,92vw);max-height:82vh;padding:22px;border-radius:20px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Novidades</h2><form method="dialog"><button class="btn" aria-label="Fechar">✕</button></form></div>
+<small class="release" style="opacity:.68"></small><div class="lista" style="display:grid;gap:8px"></div>
+</dialog>
 <script>
-document.querySelector('#mrp').onclick=async b=>{
-  toast('Escolha o arquivo .mrpack');
-  const r=await window.peace.importMrpack();
-  if(!r)return;
-  if(r.error)return toast(r.error);
-  render(r);toast('Modpack importado!');
-};
-</script>
-<script>
-// Novidades: abre sozinho uma vez por versão e fica disponível em Ajustes
-(async()=>{
-  const n=await window.peace?.novidades?.();if(!n?.texto)return;
-  const d=document.querySelector('#dnov');
-  d.querySelector('h2').textContent='✨ NOVIDADES · '+n.versao;
-  d.style.cssText='width:min(520px,92vw);max-height:90vh;background:linear-gradient(160deg,#111720,#08090c);color:#fff';
-  const cores=['#57e389','#ff7b72','#8fe9ff','#ffd866','#c9a0ff','#ffa657'];
-  d.querySelector('.lista').replaceChildren(...[...n.texto.matchAll(/^- (\S+) \*\*(.+?)\*\* — (.+?)\r?$/gm)].map((m,i)=>{
-    const c=document.createElement('div'),e=document.createElement('span'),t=document.createElement('div'),a=document.createElement('b'),s=document.createElement('small');
-    c.style.cssText='display:flex;gap:14px;align-items:center;padding:8px 14px;border-radius:14px;background:#ffffff0d;border-left:3px solid '+cores[i%6];
-    e.style.fontSize='22px';s.style.cssText='display:block;opacity:.7';
-    e.textContent=m[1];a.textContent=m[2];s.textContent=m[3];t.append(a,s);c.append(e,t);return c}));
-  const b=document.createElement('button');b.className='btn';b.textContent='Novidades';b.onclick=()=>d.showModal();
-  document.querySelector('#cfg>div').append(b);
-  let visto;try{visto=localStorage.getItem('novidades2')}catch{}
-  if(visto!==n.versao)setTimeout(()=>{
-    if(document.querySelector('dialog[open]'))return;
-    d.showModal();try{localStorage.setItem('novidades2',n.versao)}catch{}
-  },6000);
+(()=>{
+ const d=document.getElementById('dnov'),button=document.createElement('button');
+ let loaded=false,key='';
+ async function start(){
+  if(loaded||!document.body.classList.contains('on')||!window.peace?.novidades)return;
+  loaded=true;
+  const n=await window.peace.novidades().catch(()=>null);if(!n?.texto){loaded=false;return}
+  const title=n.texto.match(/^# (.+)$/m)?.[1]||n.versao;
+  d.querySelector('.release').textContent=title;
+  for(const [,icon,label,desc] of n.texto.matchAll(/^- (\S+) \*\*(.+?)\*\* — (.+?)\r?$/gm)){
+   const row=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');
+   row.style.cssText='padding:12px 14px;background:#ffffff0b;border-radius:13px';
+   b.textContent=icon+'  '+label;p.textContent=desc;p.style.cssText='margin-top:5px;opacity:.75;line-height:1.45';
+   row.append(b,p);d.querySelector('.lista').append(row)
+  }
+  if(!d.querySelector('.lista').children.length)return;
+  key='pf-notes:'+title;
+  const open=()=>{if(d.open)return;d.showModal();try{localStorage.setItem(key,'1')}catch{}};
+  button.className='btn';button.textContent='Novidades';button.onclick=open;
+  document.querySelector('#cfg>div').append(button);
+  try{if(localStorage.getItem(key))return}catch{}
+  const show=()=>{if(!document.body.classList.contains('on'))return;
+   if(document.querySelector('dialog[open]')){document.querySelector('dialog[open]').addEventListener('close',show,{once:true});return}
+   try{if(localStorage.getItem(key))return}catch{}open()};
+  setTimeout(show,1500)
+ }
+ new MutationObserver(start).observe(document.body,{attributes:true,attributeFilter:['class']});start()
 })();
-</script></html>
+</script>
+</html>

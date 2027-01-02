@@ -12,7 +12,7 @@ import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 class Guarda {
-"""+part(g,'    record Weapon','    private static final Path FILE')+part(g,'    static boolean fits','    /** Nome do modelo')+part(g,'    static List<String> models','    static void load()')+part(g,'    static void restore','    static boolean save()')+part(g,'    static boolean persist','    public static BakedModel')+"""
+"""+part(g,'    record Weapon','    private static final Path FILE')+part(g,'    static boolean fits','    /** Nome do modelo')+part(g,'    static List<String> models','    static void load()')+part(g,'    static void restore','    static boolean save()')+part(g,'    static boolean persist','    /** Item com desenho próprio')+"""
  static boolean save(){return persist(Path.of("settings.txt"));}
 }
 class Wardrobe {

@@ -19,6 +19,10 @@ abstract class HeldItemMixin {
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void peaceful$push(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swing, ItemStack item, float equip, MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
         matrices.push();
+        if(!item.isEmpty() && swing>0 && Module.SWING.active()){
+            float side=(player.getMainArm()==net.minecraft.util.Arm.RIGHT)==(hand==Hand.MAIN_HAND)?1:-1;
+            Visual.swing(matrices,swing,side);
+        }
         Visual.hand(matrices, hand == Hand.MAIN_HAND, item.isOf(Items.SHIELD), item);
     }
 

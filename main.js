@@ -18,7 +18,7 @@ const state=()=>({name:session?.name||null,instances:list(),versions:VERSIONS,ma
 const photo=f=>typeof f=='string'&&f.length<300000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f)?f:'';
 const emit=m=>win&&!win.isDestroyed()&&win.webContents.send('ev',m);
 // sem conta Microsoft nada funciona, nem que a tela peça
-const LIVRE=['state','login','logout','perfil','abrirLogin','novidades'];
+const LIVRE=['state','login','logout','perfil','abrirLogin'];
 const rota=(canal,fn)=>ipcMain.handle(canal,(...a)=>session||LIVRE.includes(canal)?fn(...a):null);
 let pagina='';
 rota('state',async()=>{if(!session)try{session=await auth.restore();guardar()}catch(e){return{...state(),error:'Não consegui entrar com a conta salva: '+e.message}}return state()});
@@ -57,31 +57,52 @@ rota('play',async(_,{id,server}={})=>{
       session=fresh;
     }
     const prefs=ajustes.ler(af());
+    const gpu=require('./grafico'),pack=list().some(i=>i.id===id&&i.mrpack);
+    let teste=false;
+    if(gpu.amd(manut.registro(dir))){
+      const files=gpu.ixeris(dir);
+      const r=await dialog.showMessageBox(win,{type:'warning',title:'Compatibilidade gráfica',message:inst.name+' · Falha no driver AMD',
+        detail:'Testar em janela, sem shaders do Iris e sem adicionar mods de desempenho?'+(files.length?' O teste também desativa '+files.join(', ')+'.':'')+' Você pode reativar o Ixeris em Mods e os shaders e a tela cheia no jogo. As opções alteradas ficam salvas com a extensão .antes-peaceful.',
+        buttons:['Testar em janela','Iniciar normalmente','Cancelar'],cancelId:2,defaultId:0});
+      if(r.response===2){finish(null);return {ok:false}}
+      signal.throwIfAborted();
+      if(r.response===0){gpu.aplicar(dir);teste=true}
+    }
     if(prefs.autoRam)inst.ram=central.ram(dir,maxRam);
     if(prefs.autoBackup){
       emit({step:0,phase:'Backup de mundos e opções'});
       await central.backup(root,inst.id,signal);
       signal.throwIfAborted();
     }
+    if(prefs.autoFix){
+      emit({step:0,phase:'Verificando arquivos do jogo'});
+      await diag.reparar(__dirname,root,{id:inst.id,version:inst.version},pct=>emit({verificando:pct}));
+      signal.throwIfAborted();
+    }
     emit({step:0,phase:'Conferindo Fabric API'});
     await modrinth.ensureFabric(dir,inst.version,signal);
-    await modrinth.ensurePerf(dir,inst.version,signal);
+    if(!teste&&!pack)await modrinth.ensurePerf(dir,inst.version,signal);
     signal.throwIfAborted();
     prep.installJar(dir,jar);
     const cfg=ajustes.ler(af()),child=job.child=utilityProcess.fork(path.join(__dirname,'launch.js'));
     child.on('message',m=>{
       if(game!==job||signal.aborted||job.ended)return;
       if(m.done){job.ended=true;job.error=m.error;return}
-      if(m.running){job.running=true;discord.estado('Jogando Minecraft '+inst.version)}
-      if(m.ready&&cfg.aoAbrir=='minimizar')win?.minimize();
+      if(m.running){job.running=true;discord.estado(cfg.presence==='private'?'Jogando Minecraft':cfg.presence==='instance'?('Minecraft '+inst.version+' · '+inst.name).slice(0,96):'Jogando Minecraft '+inst.version)}
+      if(m.ready)job.ready=true;
+      if(m.ready&&(cfg.compact||cfg.aoAbrir=='minimizar'))win?.minimize();
       emit(m);
     });
     child.on('exit',code=>{
       const err=job.ended?job.error:'O processo de inicialização fechou inesperadamente ('+code+').';
       if(!err||signal.aborted)return finish(err);
+      const status=require('./extras').exitState(job,job.ended?undefined:code,err,manut.registro(dir));
+      if(status==='ok')return finish(null);
+      if(status==='unknown'){if(!job.ready)emit({unconfirmed:true});return finish(null)}
       const why=core98.causa(err+'\n'+manut.registro(dir));
       finish(why+'\n\n'+err);
     });
+    if(teste)cfg.tela="janela";
     child.postMessage({root,inst,server,auth:session,cfg});
     return {ok:true};
   }catch(e){
@@ -112,6 +133,41 @@ rota('modChange',(_,{id,file,action})=>{const d=idir(id);if(!d)return{mods:[]};i
 rota('repair',(_,id)=>{const i=list().find(i=>i.id==id);if(!i)return'Instância não encontrada';if(game)return'Feche o jogo antes de reparar';
   try{manut.reparar(path.join(app.getPath('userData'),'game'),i.version);return''}catch(e){return'Não consegui reparar: '+e.message}});
 // uma cópia por vez e nunca com o jogo aberto
+let sharing=false;
+rota('shareProfile',async(_,{id,code}={})=>{
+  if(sharing)return {error:'Aguarde o compartilhamento em andamento.'};
+  sharing=true;
+  try{
+    const share=require('./share');
+    if(id!==undefined){
+      const i=prep.select(list(),id,maxRam);
+      let user=session;
+      if(user.expiresAt<Date.now()+180000){
+        user=await auth.restore();
+        if(!user||session?.uuid!==user.uuid)throw Error('Entre novamente na conta Microsoft.');
+        session=user;
+      }
+      const key=await share.upload(idir(id),i,user);
+      try{require('electron').clipboard.writeText(key);return {code:key,copied:true}}
+      catch{return {code:key,copied:false}}
+    }
+    const pack=await share.download(code,VERSIONS);
+    const choice=await dialog.showMessageBox(win,{type:'warning',title:'Peaceful',message:pack.name+' · Minecraft '+pack.version,
+      detail:'Enviado por '+pack.player+' · '+pack.files.length+' arquivos\nMods executam código. Instale apenas se confiar no remetente.\n\n'+pack.files.slice(0,12).map(f=>f.path).join('\n')+(pack.files.length>12?'\n…':''),
+      buttons:['Criar nova instância','Cancelar'],cancelId:1,defaultId:1});
+    if(choice.response!==0)return {cancelled:true};
+    const newId=require('crypto').randomUUID().replaceAll('-',''),base=path.join(app.getPath('userData'),'game','instances');
+    await fs.promises.mkdir(base,{recursive:true});
+    const dest=path.join(base,newId);
+    try{
+      await share.install(dest,pack);
+      write([...list(),{id:newId,name:pack.name,version:pack.version,ram:Math.min(maxRam,Math.max(2,pack.ram)),foto:'',mrpack:true}]);
+    }catch(e){if(e.code!=='EEXIST')fs.rmSync(dest,{force:true,recursive:true});throw e}
+    return {...state(),selectedId:newId};
+  }catch(e){return {error:e.message}}
+  finally{sharing=false}
+});
+
 async function copia(id,fn){
   const i=list().find(i=>i.id==id);if(!i)return'Instância não encontrada';
   if(game)return'Feche o jogo primeiro';if(copiando)return'Espere a cópia terminar';
@@ -121,19 +177,19 @@ rota('dup',async(_,id)=>{const msg=await copia(id,async(i,root)=>{const novo=Dat
 rota('backup',(_,id)=>copia(id,async(i,root)=>{await manut.backup(root,i.id);return'Backup guardado (ficam os 3 últimos)'}));
 rota('restore',(_,id)=>copia(id,async(i,root)=>'Restaurado o backup de '+new Date(await manut.restaurar(root,i.id)).toLocaleString('pt-BR')));
 rota('import',(_,id)=>copia(id,async(i,root)=>{
-  const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha a pasta .minecraft ou de outra instância','Choose a .minecraft or instance folder'),defaultPath:path.join(app.getPath('appData'),'.minecraft'),properties:['openDirectory','showHiddenFiles']});
+  const e=await dialog.showOpenDialog(win,{title:'Escolha a pasta .minecraft ou de outra instância',defaultPath:path.join(app.getPath('appData'),'.minecraft'),properties:['openDirectory','showHiddenFiles']});
   if(e.canceled)return'';
   const r=await manut.importar(root,i.id,e.filePaths[0]);
   return `${r.mods} mods importados${r.pulados?`, ${r.pulados} pulados`:''}. Confira se são da versão ${i.version}.`}));
-const dialogName=(pt,en)=>ajustes.ler(af()).idioma==='en'?en:pt;
 const filtro=[{name:'Perfil Peaceful',extensions:['json']}];
 rota('expPerfil',(_,id)=>copia(id,async(i,root)=>{
-  const e=await dialog.showSaveDialog(win,{title:dialogName('Salvar perfil','Save profile'),defaultPath:'perfil-peaceful.json',filters:filtro});
+  const e=await dialog.showSaveDialog(win,{title:'Salvar perfil',defaultPath:'perfil-peaceful.json',filters:filtro});
   if(e.canceled)return'';manut.exportar(root,i.id,e.filePath);return'Perfil exportado'}));
 rota('importMrpack',async()=>{
   if(game||copiando)return{error:'Feche o jogo antes de importar'};
   const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha o modpack','Choose a modpack'),filters:[{name:'Modpack Modrinth',extensions:['mrpack']}],properties:['openFile']});
   if(e.canceled)return null;
+  if(game||copiando)return{error:"Espere a operação atual terminar"};
   copiando=true;
   const id=require('crypto').randomUUID().replaceAll('-',''),dir=path.join(app.getPath('userData'),'game','instances',id);
   try{
@@ -141,15 +197,19 @@ rota('importMrpack',async()=>{
     const ok=await dialog.showMessageBox(win,{type:'warning',buttons:['Importar','Cancelar'],cancelId:1,message:p.name+' · '+p.version,detail:'Mods executam código no seu PC. Importe só pacotes em que você confia.'});
     if(ok.response!==0)return null;
     await mrpack.instalar(p,dir,pct=>emit({verificando:pct}));
-    write([...list(),{id,name:p.name,version:p.version,ram:Math.min(maxRam,4),foto:''}]);
+    write([...list(),{id,mrpack:true,name:p.name,version:p.version,ram:Math.min(maxRam,4),foto:''}]);
     return{...state(),selectedId:id};
   }catch(err){fs.rmSync(dir,{recursive:true,force:true});return{error:'Não consegui importar: '+err.message}}
   finally{copiando=false}
 });
 rota('impPerfil',(_,id)=>copia(id,async(i,root)=>{
-  const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha o perfil','Choose a profile'),filters:filtro,properties:['openFile']});
+  const e=await dialog.showOpenDialog(win,{title:'Escolha o perfil',filters:filtro,properties:['openFile']});
   if(e.canceled)return'';manut.receber(root,i.id,e.filePaths[0]);return'Perfil aplicado. Vale na próxima vez que abrir o jogo.'}));
 rota('galeria',async()=>{try{return await central.gallery(config.repo)}catch{return require('./galeria.json')}});
+rota('studio',async(_,q)=>{
+  try{return await require('./studio').studio({root:path.join(app.getPath('userData'),'game'),list:list(),win,dialog,shell,busy:()=>!!game||copiando},q)}
+  catch(e){return {error:e.message}}
+});
 rota('central',async(_,{id,action})=>{
   const inst=list().find(i=>i.id===id);
   if(!inst||!/^[a-zA-Z0-9_-]{1,80}$/.test(id))return 'Selecione uma instância';
@@ -174,8 +234,7 @@ rota('fix',(_,id)=>copia(id,(i,root)=>diag.reparar(__dirname,root,alvo(i),pct=>e
 rota('verify',(_,id)=>copia(id,async(i,root)=>{
   const r=await verificar(root,i.version,pct=>emit({verificando:pct}));
   return r.defeito?`${r.defeito} com defeito apagado(s). Serão baixados de novo ao jogar.`:`Tudo certo: ${r.conferidos} arquivos conferidos.`}));
-rota('novidades',()=>({versao:app.getVersion(),texto:fs.readFileSync(path.join(__dirname,'NOVIDADES.md'),'utf8')}));
-rota('atualizacao',async()=>{try{return await atualizar()}catch(e){return{error:'Não consegui procurar: '+e.message}}});
+rota('atualizacao',async()=>{try{return await atualizar()}catch(e){return{error:e.message}}});
 let atualizando=false;
 rota('baixar',async()=>{
   if(!nova)return null;
@@ -194,7 +253,7 @@ rota('baixar',async()=>{
 });
 // o caminho do Java só entra pela janela de escolher arquivo, nunca pela tela
 rota('javaEscolher',async()=>{
-  const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha o javaw.exe','Select javaw.exe'),properties:['openFile'],filters:process.platform=='win32'?[{name:'Java',extensions:['exe']}]:[]});
+  const e=await dialog.showOpenDialog(win,{title:'Escolha o javaw.exe',properties:['openFile'],filters:process.platform=='win32'?[{name:'Java',extensions:['exe']}]:[]});
   if(e.canceled)return{cfg:ajustes.ler(af())};
   const f=e.filePaths[0],v=/^javaw?(\.exe)?$/i.test(path.basename(f))?ajustes.versaoJava(f):0;
   return v>=17?{cfg:ajustes.mudar(af(),'java',f),msg:'Java '+v+' escolhido'}:{cfg:ajustes.ler(af()),msg:v?'Esse Java é o '+v+'. Precisa ser 17 ou mais novo.':'Esse arquivo não é um Java'}});
@@ -203,111 +262,28 @@ rota('pasta',async()=>{const d=path.join(app.getPath('userData'),'game');fs.mkdi
 rota('discord',()=>shell.openExternal('https://discord.gg/gKCuTuwNNN'));
 app.whenReady().then(()=>{discord.estado('No launcher');discord.ligar(ajustes.ler(af()).discord);win=new BrowserWindow({width:1280,height:760,minWidth:900,minHeight:600,autoHideMenuBar:true,backgroundColor:'#050606',icon:__dirname+'/src/img/icone.ico',webPreferences:{preload:__dirname+'/preload.js'}});win.loadFile('src/index.html')});
 app.on('window-all-closed',()=>app.quit());
-const studio=require('./studio'),{pathToFileURL}=require('node:url');
-const wallTypes=['png','jpg','jpeg','webp','gif','mp4','webm'];
-const validWall=file=>typeof file==='string'&&wallTypes.includes(path.extname(file).slice(1).toLowerCase())&&fs.statSync(file).isFile();
-const wallFile=()=>path.join(app.getPath('userData'),'wallpaper.json');
-const plus=require('./toolsPlus');
-rota('studio',async(_,{action,id,month,name})=>{
- if(action==='wall'||action==='choose'||action==='clear'){
-  if(action==='choose'){
-   const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Wallpaper',extensions:wallTypes}]});
-   if(r.canceled)return null;
-   if(!validWall(r.filePaths[0]))throw new Error('Invalid wallpaper');
-   prep.atomic(wallFile(),JSON.stringify(r.filePaths[0]));
-  }
-  if(action==='clear')prep.atomic(wallFile(),'""');
+
+const extras=require('./extras');
+rota('externalMods',async(_,{action,id}={})=>{
+ try{
+  const i=prep.select(list(),id,maxRam);
+  if(action!=='local')throw Error('Ação inválida');
+  if(copiando||game)throw Error('Feche o jogo para instalar mods.');
+  copiando=true;
   try{
-   const file=JSON.parse(fs.readFileSync(wallFile(),'utf8'));
-   if(validWall(file))return pathToFileURL(file).href;
-  }catch{}
-  return '';
- }
- if(action==='stats'&&/^\d{4}-\d{2}$/.test(month))return list().map(i=>({name:i.name,version:i.version,id:i.id,...studio.stats(idir(i.id),month)}));
- const d=idir(id);if(!d)return null;
- if(action==='bench')return plus.benchmarks(d);
- if(action==='crashInfo')return plus.crashes(d);
- if(action==='packs')return plus.packs(d);
- if(['on','off','up','down','packZip','photo'].includes(action))return copia(id,async()=>{
-   if(action==='packZip'||action==='photo'){
-     const photo=action==='photo';
-     const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:photo?'PNG / JPEG':'ZIP',extensions:photo?['png','jpeg','jpg']:['zip']}]});
-     if(r.canceled)return '';
-     const f=r.filePaths[0];
-     if(!photo)plus.install(d,f);
-     else {
-       if(fs.statSync(f).size>24000000)return '24 MB';
-       const img=require('electron').nativeImage.createFromPath(f);
-       if(img.isEmpty())return 'PNG / JPEG';
-       const {width,height}=img.getSize();
-       const small=Math.max(width,height)>2048?img.resize(width>height?{width:2048}:{height:2048}):img;
-       const dest=plus.safe(d,'config','peaceful','inventory.png');
-       if(fs.existsSync(dest))fs.copyFileSync(dest,plus.safe(d,'config','peaceful','inventory.previous.png'));
-       prep.atomic(dest,small.toPNG());
-     }
-   }else plus.change(d,name,action);
-   return 'OK'
- });
- if(action==='media')return studio.media(d);
- if(action==='clips'){const folder=path.join(d,'clips');fs.mkdirSync(folder,{recursive:true});return shell.openPath(folder)}
- if(action==='push'||action==='pull')return copia(id,async(i,root)=>{
-   const r=await dialog.showOpenDialog(win,{title:'Peaceful • OneDrive / Dropbox / Drive',properties:['openDirectory']});
-   if(r.canceled)return '';
-   const f=path.join(r.filePaths[0],'Peaceful-'+i.version+'.json');
-   if(action==='push'){
-     if(fs.existsSync(f)){const a=await dialog.showMessageBox(win,{message:path.basename(f),buttons:['Cancel','Replace'],cancelId:0,defaultId:0});if(a.response!==1)return ''}
-     manut.exportar(root,id,f)
-   }else manut.receber(root,id,f);
-   return 'OK • '+path.basename(f)
- });
+   const dir=idir(i.id);
+   const pick=await dialog.showOpenDialog(win,{title:i.name+' · Fabric '+i.version,filters:[{name:'Fabric',extensions:['jar']}],properties:['openFile','multiSelections']});
+   if(pick.canceled||!pick.filePaths.length)return {cancel:true};
+   const result=[];
+   for(const file of pick.filePaths){
+    try{result.push('✓ '+await extras.local(dir,file,i.version))}
+    catch(e){result.push(path.basename(file)+' — '+e.message)}
+   }
+   await dialog.showMessageBox(win,{message:i.name+' · '+i.version,detail:result.join('\n').slice(0,2400),buttons:['OK']});
+   return {ok:true};
+  }finally{copiando=false}
+ }catch(e){return {error:e.message}}
 });
 
-const share=require('./shareProfile')
-let pendingProfile
-rota('shareProfile',async(_,req)=>{
- if(game||copiando)return {error:'busy'}
- copiando=true
- try{
-  const dir=path.join(app.getPath('userData'),'game','instances')
-  const filters=[{name:'Peaceful Profile',extensions:['txt']}]
-  if(req.op==='clear'){pendingProfile=null;return {}}
-  if(req.op==='new'||req.op==='read'||req.op==='file'){
-   pendingProfile=null
-   let code=req.code
-   if(req.op==='new'){
-    const i=list().find(i=>i.id===req.id)
-    if(!i)throw Error('invalid')
-    code=await share.create(path.join(dir,i.id),i,req.offline!==false)
-   }
-   if(req.op==='file'){
-    const d=await dialog.showOpenDialog(win,{filters,properties:['openFile']})
-    if(d.canceled)return {cancel:true}
-    if(fs.statSync(d.filePaths[0]).size>=130*1024*1024)throw Error('large')
-    code=await fs.promises.readFile(d.filePaths[0],'utf8')
-   }
-   const p=share.decode(code),key=require('crypto').randomUUID()
-   pendingProfile={key,code,output:req.op==='new'}
-   return {key,prefix:code.slice(0,47),name:p.name,version:p.version,ram:Math.min(maxRam,Math.max(2,Math.round(p.ram))),len:code.length,
-    files:p.files.map(([k,n])=>share.dirs[k]+'/'+n),embedded:p.files.filter(a=>a[0]!==3&&a.length===5).length}
-  }
-  const entry=pendingProfile
-  if(!entry||entry.key!==req.key)throw Error('invalid')
-  if(req.op==='install'&&!entry.output){
-   const selectedId=await share.install(dir,share.decode(entry.code),maxRam,i=>write([...list(),i]))
-   pendingProfile=null
-   return {state:state(),selectedId}
-  }
-  if(req.op==='copy'&&entry.output){
-   require('electron').clipboard.writeText(entry.code)
-   return {ok:true}
-  }
-  if(req.op==='save'&&entry.output){
-   const d=await dialog.showSaveDialog(win,{filters,defaultPath:'Peaceful-Profile.txt'})
-   if(d.canceled)return {cancel:true}
-   await fs.promises.writeFile(d.filePath,entry.code)
-   return {ok:true}
-  }
-  return {error:'invalid'}
- }catch(e){return {error:['network','large','invalid'].includes(e.message)?e.message:req.op==='install'?'network':'invalid'}}
- finally{copiando=false}
-})
+
+rota('novidades',()=>({versao:app.getVersion(),texto:fs.readFileSync(path.join(__dirname,'NOVIDADES.md'),'utf8')}));

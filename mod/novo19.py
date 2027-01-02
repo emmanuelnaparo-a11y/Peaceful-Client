@@ -103,7 +103,7 @@ def ajustes(J, raiz, mc):
         for a in ('mixin/MenuButtonMixin.java','mixin/MenuSliderMixin.java'):
             p=J/a; p.write_text(re.sub(r'(\w)\.get([XY])\(\)',lambda m:f'{m[1]}.{m[2].lower()}',p.read_text(encoding='utf-8')),encoding='utf-8')
         p=J/'HudEditor.java'
-        t,n=re.subn(r'ButtonWidget\.builder\((Text\.literal\(Lang\.t\("\w+"\)\)), (b -> .*?)\)\s*\.dimensions\(([^)]*?), 80, 20\)\.build\(\)\)',
+        t,n=re.subn(r'ButtonWidget\.builder\((Text\.literal\("\w+"\)), (b -> .*?)\)\s*\.dimensions\(([^)]*?), 80, 20\)\.build\(\)\)',
                     r'new ButtonWidget(\3, 80, 20, \1, \2))',p.read_text(encoding='utf-8'),flags=re.S)
         if n!=2: sys.exit('Adaptador desatualizado (1.19.2): botões do editor')
         p.write_text(t,encoding='utf-8')

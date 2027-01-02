@@ -5,3 +5,9 @@ compatibility_date = "2026-12-01"
 binding = "DB"
 database_name = "peaceful"
 database_id = "COLE_AQUI_O_ID"
+
+[[r2_buckets]]
+binding = "PROFILES"
+bucket_name = "peaceful-profiles"
+[triggers]
+crons = ["15 * * * *"]

@@ -36,7 +36,6 @@ public class Peaceful implements ClientModInitializer {
         net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin.register(context ->
                 Guarda.models().forEach(n -> context.addModels(Guarda.id(n))));
         Waypoints.load();
-        HandGlowFeature.register();
         MenuFx.register();
         KeyBinding menu = key("menu", GLFW.GLFW_KEY_RIGHT_SHIFT), zoom = key("zoom", GLFW.GLFW_KEY_C),
                 look = key("freelook", GLFW.GLFW_KEY_LEFT_ALT), mark = key("waypoint", GLFW.GLFW_KEY_B);
@@ -53,12 +52,12 @@ public class Peaceful implements ClientModInitializer {
             }
             Game.tick(mc, zoom.isPressed(), look.isPressed());
             Visual.tick(mc);
-            Inventario.glint(mc);
-            if(mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen<?>) Inventario.watch(mc);
             World.tick(mc);
-            Arena.tick(mc);
+            CombatStats.tick(mc);
             Combat.tick(mc);
             Pulse.tick(mc);
+            Atelier.tick(mc);
+            Bench.tick(mc);
             Media.tick();
             PlayTime.tick(mc);
             CapeLocal.tick();
@@ -67,7 +66,7 @@ public class Peaceful implements ClientModInitializer {
             if (Module.MENUS.active() && mc.currentScreen != null && mc.currentScreen.getClass() == net.minecraft.client.gui.screen.TitleScreen.class) mc.setScreen(new MainMenu());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(Game::restoreGamma);
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { Arena.stop(); Media.stop(); PlayTime.stop(); });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { Media.stop(); PlayTime.stop(); });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             var mc = MinecraftClient.getInstance();
@@ -85,16 +84,14 @@ public class Peaceful implements ClientModInitializer {
 
         WorldRenderEvents.AFTER_TRANSLUCENT.register(Waypoints::render);
         WorldRenderEvents.AFTER_ENTITIES.register(World::hitboxes);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(Combat::render);
+        WorldRenderEvents.AFTER_ENTITIES.register(Combat::render);
         WorldRenderEvents.BLOCK_OUTLINE.register(World::blockOutline);
         HudRenderCallback.EVENT.register((ctx, tick) -> {
             var mc = MinecraftClient.getInstance();
-            Stats.frame();
-            Benchmark.frame(mc);
             if (mc.player == null || mc.options.hudHidden || mc.currentScreen instanceof HudEditor) return;
-            for (Module m : Module.values()) if (m.active() && m.isHud() && Match.visible(m)) Hud.draw(ctx, m, false);
-            Arena.overlay(ctx,mc);
+            for (Module m : Module.values()) if (m.active() && m.isHud()) Hud.draw(ctx, m, false);
             Pulse.overlay(ctx,mc);
+            Bench.frame();
         });
     }
 
@@ -104,19 +101,18 @@ public class Peaceful implements ClientModInitializer {
 
     /** Uma linha por módulo: NOME ligado favorito tecla tamanho x y chave=índice... */
     static void save() {
-        Stats.saveLayout();
         try { Files.write(FILE, lines()); } catch (IOException e) { System.err.println("Peaceful: " + e.getMessage()); }
     }
 
     static List<String> lines() {
         List<String> lines = new ArrayList<>();
         for (Module m : Module.values()) {
-            if(m.retired())continue;
             StringBuilder b = new StringBuilder(m.name() + " " + m.on + " " + m.fav + " " + m.hotkey + " " + m.scale + " " + m.px + " " + m.py);
             m.values.forEach((k, v) -> b.append(' ').append(k).append('=').append(v));
             lines.add(b.toString());
         }
-        for (Movable m : Movable.values()) if (m.dx != 0 || m.dy != 0 || m.scale != 100) lines.add(m.line());
+        lines.add(SprintLabel.line(SprintLabel.value));
+        for (Movable m : Movable.values()) if (m.dx != 0 || m.dy != 0) lines.add(m.line());
         return lines;
     }
 
@@ -128,27 +124,26 @@ public class Peaceful implements ClientModInitializer {
     static void apply(List<String> lines) {
         Movable.resetAll();
         for (String line : lines) {
+            if (line.startsWith("@sprint ")) continue;
             if (line.startsWith("@mover ")) { Movable.load(line); continue; }
             String[] v = line.split(" ");
             try {
-                Module m = Module.valueOf(v[0]); if(m.retired()) continue;
+                Module m = Module.valueOf(v[0]);
                 // formato da etapa 5: nome ligado rótulo fundo 24h extra tamanho x y
                 boolean old = v.length == 9 && !v[8].contains("=") && (v[3].equals("true") || v[3].equals("false"));
                 m.on = Boolean.parseBoolean(v[1]);
                 m.fav = !old && Boolean.parseBoolean(v[2]);
                 if (!old) m.hotkey = Integer.parseInt(v[3]);
                 int at = old ? 6 : 4;
-                m.scale = Math.max(25,Math.min(400,Integer.parseInt(v[at])));
+                m.scale = Integer.parseInt(v[at]);
                 m.px = Float.parseFloat(v[at + 1]);
                 m.py = Float.parseFloat(v[at + 2]);
                 for (int i = 7; !old && i < v.length; i++) {
                     String[] kv = v[i].split("=");
-                    if (m.values.containsKey(kv[0])) {
-                        int idx=Integer.parseInt(kv[1]);
-                        m.values.put(kv[0],idx>=0 && idx<m.options.get(kv[0]).values().length ? idx : 0);
-                    }
+                    if (m.values.containsKey(kv[0])) m.values.put(kv[0], Integer.parseInt(kv[1]));
                 }
             } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) { System.err.println("Peaceful: linha ignorada " + line); }
         }
+        SprintLabel.restore(lines);
     }
 }

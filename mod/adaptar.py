@@ -227,6 +227,7 @@ if n2>=9:  # 1.21.9+
     sys.path.insert(0,str(pathlib.Path(__file__).parent)); import novo9; novo9.aplicar(J, n2)
 if antigo:
     # vértices precisam de next()
+    troca('Atelier.java','.color(r*l,g*l,bl*l,1f);','.color(r*l,g*l,bl*l,1f).next();')
     troca('Fx.java','(float)min(1,a));','(float)min(1,a)).next();')
     # Identifier sem fábricas
     for p in J.rglob('*.java'):
@@ -309,7 +310,7 @@ _m=tuple(int(x) for x in mc.split('.'))
 if _m<(1,20,5): troca('Guarda.java','return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);','return stack.getNbt() != null && stack.getNbt().contains("CustomModelData");')
 elif _m>=(1,21,2): troca('Guarda.java','return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);',
     'return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA)\n                || !java.util.Objects.equals(stack.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL),\n                        stack.getItem().getComponents().get(net.minecraft.component.DataComponentTypes.ITEM_MODEL));')
-if _m>=(1,21,4): troca('Guarda.java','if (!sword && doServidor(stack)) return null;','if (!sword && doServidor(stack)) return stack;')
+if _m>=(1,21,4): troca('Guarda.java','if (doServidor(stack)) return null;','if (doServidor(stack)) return stack;')
 # tela de servidores: ConnectScreen.connect e o pacote dela mudam com a versão
 _v=tuple(int(x) for x in mc.split('.')); _p=J/'Servers.java'; _s=_p.read_text(encoding='utf-8')
 if _v<(1,20,2): _s=_s.replace('ServerInfo.ServerType.OTHER','false')
@@ -462,12 +463,9 @@ _pv=tuple(int(x) for x in mc.split('.'))
 _pf=J/'mixin/PopMixin.java'; _s=_pf.read_text(encoding='utf-8')
 _cab=_s[:_s.index('@Mixin(')]
 if _pv==(1,19,2):
-    # Fonte nativa para medir e desenhar com as mesmas métricas na 1.19.2.
-    for file in J.rglob('*.java'):
-        before=file.read_text('utf8')
-        after=re.sub(r'\.withFont\((?:[^()]|\([^()]*\))*\)', '', before)
-        if before!=after: file.write_text(after,'utf8')
-    _pf.write_text((root/'novo19/Pop192.java').read_text('utf8'),'utf8')
+    # Nesta versão a sobrecarga de translate recebe apenas doubles.
+    _s=_s[:_s.index('    @ModifyArgs',_s.index('private void peaceful$placeD'))]+'}\n'
+    _pf.write_text(_s,encoding='utf-8')
 elif _pv>=(1,21,6):  # passou para InGameOverlayRenderer, em perspectiva
     _extra=', net.minecraft.client.render.command.OrderedRenderCommandQueue queue' if _pv>=(1,21,9) else ''
     _args='net.minecraft.client.util.math.MatrixStack matrices, float delta'+_extra+', CallbackInfo ci'
@@ -597,12 +595,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 if _pv < (1,20,2):
     _code='''@Mixin(net.minecraft.client.network.AbstractClientPlayerEntity.class)
 abstract class CapeLocalMixin {
-    @Inject(method="getElytraTexture",at=@At("RETURN"),cancellable=true)
-    private void peaceful$wing(CallbackInfoReturnable<Identifier> cir){
-        if((Object)this!=MinecraftClient.getInstance().player)return;
-        var wing=peaceful.CapeLocal.wing();
-        if(wing!=null)cir.setReturnValue(wing);
-    }
     @Inject(method="getCapeTexture",at=@At("RETURN"),cancellable=true)
     private void peaceful$cape(CallbackInfoReturnable<Identifier> cir){
         if((Object)this != MinecraftClient.getInstance().player)return;
@@ -619,7 +611,7 @@ abstract class CapeLocalMixin {
     @Inject(method="getSkinTextures",at=@At("RETURN"),cancellable=true)
     private void peaceful$cape(CallbackInfoReturnable<SkinTextures> cir){
         Identifier id=peaceful.CapeLocal.get();
-        Identifier wing=peaceful.CapeLocal.wing(); if(id==null && wing==null)return;
+        if(id==null)return;
         var mc=MinecraftClient.getInstance();
         var network=mc.getNetworkHandler();
         if(mc.player==null || network==null || network.getPlayerListEntry(mc.player.getUuid())!=(Object)this)return;
@@ -627,110 +619,64 @@ abstract class CapeLocalMixin {
         if(s!=null) cir.setReturnValue(new SkinTextures(ARGS));
     }
 }
-'''.replace('ARGS','s.body(),id==null?s.cape():new net.minecraft.util.AssetInfo.TextureAssetInfo(id,id),wing==null?s.elytra():new net.minecraft.util.AssetInfo.TextureAssetInfo(wing,wing),s.model(),s.secure()' if _modern else 's.texture(),s.textureUrl(),id==null?s.capeTexture():id,wing==null?s.elytraTexture():wing,s.model(),s.secure()')
+'''.replace('ARGS','s.body(),new net.minecraft.util.AssetInfo.TextureAssetInfo(id,id),s.elytra(),s.model(),s.secure()' if _modern else 's.texture(),s.textureUrl(),id,s.elytraTexture(),s.model(),s.secure()')
 (J/'mixin/CapeLocalMixin.java').write_text(_head+_code,'utf8')
 _file=root/'src/main/resources/peaceful.mixins.json'
 _mix=json.loads(_file.read_text('utf8'))
 _mix['client'].append("CapeLocalMixin")
 _file.write_text(json.dumps(_mix),'utf8')
 
-if _pv==(1,19,2):
-    troca("Arena.java","net.minecraft.registry.Registries.ITEM","net.minecraft.util.registry.Registry.ITEM")
-if _pv>=(1,21,2):
-    troca("Arena.java","getCooldownProgress(Items.ENDER_PEARL,","getCooldownProgress(Items.ENDER_PEARL.getDefaultStack(),")
+# 13d.103: o jogo moderno já resolve assets/<ns>/items/*.json diretamente.
+if _m>=(1,21,4):
+    (J/'mixin/BladePackMixin.java').unlink()
+    (J/'BladeResources.java').unlink()
+    _mix['client'].remove('BladePackMixin')
+    _file.write_text(json.dumps(_mix),'utf8')
+elif mc=='1.19.2':
+    troca('BladeResources.java','original.getPack()','original.getResourcePackName()')
+if _m>=(1,21,5):
+    troca('BladeBadge.java','s.getItem() instanceof net.minecraft.item.SwordItem','s.isIn(net.minecraft.registry.tag.ItemTags.SWORDS)')
 
-if _pv==(1,19,2):
-    troca("Module.java",'"Minecraft","Medium","Semi"','"Minecraft","Bold","Italic"')
+# Elytra Disable: gerar o mixin depois das demais conversões de versão.
+def _add_elytra_disable():
+    version=tuple(map(int,mc.split('.')))
+    states=version >= (1,21,2)
+    sink=('net.minecraft.client.render.command.OrderedRenderCommandQueue'
+          if version >= (1,21,9) else 'net.minecraft.client.render.VertexConsumerProvider')
+    entity=('net.minecraft.client.render.entity.state.BipedEntityRenderState'
+            if states else 'net.minecraft.entity.LivingEntity')
+    player=('net.minecraft.client.render.entity.state.PlayerEntityRenderState'
+            if states else 'net.minecraft.entity.player.PlayerEntity')
+    angles=['a','b'] if states else ['a','b','c','d','e','f']
+    args=', '.join('float '+x for x in angles)
+    other='remote.id != local.getId()' if states else 'remote != local'
+    desc=('render(Lnet/minecraft/client/util/math/MatrixStack;L'+sink.replace('.','/')+
+          ';IL'+entity.replace('.','/')+';'+'F'*len(angles)+')V')
+    java=f"""package peaceful.mixin;
 
-    # O pack antigo também substituía a fonte global do Minecraft.
-    (root/'src/main/resources/assets/minecraft/font/default.json').unlink(missing_ok=True)
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-if _pv < (1,19,4):
-    _file=J/'mixin/TotemMixin.java'
-    _body=_file.read_text('utf8')
-    _body=_body[:_body.index('    @Inject(method = "onEntityDamage"')]+_body[_body.index('    // TAIL'):]
-    _file.write_text(_body.replace('Totems.status(entity, packet.getStatus());','Totems.status(entity, packet.getStatus());\n            if (packet.getStatus()==2) peaceful.Duel.hurt(entity);'),'utf8')
-
-_drop=J/'mixin/DropMixin.java'
-_s=_drop.read_text('utf8')
-if _pv==(1,19,2):
-    _s=_s.replace('translate(FFF)','translate(DDD)').replace('float peaceful$height(float','double peaceful$height(double')
-    _s=_s.replace('org/joml/Quaternionf','net/minecraft/util/math/Quaternion').replace('org.joml.Quaternionf','net.minecraft.util.math.Quaternion')
-    _s=_s[:_s.index('        return new net.minecraft.util.math.Quaternion')] + """        var q=net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(peaceful$angle);
-        q.hamiltonProduct(net.minecraft.util.math.Vec3f.POSITIVE_X.getDegreesQuaternion(tilt));
-        return q;
-    }
-}
+@Mixin(ElytraFeatureRenderer.class)
+abstract class ElytraDisableMixin {{
+    @Inject(method = "{desc}", at = @At("HEAD"), cancellable = true)
+    private void peaceful$hideRemoteWings(MatrixStack matrices, {sink} output,
+            int light, {entity} subject, {args}, CallbackInfo ci) {{
+        if (!peaceful.Module.ELYTRADISABLE.active() || !(subject instanceof {player} remote)) return;
+        var local = MinecraftClient.getInstance().player;
+        if (local != null && {other}) ci.cancel();
+    }}
+}}
 """
-if _pv>=(1,21,2):
-    _state='net.minecraft.client.render.entity.state.ItemEntityRenderState'
-    _s=_s.replace('Lnet/minecraft/entity/ItemEntity;FF','L'+_state.replace('.','/')+';')
-    _s=_s[:_s.index('    @Inject(method=peaceful$render')] + """
-    @Unique private final java.util.Map<STATE,ItemEntity> peaceful$drops=new java.util.WeakHashMap<>();
-    @Inject(method="updateRenderState(Lnet/minecraft/entity/ItemEntity;Lnet/minecraft/client/render/entity/state/ItemEntityRenderState;F)V",at=@At("TAIL"))
-    private void peaceful$save(ItemEntity item,STATE state,float delta,CallbackInfo ci){
-        peaceful$drops.put(state,item);
-    }
-    @Inject(method=peaceful$render,at=@At("HEAD"))
-    private void peaceful$read(STATE state,MatrixStack matrices,VertexConsumerProvider consumers,int light,CallbackInfo ci){
-        var item=peaceful$drops.get(state);
-        if(item!=null)peaceful$prepare(item,state.age-item.age);
-    }
-""".replace('STATE',_state)+_s[_s.index('    @ModifyArg'):]
-if _pv>=(1,21,5):
-    _s=_s.replace('Lorg/joml/Quaternionf;', 'Lorg/joml/Quaternionfc;').replace('org.joml.Quaternionf peaceful$rotate(org.joml.Quaternionf ', 'org.joml.Quaternionfc peaceful$rotate(org.joml.Quaternionfc ')
-if _pv>=(1,21,9):
-    _s=_s.replace('Lnet/minecraft/client/render/VertexConsumerProvider;I','Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;').replace('VertexConsumerProvider consumers,int light','net.minecraft.client.render.command.OrderedRenderCommandQueue queue,net.minecraft.client.render.state.CameraRenderState camera')
-_drop.write_text(_s,'utf8')
-
-# Before 1.21.6 items write to a higher depth layer than normal HUD text.
-if _pv<(1,21,6):
-    _count="text(ctx,amount,ix+16-width(amount),iy+9,color);"
-    troca("Hud.java",_count,"ctx.getMatrices().push(); ctx.getMatrices().translate(0,0,300); "+_count+" ctx.getMatrices().pop();")
-
-def adapt_handglow(folder,v):
-    for name in ['HandGlow','HandGlowFeature','mixin/GlowArmMixin','mixin/GlowItemMixin']:
-        path=folder/(name+'.java')
-        code=path.read_text('utf8')
-        if v==(1,19,2):
-            code=code.replace('org.joml.Matrix4f','net.minecraft.util.math.Matrix4f')
-        if v<(1,21):
-            code=code.replace('min(1f,alpha*power));','min(1f,alpha*power)).next();')
-        if v<(1,19,4):
-            code=code.replace('ModelTransformationMode;', 'ModelTransformation$Mode;').replace('ModelTransformationMode mode','ModelTransformation.Mode mode')
-        if v>=(1,21,2):
-            code=code.replace('net/minecraft/client/render/model/json/ModelTransformationMode','net/minecraft/item/ModelTransformationMode').replace('net.minecraft.client.render.model.json.ModelTransformationMode','net.minecraft.item.ModelTransformationMode')
-            code=code.replace('net.minecraft.client.network.AbstractClientPlayerEntity player,ModelPart arm,ModelPart sleeve','net.minecraft.util.Identifier skin,ModelPart arm,boolean sleeve')
-            code=code.replace('AbstractClientPlayerEntity,PlayerEntityModel<AbstractClientPlayerEntity>', 'net.minecraft.client.render.entity.state.PlayerEntityRenderState,PlayerEntityModel')
-            code=code.replace('AbstractClientPlayerEntity state,','net.minecraft.client.render.entity.state.PlayerEntityRenderState state,').replace('float limb,float stride,float delta,float progress,float yaw,float pitch','float yaw,float pitch').replace('state!=mc.player','state.id!=mc.player.getId()')
-        if v>=(1,21,5):
-            code=code.replace('arm.rotate(matrices);','arm.applyTransform(matrices);').replace('ModelTransformationMode;Z','ItemDisplayContext;').replace('ModelTransformationMode mode,boolean left,','ItemDisplayContext mode,')
-        if v>=(1,21,9):
-            code=code.replace('net.minecraft.client.render.VertexConsumerProvider','net.minecraft.client.render.command.OrderedRenderCommandQueue').replace('net/minecraft/client/render/VertexConsumerProvider','net/minecraft/client/render/command/OrderedRenderCommandQueue').replace('VertexConsumerProvider buffers','OrderedRenderCommandQueue buffers')
-            code=code.replace('new HandGlow(matrices.peek().getPositionMatrix(),buffers.getBuffer(RenderLayer.getLightning()),left,first,grip).emit();','buffers.submitCustom(matrices,RenderLayer.getLightning(),(entry,out)->new HandGlow(entry.getPositionMatrix(),out,left,first,grip).emit());')
-            code=code.replace('var model=getContextModel();','var model=getContextModel(); model.setAngles(state);')
-        if v>=(1,21,11):
-            code=code.replace('RenderLayer.getLightning()', 'net.minecraft.client.render.RenderLayers.lightning()')
-        path.write_text(code,'utf8')
-adapt_handglow(J,_pv)
-_late=J/"Combat.java"
-_late.write_text(_late.read_text("utf8").replace("Fx.buf = ctx.consumers().getBuffer(","Fx.buf = late.getBuffer("),"utf8")
-
-if _n<(1,20,3):
-    troca("Totems.java",'var score=board.getScore(p,objective);','var score=board.playerHasObjective(p.getEntityName(),objective)?board.getPlayerScore(p.getEntityName(),objective):null;')
-if _n>=(1,21,9): troca("Totems.java","p.getScoreboard()","MinecraftClient.getInstance().world.getScoreboard()")
-
-if _pv<(1,20,5):
-    _sh=J/'ShulkerTips.java'
-    s=_sh.read_text('utf8')
-    s=s[:s.index('        var contents=')]+'''        var data=stack.getSubNbt("BlockEntityTag");
-        if(data==null||!data.contains("Items"))return;
-        var items=net.minecraft.util.collection.DefaultedList.ofSize(27,ItemStack.EMPTY);
-        net.minecraft.inventory.Inventories.readNbt(data,items);
-'''+s[s.index('        if(items.isEmpty()'):];_sh.write_text(s,'utf8')
-if _pv>=(1,21,5):
-    for a in ['Color','Depth']:
-        call='fb.get'+a+'Attachment()'
-        troca('ItemEdge.java',call,'((net.minecraft.client.texture.GlTexture)'+call+').getGlId()')
-
-if _pv >= (1,21,9): troca('Guarda.java','item == Items.NETHERITE_SWORD;', 'item == Items.NETHERITE_SWORD || item == Items.COPPER_SWORD;')
+    (J/'mixin/ElytraDisableMixin.java').write_text(java,encoding='utf-8')
+    path=root/'src/main/resources/peaceful.mixins.json'
+    cfg=json.loads(path.read_text(encoding='utf-8'))
+    if 'ElytraDisableMixin' not in cfg['client']:
+        cfg['client'].append('ElytraDisableMixin')
+    path.write_text(json.dumps(cfg),encoding='utf-8')
+_add_elytra_disable()

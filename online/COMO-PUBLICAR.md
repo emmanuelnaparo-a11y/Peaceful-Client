@@ -1,3 +1,5 @@
+Desde 13d.105, habilite também R2 e confira ../GUIA-13d105.md antes da publicação.
+
 # Publicar o online (uma vez só)
 
 1. Crie uma conta grátis em cloudflare.com e abra "Workers & Pages" uma vez, para criar o seu endereço workers.dev.

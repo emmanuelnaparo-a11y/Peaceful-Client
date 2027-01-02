@@ -1,10 +1,8 @@
 // Ajustes do launcher. Só valores conhecidos entram no arquivo.
 const fs=require('fs'),{spawnSync}=require('child_process');
-const PADRAO={gpuTarget:0,fpsCap:0,tema:'original',autoRam:false,autoBackup:false,aoAbrir:'manter',intro:true,ram:4,tela:'janela',tamanho:'854x480',java:'',discord:false,idioma:'en'};
-const VALE={
-  gpuTarget:v=>v===0||Number.isInteger(v)&&v>=20&&v<=95,
-  fpsCap:v=>v===0||Number.isInteger(v)&&v>=30&&v<=240,
-  tema:v=>['original','aurora','brasa','noite'].includes(v),autoRam:v=>typeof v==='boolean',autoBackup:v=>typeof v==='boolean',aoAbrir:v=>['manter','minimizar'].includes(v),intro:v=>typeof v=='boolean',ram:v=>Number.isInteger(v)&&v>=2&&v<=16,
+const PADRAO={compact:false,autoFix:false,presence:'version',wall:null,tema:'original',autoRam:false,autoBackup:false,aoAbrir:'manter',intro:true,ram:4,tela:'janela',tamanho:'854x480',java:'',discord:false,idioma:'en'};
+const VALE={compact:v=>typeof v==='boolean',autoFix:v=>typeof v==='boolean',presence:v=>['private','instance','version'].includes(v),
+ wall:v=>v===null||(typeof v?.name==='string'&&v.name.length<256&&(v.fit===undefined||['contain','cover'].includes(v.fit))&&Number.isFinite(v.light)&&v.light>=20&&v.light<=130&&Number.isFinite(v.blur)&&v.blur>=0&&v.blur<=18&&Number.isFinite(v.speed)&&v.speed>=25&&v.speed<=200),tema:v=>['original','aurora','brasa','noite'].includes(v),autoRam:v=>typeof v==='boolean',autoBackup:v=>typeof v==='boolean',aoAbrir:v=>['manter','minimizar'].includes(v),intro:v=>typeof v=='boolean',ram:v=>Number.isInteger(v)&&v>=2&&v<=16,
   tela:v=>['janela','cheia'].includes(v),tamanho:v=>['854x480','1280x720','1600x900','1920x1080'].includes(v),java:v=>typeof v=='string'&&v.length<500,discord:v=>typeof v=='boolean',idioma:v=>['en','es','pt'].includes(v)};
 function ler(f){
   let d={};try{d=JSON.parse(fs.readFileSync(f,'utf8'))}catch{}

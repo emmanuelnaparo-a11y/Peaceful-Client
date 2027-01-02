@@ -37,7 +37,6 @@ def troca(J, arq, a, b):
 def jogo(J, n):
     m='mixin/MouseMixin.java'
     troca(J,m,'long window, int button, int action, int mods, CallbackInfo ci','long window, net.minecraft.client.input.MouseInput input, int action, CallbackInfo ci')
-    troca(J,m,'Media.click(button)','Media.click(input.button())')
     troca(J,m,'Game.click(button)','Game.click(input.button())')
     for arq,a in (('Waypoints.java','p.getPos()'),('Combat.java','mc.player.getPos()'),('Combat.java','victim.getPos()'),('World.java','e.getPos()')):
         troca(J,arq,a,a.replace('getPos','getEntityPos'))
@@ -86,7 +85,7 @@ def mundo(J, n):
             {x0,y0,z0, x0,y1,z0, x1,y1,z0, x1,y0,z0}, {x0,y0,z1, x1,y0,z1, x1,y1,z1, x0,y1,z1},
             {x0,y0,z0, x0,y0,z1, x0,y1,z1, x0,y1,z0}, {x1,y0,z0, x1,y1,z0, x1,y1,z1, x1,y0,z1}};
         for (float[] f : v) for (int i = 0; i < 12; i += 3)
-            buffer.vertex(m.peek(), f[i], f[i + 1], f[i + 2]).color((rgb>>16&255)/255f, (rgb>>8&255)/255f, (rgb&255)/255f, alpha);""",s)
+            buffer.vertex(m.peek(), f[i], f[i + 1], f[i + 2]).color(c, c, c, alpha);""",s)
     if k!=1: raise SystemExit('Adaptador desatualizado: caixa preenchida')
     p.write_text(s,encoding='utf-8')
 

@@ -47,23 +47,19 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
       - uses: actions/download-artifact@v4
         with: { pattern: 'mod-*', path: saida, merge-multiple: true }
       - run: python check_jars.py
-      - run: python -X utf8 qa/check_modules.py
       - run: Copy-Item saida/* -Destination .
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install
-      - run: node teste_idiomas.js
-      - run: node teste_studio.js
       - run: node teste_inicio.js
-      - run: python -X utf8 qa/player_media.py
-      - run: python -X utf8 qa/test_match.py
-      - run: node teste_share.js
-      - run: node teste_plus.js
+      - run: node teste_atualizacao.js
+      - run: node teste101.js
+      - run: npm install
+      - run: node online/teste105.mjs
+      - run: node teste109.cjs
+      - run: node teste104.js
       - run: node teste98.js
       - name: Numerar a versão e apontar para este repositório
         run: |
@@ -84,4 +80,4 @@ jobs:
           $v="0.3.$env:GITHUB_RUN_NUMBER"
           node delta.js "dist/PeacefulClient-Instalador-$v.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Falha no mapa incremental' }
-          gh release create "v$v" "dist/PeacefulClient-Instalador-$v.exe" "dist/PeacefulClient-Instalador-$v.exe.delta.json" --title "Peaceful Client $v" --notes-file NOVIDADES.md --target $env:GITHUB_SHA --latest
+          gh release create "v$v" "dist/PeacefulClient-Instalador-$v.exe" "dist/PeacefulClient-Instalador-$v.exe.delta.json" --title "Peaceful Client $v" --notes "Atualização automática" --target $env:GITHUB_SHA --latest

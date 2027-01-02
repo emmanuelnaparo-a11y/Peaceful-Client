@@ -11,85 +11,13 @@ function Wait-PeaceResult($op,$kind){
  return $t.Result
 }
 function Convert-PeaceString([string]$v){[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($v))}
-function Set-PeaceSpotifyVolume([int]$direction){
- if(!('PeacefulSession' -as [type])){
- $source= @'
-using System;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
-[ComImport,Guid(~BCDE0395-E52F-467C-8E3D-C4579291692E~)] class AudioDevices {}
-[ComImport,Guid(~A95664D2-9614-4F35-A746-DE8DB63617E6~),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface Devices {void Skip();void GetDefaultAudioEndpoint(int flow,int role,out Device device);}
-[ComImport,Guid(~D666063F-1587-4E43-81F1-B948E807363F~),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface Device {void Activate(ref Guid iid,int ctx,IntPtr parameters,[MarshalAs(UnmanagedType.IUnknown)]out object manager);}
-[ComImport,Guid(~77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F~),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface Sessions {void Skip1();void Skip2();void GetSessionEnumerator(out SessionList list);}
-[ComImport,Guid(~E2F5BB11-0570-40CA-ACDD-3AA01277DEE8~),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface SessionList {void GetCount(out int count);void GetSession(int index,[MarshalAs(UnmanagedType.IUnknown)]out object session);}
-[ComImport,Guid(~BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D~),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface SessionInfo {
- void Skip1();void Skip2();void Skip3();void Skip4();void Skip5();void Skip6();
- void Skip7();void Skip8();void Skip9();void Skip10();void Skip11();void GetProcessId(out int pid);
-}
-[ComImport,Guid(~87CE5498-68D6-44E5-9215-6DA47EF883D8~),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-interface AppVolume {void SetMasterVolume(float volume,ref Guid context);void GetMasterVolume(out float volume);}
-public static class PeacefulSession {
- public static int Change(int direction){
-  var devs=(Devices)new AudioDevices();Device dev=null;object mgr=null;SessionList list=null;
-  int result=-1;
-  try{
-   devs.GetDefaultAudioEndpoint(0,1,out dev);
-   var id=typeof(Sessions).GUID;
-   dev.Activate(ref id,23,IntPtr.Zero,out mgr);
-   ((Sessions)mgr).GetSessionEnumerator(out list);
-   int n;list.GetCount(out n);
-   for(int i=0;i<n;i++){
-    object session=null;
-    try{
-     list.GetSession(i,out session);
-     int pid;((SessionInfo)session).GetProcessId(out pid);
-     if(pid<=0)continue;
-     using(var proc=Process.GetProcessById(pid)){
-      if(!String.Equals(proc.ProcessName,~Spotify~,StringComparison.OrdinalIgnoreCase))continue;
-     }
-     var vol=(AppVolume)session;float value;vol.GetMasterVolume(out value);
-     if(direction!=0){
-      value=Math.Max(0f,Math.Min(1f,value+Math.Sign(direction)*.05f));
-      var ctx=Guid.Empty;vol.SetMasterVolume(value,ref ctx);
-     }
-     result=(int)Math.Round(value*100);
-    }catch(COMException){}catch(ArgumentException){}
-    finally{if(session!=null)Marshal.ReleaseComObject(session);}
-   }
-  }finally{
-   if(list!=null)Marshal.ReleaseComObject(list);
-   if(mgr!=null)Marshal.ReleaseComObject(mgr);
-   if(dev!=null)Marshal.ReleaseComObject(dev);
-   Marshal.ReleaseComObject(devs);
-  }
-  return result;
- }
-}
-'@
- Add-Type -TypeDefinition ($source.Replace([char]126,[char]34))
- }
- return [PeacefulSession]::Change($direction)
-}
 $mgr=Wait-PeaceResult ($manager::RequestAsync()) $manager
 $last=''
 while($null -ne ($cmd=[Console]::ReadLine())){
  try{
-  $sessions=@($mgr.GetSessions()|Where-Object {$_.SourceAppUserModelId -like '*Spotify*'})
-  $s=$sessions|Where-Object {$_.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing'}|Select-Object -First 1
-  if(!$s){$s=$sessions|Select-Object -First 1}
-
-  if($cmd -eq '4' -or $cmd -eq '5'){
-   $vol=-1
-   try{$vol=Set-PeaceSpotifyVolume $(if($cmd -eq '4'){-1}else{1})}catch{}
-   [Console]::WriteLine('volume:'+$vol)
-   continue
-  }
-  if(!$s){$last='';[Console]::WriteLine(':::0:0:0');continue}
+  $s=$mgr.GetSessions()|Where-Object {$_.SourceAppUserModelId -like '*Spotify*'}|Select-Object -First 1
+  if(!$s){$s=$mgr.GetCurrentSession()}
+  if(!$s){$last='';[Console]::WriteLine('::');continue}
   if($cmd -eq '1'){$null=Wait-PeaceResult ($s.TrySkipPreviousAsync()) ([bool])}
   if($cmd -eq '2'){$null=Wait-PeaceResult ($s.TryTogglePlayPauseAsync()) ([bool])}
   if($cmd -eq '3'){$null=Wait-PeaceResult ($s.TrySkipNextAsync()) ([bool])}
@@ -101,39 +29,20 @@ while($null -ne ($cmd=[Console]::ReadLine())){
    if($track.Thumbnail){
     try{
      $raw=Wait-PeaceResult ($track.Thumbnail.OpenReadAsync()) $streamType
-     $random=[Windows.Storage.Streams.IRandomAccessStream,Windows.Storage.Streams,ContentType=WindowsRuntime]
-     $size=$random.GetProperty('Size').GetValue($raw,$null)
-     if($size -gt 0 -and $size -lt 8388608){
-      $inputStream=$random.GetMethod('GetInputStreamAt').Invoke($raw,@([uint64]0))
-      $stream=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($inputStream)
+     if($raw.Size -lt 8388608){
+      $stream=[System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($raw)
       $img=[Drawing.Image]::FromStream($stream)
-      $side=[Math]::Min(512,[Math]::Max($img.Width,$img.Height))
-      $small=[Drawing.Bitmap]::new($side,$side)
-      $g=[Drawing.Graphics]::FromImage($small)
-      $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-      $g.PixelOffsetMode=[Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-      $g.DrawImage($img,0,0,$side,$side)
-      $g.Dispose()
+      $small=[Drawing.Bitmap]::new($img,64,64)
       $bytes=[IO.MemoryStream]::new()
       $small.Save($bytes,[Drawing.Imaging.ImageFormat]::Png)
       $art=[Convert]::ToBase64String($bytes.ToArray())
      }
     }catch{}finally{
-     foreach($item in @($bytes,$small,$img,$stream,$raw)){if($item -is [IDisposable]){try{([IDisposable]$item).Dispose()}catch{}}}
-     if($raw -and [Runtime.InteropServices.Marshal]::IsComObject($raw)){try{$null=[Runtime.InteropServices.Marshal]::ReleaseComObject($raw)}catch{}}
-     $bytes=$small=$img=$stream=$inputStream=$raw=$null
+     foreach($item in @($bytes,$small,$img,$stream,$raw)){if($item){$item.Dispose()}}
+     $bytes=$small=$img=$stream=$raw=$null
     }
    }
   }
-  if(!$art){$last=''}
-  $playing=[int]($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing')
-  $pos=0;$end=0
-  try{
-   $tl=$s.GetTimelineProperties()
-   $pos=$tl.Position.TotalSeconds
-   $end=[int]$tl.EndTime.TotalSeconds
-   if($playing){$pos+=[Math]::Max(0,([DateTimeOffset]::Now-$tl.LastUpdatedTime).TotalSeconds)}
-  }catch{}
-  [Console]::WriteLine($line+':'+$art+':'+$playing+':'+[int]$pos+':'+$end)
- }catch{$last='';[Console]::WriteLine(':::0:0:0')}
+  [Console]::WriteLine($line+':'+$art)
+ }catch{$last='';[Console]::WriteLine('::')}
 }

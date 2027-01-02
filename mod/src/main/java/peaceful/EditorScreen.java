@@ -57,7 +57,7 @@ public class EditorScreen extends Screen {
     private int gy() { return (height - lado * cel()) / 2 + 8; }
     private int lx() { return gx() + lado * cel() + 18; }
 
-    private static Text estilo(String s) { return Text.literal(Lang.t(s)).setStyle(Style.EMPTY.withFont(FONT)); }
+    private static Text estilo(String s) { return Text.literal(s).setStyle(Style.EMPTY.withFont(FONT)); }
     private void texto(DrawContext ctx, String s, int x, int y, int c) { ctx.drawText(textRenderer, estilo(s), x, y, c, false); }
     private static boolean in(double mx, double my, int x, int y, int w, int h) { return mx >= x && mx < x + w && my >= y && my < y + h; }
 
@@ -108,12 +108,12 @@ public class EditorScreen extends Screen {
             }
         }
         if (tipo == 2) {
-            botao(ctx, "Material: " + Lang.t(NOMES[material]), lx(), y + 143);
+            botao(ctx, "Material: " + NOMES[material], lx(), y + 143);
         }
         if (tipo != 0) {
             botao(ctx, "Pixels: " + lado + " x " + lado, lx(), y + 164);
             botao(ctx, "Pincel: " + pincel, lx(), y + 185);
-            botao(ctx, "Na mão: " + Lang.t(new String[]{"Normal", "Grande", "Enorme"}[tamanho]), lx(), y + 206);
+            botao(ctx, "Na mão: " + new String[]{"Normal", "Grande", "Enorme"}[tamanho], lx(), y + 206);
         }
         texto(ctx, aviso, x, y + t + 5, 0xFF9AA09E);
     }

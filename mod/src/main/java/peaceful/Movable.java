@@ -7,9 +7,6 @@ public enum Movable {
     public final String title;
     public final int w, h;
     public float dx, dy;
-    int scale=100;
-    int width(){return Math.round(w*scale/100f);}
-    int height(){return Math.round(h*scale/100f);}
 
     Movable(String title, int w, int h) { this.title = title; this.w = w; this.h = h; }
 
@@ -19,14 +16,14 @@ public enum Movable {
 
     /** Leva o canto para (x, y) sem sair da tela; perto do lugar original, gruda nele. */
     void moveTo(double x, double y, int sw, int sh) {
-        double nx = Math.max(0, Math.min(sw - width(), x)) - homeX(sw), ny = Math.max(0, Math.min(sh - height(), y)) - homeY(sh);
+        double nx = Math.max(0, Math.min(sw - w, x)) - homeX(sw), ny = Math.max(0, Math.min(sh - h, y)) - homeY(sh);
         dx = Math.abs(nx) < 4 ? 0 : (float) (nx / sw);
         dy = Math.abs(ny) < 4 ? 0 : (float) (ny / sh);
     }
 
-    String line() { return "@mover " + name() + " " + dx + " " + dy + " " + scale; }
+    String line() { return "@mover " + name() + " " + dx + " " + dy; }
 
-    static void resetAll() { for (Movable m : values()) {m.dx = m.dy = 0; m.scale=100;} }
+    static void resetAll() { for (Movable m : values()) m.dx = m.dy = 0; }
 
     /** Aplica uma linha "@mover NOME dx dy"; false se ela não presta (vem de arquivo ou de código de outra pessoa). */
     static boolean load(String line) {
@@ -36,7 +33,6 @@ public enum Movable {
             Movable m = valueOf(v[1]);
             float x = Float.parseFloat(v[2]), y = Float.parseFloat(v[3]);
             if (!Float.isFinite(x) || !Float.isFinite(y)) return false;
-            m.scale=v.length>4?Math.max(50,Math.min(200,Integer.parseInt(v[4]))):100;
             m.dx = Math.max(-1, Math.min(1, x));
             m.dy = Math.max(-1, Math.min(1, y));
             return true;

@@ -8,3 +8,18 @@ dependencies {
   modImplementation "net.fabricmc.fabric-api:fabric-api:${findProperty('api') ?: '0.105.0+1.21.1'}"
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+// Tests the production converter on synthetic packs, without starting Minecraft.
+sourceSets {
+  bladeChecks {
+    java.srcDir 'verification'
+    compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+    runtimeClasspath = output + sourceSets.main.output + sourceSets.main.runtimeClasspath
+  }
+}
+tasks.register('verifyBlades', JavaExec) {
+  dependsOn 'bladeChecksClasses'
+  classpath = sourceSets.bladeChecks.runtimeClasspath
+  mainClass = 'peaceful.BladeChecks'
+}
+tasks.named('check') { dependsOn 'verifyBlades' }

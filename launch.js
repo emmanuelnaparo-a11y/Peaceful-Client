@@ -38,7 +38,7 @@ process.parentPort.once('message',async({data:{root,inst,auth,server,cfg}})=>{
     send({phase:'Preparando Fabric'});
     const custom=await fabric(root,inst.version);
     const quick=server?{quickPlay:{type:+inst.version.split('.')[1]>=20?'multiplayer':'legacy',identifier:server}}:{};
-    const child=await mc.launch({...quick,window:janela(cfg),authorization:auth,root,javaPath,version:{number:inst.version,type:'release',custom},memory:{max:inst.ram+'G',min:Math.ceil(inst.ram/2)+'G'},customArgs:[...(cfg.gpuTarget?['-Dpeaceful.gpu='+cfg.gpuTarget]:[]),...(cfg.fpsCap?['-Dpeaceful.fps='+cfg.fpsCap]:[]),'-XX:+UnlockExperimentalVMOptions','-XX:+UseG1GC','-XX:G1NewSizePercent=20','-XX:G1ReservePercent=20','-XX:G1HeapRegionSize=32M','-XX:MaxGCPauseMillis=50','-XX:+ParallelRefProcEnabled','-XX:+DisableExplicitGC','-Xlog:gc'],overrides:{gameDirectory:path.join(root,'instances',inst.id)}});
+    const child=await mc.launch({...quick,window:janela(cfg),authorization:auth,root,javaPath,version:{number:inst.version,type:'release',custom},memory:{max:inst.ram+'G',min:Math.ceil(inst.ram/2)+'G'},customArgs:['-XX:ErrorFile='+path.join(dir,'hs_err_pid%p.log'),'-XX:+UnlockExperimentalVMOptions','-XX:+UseG1GC','-XX:G1NewSizePercent=20','-XX:G1ReservePercent=20','-XX:G1HeapRegionSize=32M','-XX:MaxGCPauseMillis=50','-XX:+ParallelRefProcEnabled','-XX:+DisableExplicitGC','-Xlog:gc'],overrides:{gameDirectory:path.join(root,'instances',inst.id)}});
     if(!child)throw new Error(log||'O jogo não abriu');
     send({running:true});
   }catch(e){try{fs.appendFileSync(path.join(root,'instances',inst.id,'launcher.log'),limpar(String(e.stack||e),auth.access_token))}catch{}send({done:true,error:limpar(String(e.message||e),auth.access_token)});setTimeout(()=>process.exit(),200)}

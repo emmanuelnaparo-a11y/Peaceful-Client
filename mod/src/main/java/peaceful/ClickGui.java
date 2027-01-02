@@ -18,8 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 
 public class ClickGui extends Screen {
-    private static final String[] DOCK = {"Todos", "HUD", "PvP", "Jogo", "Visual", "FPS", "Favoritos", "Armas", "Editar HUD"};
-    private static final String[] ICONS = {"todos", "hud", "pvp", "jogo", "visual", "speed", "star", "armas", "edit"};
+    private static final String[] DOCK = {"Todos", "HUD", "PvP", "Jogo", "Visual", "FPS", "Armas", "Editar HUD"};
+    private static final String[] ICONS = {"todos", "hud", "pvp", "jogo", "visual", "speed", "armas", "edit"};
     private static final Identifier MEDIUM = Identifier.of("peaceful", "medium"), SEMI = Identifier.of("peaceful", "semi");
     private static final int CARD_H = 64, ROW = 22;
     private static String tab = "Todos";
@@ -30,6 +30,20 @@ public class ClickGui extends Screen {
     private boolean keysPage, profPage, confirmKeys;
     private int sub; // 0 ajustes do módulo, 1 teclas, 2 perfis (vale também na saída animada)
     private TextFieldWidget nameField;
+    private boolean editingRun;
+    private String profileDraft="";
+    private void finishRun(boolean save){
+        if(!editingRun)return;
+        editingRun=false;
+        if(save){
+            SprintLabel.value=SprintLabel.clean(nameField.getText());
+            Peaceful.save();
+        }
+        nameField.setFocused(false);
+        setFocused(null);
+        nameField.setMaxLength(16);
+        nameField.setText(profileDraft);
+    }
     private List<String> profiles = List.of();
     private String deleting, notice = "";
     private long noticeAt;
@@ -60,8 +74,9 @@ public class ClickGui extends Screen {
         String typed = nameField == null ? "" : nameField.getText();
         nameField = new TextFieldWidget(textRenderer, x + 22, y + 52, 170, 10, Text.literal("Nome do perfil"));
         nameField.setDrawsBackground(false);
-        nameField.setMaxLength(16);
+        nameField.setMaxLength(editingRun?32:16);
         nameField.setText(typed);
+        if(editingRun){setFocused(nameField);nameField.setFocused(true);}
         if (opened == 0) { opened = last = Util.getMeasuringTimeMs(); changed = opened + 260; }
     }
 
@@ -78,15 +93,14 @@ public class ClickGui extends Screen {
     /** Passa um pouco do ponto e volta. */
     private static float back(float t) { t = MathHelper.clamp(t, 0, 1) - 1; return 1 + t * t * (2.4f * t + 1.4f); }
 
-    private String lastQuery, lastTab, lastLanguage;
+    private String lastQuery, lastTab;
     private List<Module> filtered;
     private List<Module> list() {
         String q = search.getText().toLowerCase();
-        String language=Module.MENUS.get("idioma");
-        if (filtered != null && language.equals(lastLanguage) && tab.equals(lastTab) && q.equals(lastQuery)) return filtered;
-        lastQuery=q; lastTab=tab;lastLanguage=language;
+        if (filtered != null && tab.equals(lastTab) && q.equals(lastQuery)) return filtered;
+        lastQuery=q; lastTab=tab;
         return filtered=Arrays.stream(Module.values())
-                .filter(m -> !m.retired() && m != Module.THEMES && (tab.equals("Todos") || (tab.equals("Favoritos") ? m.fav : m.category.equals(tab)))) // o tema fica nas Configurações
+                .filter(m -> m != Module.THEMES && (tab.equals("Todos") || m.category.equals(tab))) // o tema fica nas Configurações
                 .filter(m -> (m.title.toLowerCase().contains(q) || Lang.t(m.title).toLowerCase().contains(q)))
                 .sorted(Comparator.comparing((Module m) -> !m.fav)).toList();
     }
@@ -95,8 +109,8 @@ public class ClickGui extends Screen {
     private int cardW() { return (w - 24 - 8 * (cols() - 1)) / cols(); }
     private int cardX(int i) { return x + 12 + i % cols() * (cardW() + 8); }
     private int cardY(int i) { return y + 46 + i / cols() * (CARD_H + 8) - Math.round(scroll); }
-    private int dockX() { return x + (w - 406) / 2; }
-    private int itemX(int i) { return dockX() + 4 + i * 44 + (i > 6 ? 4 : 0); }
+    private int dockX() { return x + (w - 362) / 2; }
+    private int itemX(int i) { return dockX() + 4 + i * 44 + (i > 5 ? 4 : 0); }
     private int dockY() { return y + h + 6; }
 
     private int contentHeight() {
@@ -107,7 +121,7 @@ public class ClickGui extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        if (!Module.NOBLUR.active()) { applyBlur(delta); }
+        applyBlur(delta);
         client.getFramebuffer().beginWrite(false);
         ctx.getMatrices().push();
         ctx.getMatrices().scale(k, k, 1);
@@ -180,7 +194,7 @@ public class ClickGui extends Screen {
         float rise = back((age - 220) / 380f);
         fade = open * MathHelper.clamp(rise, 0, 1);
         int dy = dockY() + up + Math.round((1 - rise) * 36);
-        round(ctx, dockX(), dy, 406, 36, 14, Math.min(255, glass + 14) << 24 | 0x0B0C0E);
+        round(ctx, dockX(), dy, 362, 36, 14, Math.min(255, glass + 14) << 24 | 0x0B0C0E);
         int sel = Arrays.asList(DOCK).indexOf(tab);
         float pill = ease("pill", itemX(sel), itemX(sel));
         round(ctx, Math.round(pill), dy + 3, 42, 30, 10, 0xFFF4F6F5);
@@ -196,7 +210,7 @@ public class ClickGui extends Screen {
         fade = open;
         float t = ease("tip", tip != null && picked == null && !keysPage && !profPage && now - tipSince > 350 ? 1 : 0, 0);
         if (t > .02f && tip != null) {
-            String line = Lang.t(tip.about) + Lang.t("  ·  botão direito: ajustes");
+            String line = tip.about + "  ·  botão direito: ajustes";
             int tw = textRenderer.getWidth(styled(line, MEDIUM)) + 16, tx = MathHelper.clamp(mx - tw / 2, 4, vw - tw - 4);
             float keep = fade;
             fade *= t;
@@ -223,8 +237,8 @@ public class ClickGui extends Screen {
             cy -= Math.round(hv * 2);
             round(ctx, cx, cy, cw, CARD_H, 10, mix(mix(0x0CFFFFFF, 0x1EFFFFFF, on), 0x30FFFFFF, hv));
             round(ctx, cx + cw / 2 - 13, cy + 6, 26, 26, 13, mix(0x14FFFFFF, 0xFFF4F6F5, on));
-            icon(ctx, m.name().toLowerCase(java.util.Locale.ROOT), cx + cw / 2 - 8, cy + 11, 16, mix(0xFF9AA09E, 0xFF0A0B0C, on));
-            center(ctx, fit(Lang.t(m.title), cw - 8), cx + cw / 2, cy + 36, mix(0xFFB4BAB8, 0xFFFFFFFF, on), SEMI);
+            icon(ctx, m.name().toLowerCase(), cx + cw / 2 - 8, cy + 11, 16, mix(0xFF9AA09E, 0xFF0A0B0C, on));
+            center(ctx, fit(m.title, cw - 8), cx + cw / 2, cy + 36, mix(0xFFB4BAB8, 0xFFFFFFFF, on), SEMI);
             round(ctx, cx + 7, cy + 49, 20, 10, 5, mix(0x33FFFFFF, 0xFFF4F6F5, on));
             round(ctx, cx + 8 + Math.round(on * 10), cy + 50, 8, 8, 4, mix(0xFFC3C8C6, 0xFF0A0B0C, on));
             text(ctx, m.on ? "Ligado" : "Desligado", cx + 31, cy + 50, mix(0xFF7C8280, 0xFFF4F6F5, on), MEDIUM);
@@ -240,7 +254,7 @@ public class ClickGui extends Screen {
         if (list.isEmpty()) center(ctx, "Nenhum módulo com esse nome", x + w / 2 + shift, y + up + h / 2, 0xFFA9AFAD, MEDIUM);
     }
 
-    private int top() { return (Burst.previewed(picked) || picked == Module.KILLFX || picked == Module.TARGETRING) ? 134 : shown != null && picked != null && (picked.isHud() || picked == Module.CROSSHAIR) ? 100 : 46; }
+    private int top() { return picked == Module.KILLFX ? 134 : shown != null && picked != null && (picked.isHud() || picked == Module.CROSSHAIR || picked == Module.SWING) ? 100 : 46; }
 
     /** {id, nome}. id "#" é título de seção. */
     private final java.util.Map<Module,List<String[]>> cachedRows = new java.util.EnumMap<>(Module.class);
@@ -270,7 +284,6 @@ public class ClickGui extends Screen {
         if (m.isHud()) {
             out.add(new String[]{"#", "APARÊNCIA"});
             out.add(new String[]{"size", "Tamanho"});
-            out.add(new String[]{"act_resizehud","Ajustar no editor de HUD"});
         }
         List<String> look = List.of("press", "wtam", "wtom", "wfundo", "bg", "color", "border", "shadow", "label", "badge");
         m.options.values().stream().filter(o -> look.contains(o.key())).forEach(o -> out.add(new String[]{o.key(), o.label()}));
@@ -286,20 +299,15 @@ public class ClickGui extends Screen {
             out.add(new String[]{"act_prev","Anterior"});
             out.add(new String[]{"act_play","Pausar ou continuar"});
             out.add(new String[]{"act_next","Próxima"});
-            out.add(new String[]{"act_quiet","Diminuir volume do Spotify"});
-            out.add(new String[]{"act_loud","Aumentar volume do Spotify"});
         }
-        if(m==Module.WINGS)out.add(new String[]{"act_cape","Abrir pasta da elytra"});
         if(m==Module.CAPESTUDIO){
             out.add(new String[]{"act_cape","Abrir pasta da capa"});
             out.add(new String[]{"act_reloadcape","Recarregar cape.png"});
         }
-        if(m==Module.INVPHOTO)out.add(new String[]{"act_chest","Abrir pasta dos baús"});
-        if(m==Module.INVPHOTO)out.add(new String[]{"act_folder","Abrir pasta da foto"});
-        if(m==Module.BENCH)out.add(new String[]{"act_bench","Iniciar teste"});
+        if(m==Module.SPRINT)out.add(new String[]{"act_runlabel","Editar texto da corrida"});
+        if(m==Module.COMBATSTATS)out.add(new String[]{"act_clearstats","Zerar estatísticas"});
         if(m==Module.KILLCOUNT)out.add(new String[]{"act_clearcount","Zerar abates"});
         if (m == Module.KILLSOUND) out.add(new String[]{"act_killhear", "Ouvir"});
-        if (m == Module.SPRINT) out.add(new String[]{"act_sprinttext", "Mudar o texto do aviso"});
         if (m == Module.CROSSHAIR) out.add(new String[]{"act_draw", "Desenhar minha mira"});
         out.add(new String[]{"reset", "Restaurar padrão"});
         return out;
@@ -321,10 +329,10 @@ public class ClickGui extends Screen {
     }
 
     /** Botões de escolha: {índice, x, largura, linha}. Se não couberem ao lado do nome, quebram em linhas abaixo dele. */
-    private record ChipKey(Module module,String id,int right,int width,String language) {}
+    private record ChipKey(Module module,String id,int right,int width) {}
     private final HashMap<ChipKey,List<int[]>> chipCache = new HashMap<>();
     private List<int[]> chips(Module m, String id, int right) {
-        var key = new ChipKey(m,id,right,w,Module.MENUS.get("idioma"));
+        var key = new ChipKey(m,id,right,w);
         var cached=chipCache.get(key);
         if (cached!=null) return cached;
         if (chipCache.size()>=384) chipCache.clear();
@@ -363,14 +371,25 @@ public class ClickGui extends Screen {
     private void options(DrawContext ctx, int mx, int my, int shift) {
         Module m = shown;
         int rx = x + 12 + shift, rw = w - 24;
-        if (Burst.previewed(m) || m == Module.KILLFX || m == Module.TARGETRING) {
+        if (m == Module.KILLFX) {
             int by = y + up + 44;
             round(ctx, rx, by, rw, 84, 10, 0x24FFFFFF);
             text(ctx, "Prévia", rx + 8, by + 5, 0xFF7C8280, MEDIUM);
             ctx.enableScissor(Math.round(rx * k), Math.round(by * k), Math.round((rx + rw) * k), Math.round((by + 84) * k));
-            if(m==Module.HURTCOLOR||m==Module.DAMAGENUM||m==Module.MARKER||m==Module.POPTWEAKS||m==Module.NSTUFF)Burst.preview(ctx,m,rx+rw/2,by+42);
-            else Combat.preview(m, ctx, rx + rw / 2, by + 74, fade);
+            Combat.preview(ctx, rx + rw / 2, by + 74, fade);
             ctx.disableScissor();
+         } else if (m == Module.SWING) {
+            int by=y+up+44;
+            round(ctx,rx,by,rw,50,10,0x50000000);
+            text(ctx,"Prévia",rx+8,by+5,0xFF7C8280,MEDIUM);
+            float t=(System.currentTimeMillis()%1150)/1150f,a=Visual.twist(t),f=Visual.arc(t);
+            double angle=Math.toRadians(32+a*m.signed("angle"));
+            double reach=1+f*m.number("reach")/230.,lift=m.signed("lift")*f*.11,sin=Math.sin(angle)*reach,cos=Math.cos(angle);
+            for(int i=-4;i<=17;i++){
+                int dx=(int)(i*sin-a*12);
+                int dy=(int)(-i*cos-lift);
+                round(ctx,rx+rw/2+dx,by+27+dy,3,3,1,i<=0?0xFF93938A:0xFFFAFAFA);
+            }
         } else if (m == Module.CROSSHAIR) {
             round(ctx, rx, y + up + 44, rw, 50, 10, 0x50000000);
             text(ctx, "Prévia", rx + 8, y + up + 49, 0xFF7C8280, MEDIUM);
@@ -391,6 +410,13 @@ public class ClickGui extends Screen {
             if (id.equals("#")) { text(ctx, name, rx + 2, ry + 9, 0xFF7C8280, SEMI); continue; }
             float hv = ease("row" + i, in(mx, my, rx, ry, rw, rh - 3) ? 1 : 0, 0);
             round(ctx, rx, ry, rw, rh - 3, 8, mix(0x0CFFFFFF, 0x20FFFFFF, hv));
+            if(id.equals("act_runlabel")&&editingRun){
+                nameField.setX(rx + 10);
+                nameField.setY(ry + 6);
+                nameField.render(ctx, mx, my, 0f);
+                text(ctx,"Enter · Salvar",rx+rw-86,ry+6,0xFFF4F6F5,MEDIUM);
+                continue;
+            }
             if (id.equals("reset") || id.startsWith("act_")) { center(ctx, id.equals("reset") && confirm ? "Clique de novo para restaurar" : name, rx + rw / 2, ry + 6, 0xFFF4F6F5, MEDIUM); continue; }
             text(ctx, name, rx + 10, ry + 6, 0xFFF4F6F5, MEDIUM);
             int right = rx + rw - 6;
@@ -662,11 +688,12 @@ public class ClickGui extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         mx /= k; my /= k;
         if (closing) return true;
+        if(editingRun){finishRun(true);return true;}
         if (button == 0 && in(mx, my, x + w - 32, y + 10, 20, 20)) { close(); return true; }
         for (int i = 0; i < DOCK.length; i++) {
             if (button != 0 || !in(mx, my, itemX(i), dockY() + 3, 42, 30)) continue;
-            if (i < 7) { back(); tab = DOCK[i]; changed = Util.getMeasuringTimeMs(); }
-            else client.setScreen(i == 7 ? new Wardrobe() : new HudEditor());
+            if (i < 6) { back(); tab = DOCK[i]; changed = Util.getMeasuringTimeMs(); }
+            else client.setScreen(i == 6 ? new Wardrobe() : new HudEditor());
             return true;
         }
         if (keysPage) {
@@ -696,24 +723,26 @@ public class ClickGui extends Screen {
             } else if (id.equals("key")) binding = true;
             else if (picked.slider(id) || id.equals("size")) { if (mx < x + w - 170) return true; sliding = true; slideKey=id; slide(mx); return true; }
             else if (id.equals("reset")) { if (confirm) picked.reset(); confirm = !confirm; }
-            else if(id.equals("act_bench")){picked.on=true;Benchmark.start();close();}
             else if (id.equals("act_test")) { Combat.test(client); close(); }
             else if (id.equals("act_killhear")) Combat.sound(Module.KILLSOUND, "som");
-            else if (id.equals("act_sprinttext")) client.setScreen(new SprintTextScreen(new ClickGui()));
             else if (id.equals("act_draw")) client.setScreen(new EditorScreen(new ClickGui(), 0));
             else if (id.equals("act_hear")) Combat.sound("som");
             else if (id.equals("act_hearcrit")) Combat.sound("crit");
             else if (id.equals("act_hearkill")) Combat.sound("abate");
             else if (id.equals("act_cape")) CapeLocal.folder();
             else if (id.equals("act_reloadcape")) say(CapeLocal.reload());
+            else if(id.equals("act_runlabel")){
+                profileDraft=nameField.getText();
+                editingRun=true;slideKey=null;binding=false;
+                nameField.setMaxLength(32);nameField.setText(SprintLabel.value);
+                setFocused(nameField);nameField.setFocused(true);return true;
+            }
+            else if(id.equals("act_clearstats")){CombatStats.reset();say("Estatísticas zeradas");}
             else if (id.equals("act_clearcount")) {Pulse.kills=0;say("Abates zerados");}
-            else if(id.equals("act_quiet")||id.equals("act_loud"))Media.action(id.equals("act_quiet")?4:5);
             else if (id.equals("act_prev")||id.equals("act_play")||id.equals("act_next")){
                 if(!Module.MEDIA.active()||Pulse.streamer())say("Mídia indisponível");
                 else Media.action(id.equals("act_prev")?1:id.equals("act_play")?2:3);
             }
-            else if (id.equals("act_resizehud")) client.setScreen(new HudEditor(picked));
-            else if (id.equals("act_chest")) Inventario.openChest();
             else if (id.equals("act_folder")) OwnSound.openFolder();
             else for (int[] c : chips(picked, id, x + 12 + w - 24 - 6))
                 if (mx >= c[1] && mx < c[1] + c[2] && my >= ry + c[3] * CHIP_LINE && my < ry + c[3] * CHIP_LINE + 19) picked.values.put(id, c[0]);
@@ -758,6 +787,12 @@ public class ClickGui extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
+        if(editingRun){
+            if(key==GLFW.GLFW_KEY_ESCAPE)finishRun(false);
+            else if(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_KP_ENTER)finishRun(true);
+            else return super.keyPressed(key,scan,modifiers);
+            return true;
+        }
         if (keysPage) {
             if (rebind >= 0) bind(key);
             else if (key == GLFW.GLFW_KEY_ESCAPE) back();
@@ -790,6 +825,7 @@ public class ClickGui extends Screen {
 
     @Override
     public void close() {
+        finishRun(true);
         if (closing) return;
         if (sliding) { sliding=false; Peaceful.save(); }
         closing = true;

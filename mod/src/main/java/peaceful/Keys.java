@@ -59,6 +59,6 @@ final class Keys {
         for (KeyBinding b : MinecraftClient.getInstance().options.allKeys)
             if (!ours.contains(b) && KeyBindingHelper.getBoundKeyOf(b).equals(key)) { used.add("Controles do jogo"); break; }
         if (used.isEmpty()) return "";
-        return "! também em: " + Lang.t(used.get(0)) + (used.size() > 1 ? " +" + (used.size() - 1) : "");
+        return "! também em: " + used.get(0) + (used.size() > 1 ? " +" + (used.size() - 1) : "");
     }
 }

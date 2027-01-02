@@ -1,3 +1,4 @@
+import {codes,cleanup} from './codes.js';
 // Peaceful online (Cloudflare Worker + D1). O token da conta Minecraft nunca chega aqui.
 const json = (d, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json' } });
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -35,8 +36,10 @@ async function amigos(rota, body, db, eu, now) {
 }
 
 export default {
+  async scheduled(event,env){await cleanup(env,Math.floor(event.scheduledTime/1000))},
   async fetch(req, env) {
     const { pathname } = new URL(req.url), db = env.DB, now = Math.floor(Date.now() / 1000);
+    if(pathname==="/profiles"||pathname.startsWith("/profiles/"))return codes(req,env,pathname,now);
     const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
     // usado pelo workflow para conferir se o Worker e o banco respondem
     if (pathname === '/saude') { await db.prepare('SELECT COUNT(*) AS n FROM nonces').bind().first(); return json({ ok: true }); }

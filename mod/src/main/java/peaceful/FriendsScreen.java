@@ -76,7 +76,7 @@ final class FriendsScreen extends Screen {
     }
     private int bottom() { return y+72+visible*32; }
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        ctx.drawTexture(MainMenu.FUNDO, 0, 0, width, height, 0, 0, 960, 540, 960, 540);
+        peaceful.Backdrop.draw(ctx, width, height);
         int h = 116+visible*32;
         y = (height-h)/2+(int)(12*Math.pow(Math.max(0,1-(System.currentTimeMillis()-opened)/280.0),3));
         Ui.round(ctx,x,y,w,h,16,0xF50D0D0D);

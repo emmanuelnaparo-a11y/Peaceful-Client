@@ -6,6 +6,7 @@ function memoria(total,livre,limite,mods=0){
   return Math.min(alvo,teto);
 }
 function causa(log){
+  if(require('./grafico').amd(log))return 'Falha nativa no driver OpenGL da AMD (atio6axx.dll). Clique em Jogar novamente para testar em janela, sem shaders do Iris e sem Ixeris. Se continuar, atualize o driver AMD e confira o relatório hs_err_pid do jogo.';
   const casos=[
     [/OutOfMemoryError: Java heap space|GC overhead limit exceeded/i,'A memória do Java esgotou. Confira a RAM da instância e os pacotes de textura.'],
     [/Could not reserve enough space|native memory allocation|unable to create native thread/i,'Faltou memória livre no Windows. Feche outros programas ou reduza a RAM do jogo.'],

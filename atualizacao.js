@@ -2,49 +2,85 @@
 const REPO=/^[\w-]+\/[\w.-]+$/;
 const partes=v=>/^v?(\d+)\.(\d+)(?:\.(\d+))?$/.exec(v)?.slice(1).map(x=>+(x||0));
 const maisNova=(a,b)=>{const x=partes(a),y=partes(b);if(!x||!y)return false;for(let i=0;i<3;i++)if(x[i]!=y[i])return x[i]>y[i];return false};
-let retryApiAt=0
-// A página pública e o mapa de integridade da release não dependem da API REST.
-async function publicRelease(repo,atual,get){
-  const root='https://github.com/'+repo+'/releases/'
-  const headers={'user-agent':'peaceful-client'}
-  const r=await get(root+'latest',{method:'HEAD',redirect:'manual',headers,signal:AbortSignal.timeout(8000)})
-  const location=r.headers.get('location')||''
-  const url=new URL(location,root).href
-  const tag=url.slice((root+'tag/').length)
-  if(![301,302,303,307,308].includes(r.status)||!url.startsWith(root+'tag/')||!partes(tag))
-    throw Error('GitHub respondeu '+r.status)
-  if(!maisNova(tag,atual))return {nova:null}
-  const nova=tag.replace(/^v/,''),nome='PeacefulClient-Instalador-'+nova+'.exe'
-  const download=root+'download/'+tag+'/'+nome
+const ua={'user-agent':'Peaceful-Client-Updater','cache-control':'no-cache'};
+const validHash=s=>typeof s==='string'&&/^sha256:[0-9a-f]{64}$/.test(s);
+const validSize=n=>Number.isSafeInteger(n)&&n>0&&n<=536870912;
+function release(repo,atual,tag){
+  if(typeof tag!=='string'||!partes(tag))throw Error('Versão inválida');
+  if(!maisNova(tag,atual))return {nova:null};
+  return {nova:tag.replace(/^v/,''),url:'https://github.com/'+repo+'/releases/tag/'+tag};
+}
+function asset(repo,tag,nome){
+  return 'https://github.com/'+repo+'/releases/download/'+tag+'/'+nome;
+}
+// A página pública funciona sem consumir a cota REST. Aceita só uma tag do próprio projeto.
+async function pagina(repo,atual,get){
+  const base='https://github.com/'+repo+'/releases/';
+  const r=await get(base+'latest',{method:'HEAD',redirect:'manual',headers:ua,signal:AbortSignal.timeout(6000)});
+  const loc=r.headers?.get('location');
+  if(![301,302,303,307,308].includes(r.status)||!loc)throw Error('Release indisponível');
+  const dest=new URL(loc,base+'latest');
+  if(!dest.href.toLowerCase().startsWith((base+'tag/').toLowerCase()))throw Error('Tag externa');
+  const tag=dest.href.slice((base+'tag/').length);
+  const out=release(repo,atual,tag);
+  if(!out.nova)return out;
+  const nome='PeacefulClient-Instalador-'+out.nova+'.exe',url=asset(repo,tag,nome);
+  // Releases antigas podem não ter mapa. Nesse caso o botão abre a página oficial.
   try{
-    const m=await get(download+'.delta.json',{headers,signal:AbortSignal.timeout(12000)})
-    if(m.ok&&Number(m.headers.get('content-length'))<=2000000){
-      const {size,sha}=await m.json()
-      if(Number.isSafeInteger(size)&&size>0&&size<=536870912&&typeof sha==='string'&&/^[a-f0-9]{64}$/.test(sha))
-        return {nova,url,instalador:{nome,url:download,tamanho:size,digest:'sha256:'+sha,mapa:true}}
-    }
-  }catch{ /* Sem mapa verificado, oferecer apenas a página da versão. */ }
-  return {nova,url}
+    const res=await get(url+'.delta.json',{headers:ua,signal:AbortSignal.timeout(6000)});
+    if(!res.ok||Number(res.headers?.get('content-length'))>2000000)return out;
+    const data=await res.json();
+    if(validSize(data.size)&&validHash('sha256:'+data.sha)&&Array.isArray(data.parts))
+      out.instalador={nome,url,mapa:true,tamanho:data.size,digest:'sha256:'+data.sha};
+  }catch{}
+  return out;
 }
-async function procurar(repo,atual,get=fetch){
-  if(!REPO.test(repo||''))return{sem:true};
-  if(get===fetch&&Date.now()<retryApiAt)return publicRelease(repo,atual,get)
-  const r=await get(`https://api.github.com/repos/${repo}/releases/latest`,{headers:{accept:'application/vnd.github+json','user-agent':'peaceful-client'},signal:AbortSignal.timeout(8000)});
-  if(r.status===403||r.status===429){
-    const now=Date.now(),reset=Number(r.headers?.get('x-ratelimit-reset'))*1000
-    if(get===fetch)retryApiAt=reset>now?Math.min(reset,now+3600000):now+60000
-    return publicRelease(repo,atual,get)
+let bloqueadoAte=0;
+async function consultar(repo,atual,get){
+  let status;
+  if(Date.now()>=bloqueadoAte||get!==fetch){
+    try{
+      const r=await get('https://api.github.com/repos/'+repo+'/releases/latest',{
+        headers:{...ua,accept:'application/vnd.github+json'},signal:AbortSignal.timeout(7000)});
+      status=r.status;
+      if(r.ok){
+        const d=await r.json(),tag=d.tag_name,out=release(repo,atual,tag);
+        if(!out.nova)return out;
+        const nome='PeacefulClient-Instalador-'+out.nova+'.exe';
+        const assets=Array.isArray(d.assets)?d.assets:[];
+        const a=assets.find(x=>x.name===nome);
+        if(a&&validSize(a.size)&&validHash(a.digest)){
+          out.instalador={mapa:assets.some(x=>x.name===nome+'.delta.json'),nome,url:asset(repo,tag,nome),tamanho:a.size,digest:a.digest};
+          return out;
+        }
+        if(!a)return out;
+        try{return await pagina(repo,atual,get)}catch{return out}
+      }
+      if((status===403||status===429)&&get===fetch){
+        const now=Date.now(),after=Number(r.headers?.get('retry-after'))*1000;
+        const reset=r.headers?.get('x-ratelimit-remaining')==='0'?Number(r.headers.get('x-ratelimit-reset'))*1000-now:0;
+        bloqueadoAte=now+Math.min(3600000,Math.max(60000,after||0,reset||0));
+      }
+    }catch{}
   }
-  if(r.status==404)return{nova:null};
-  if(!r.ok)throw new Error('GitHub respondeu '+r.status);
-  const d=await r.json(),tag=String(d.tag_name||'');
-  // o endereço é montado aqui; nada que venha da resposta é aberto direto
-  if(!maisNova(tag,atual))return{nova:null};
-  const nova=tag.replace(/^v/,''),res={nova,url:`https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`};
-  const nome=`PeacefulClient-Instalador-${nova}.exe`,a=(d.assets||[]).find(x=>x.name===nome);
-  if(a)res.instalador={mapa:(d.assets||[]).some(x=>x.name===nome+'.delta.json'),nome,url:`https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${nome}`,tamanho:a.size,digest:a.digest||''};
-  return res;
+  try{return await pagina(repo,atual,get)}catch{
+    if(status===404)throw Error('Nenhuma versão pública encontrada.');
+    if(status===403||status===429||Date.now()<bloqueadoAte)throw Error('Consulta limitada pelo GitHub. Tente novamente mais tarde.');
+    throw Error('Não foi possível consultar as versões. Confira a conexão.');
+  }
 }
+let cache;
+async function procurar(repo,atual,get=fetch){
+  if(!REPO.test(repo||'')||repo.endsWith('/..')||repo.endsWith('/.'))return {sem:true};
+  if(get!==fetch)return consultar(repo,atual,get);
+  const key=repo+'@'+atual;
+  if(cache?.key===key&&Date.now()<cache.ate)return cache.promise;
+  const entry={key,ate:Infinity,promise:consultar(repo,atual,get)};
+  cache=entry;
+  try{return await entry.promise}
+  finally{entry.ate=Date.now()+30000}
+}
+
 // baixa o instalador e só devolve o caminho se o arquivo chegou inteiro
 async function baixar(inst,pasta,get=fetch){
   const r=await get(inst.url,{headers:{'user-agent':'peaceful-client'},signal:AbortSignal.timeout(600000)});

@@ -23,7 +23,7 @@ public class MenuBgMixin {
         }
         if (!Module.MENUS.active() || MinecraftClient.getInstance().world != null) return;
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
-        ctx.drawTexture(MainMenu.FUNDO, 0, 0, w, h, 0, 0, 960, 540, 960, 540);
+        peaceful.Backdrop.draw(ctx, w, h);
         ci.cancel();
     }
 }

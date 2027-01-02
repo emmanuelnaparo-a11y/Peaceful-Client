@@ -1,0 +1,4 @@
+Peaceful 13d.111 | Fonte completa baseada na 13d.110.
+O projeto está na raiz, incluindo .github/. Não use o patch por cima. Preserve alterações particulares em outras fontes.
+Use o workflow Peaceful - 22 mods e launcher. Ative Visual → Elytra Disable.
+Validação local por geração e simulação. Falta compilar e testar no jogo.

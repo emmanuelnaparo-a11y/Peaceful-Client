@@ -50,10 +50,10 @@ final class ProfileCode {
     }
 
     private static boolean checkMove(String line) {
-        float[] keep = new float[Movable.values().length * 3];
-        for (Movable m : Movable.values()) { keep[m.ordinal() * 3] = m.dx; keep[m.ordinal() * 3 + 1] = m.dy; keep[m.ordinal()*3+2]=m.scale; }
+        float[] keep = new float[Movable.values().length * 2];
+        for (Movable m : Movable.values()) { keep[m.ordinal() * 2] = m.dx; keep[m.ordinal() * 2 + 1] = m.dy; }
         boolean good = Movable.load(line);
-        for (Movable m : Movable.values()) { m.dx = keep[m.ordinal() * 3]; m.dy = keep[m.ordinal() * 3 + 1]; m.scale=(int)keep[m.ordinal()*3+2]; }
+        for (Movable m : Movable.values()) { m.dx = keep[m.ordinal() * 2]; m.dy = keep[m.ordinal() * 2 + 1]; }
         return good;
     }
 
@@ -62,6 +62,7 @@ final class ProfileCode {
         boolean shared = !file.isEmpty() && file.get(0).equals(MARK);
         StringBuilder text = new StringBuilder();
         for (String line : file) {
+            if (line.startsWith("@sprint ")) {text.append(SprintLabel.line(line.substring(8))).append('\n');continue;}
             if (line.startsWith("@mover ")) { text.append(line).append('\n'); continue; }
             if (line.startsWith("@")) continue;
             if (!shared) { // tira favorito e atalho
@@ -103,6 +104,7 @@ final class ProfileCode {
             String text = out.toString(StandardCharsets.UTF_8);
             List<String> lines = new ArrayList<>(List.of(MARK));
             for (String line : text.split("\n")) {
+                if (line.startsWith("@sprint ")) {lines.add(SprintLabel.line(line.substring(8)));continue;}
                 if (line.startsWith("@mover ")) { // confere sem mexer nas posições atuais
                     if (checkMove(line)) lines.add(line);
                     continue;
@@ -122,17 +124,18 @@ final class ProfileCode {
     static void apply(List<String> file) {
         for (Module m : Module.values()) m.resetLook();
         Movable.resetAll();
+        SprintLabel.restore(file);
         for (String line : file) {
             if (line.startsWith("@mover ")) { Movable.load(line); continue; }
             Entry e = parse(line);
             if (e == null) continue;
-            if(e.m.retired())continue;
             e.m.on = e.on;
             e.m.scale = e.scale;
             e.m.px = e.x;
             e.m.py = e.y;
             for (String kv : e.values) {
                 String[] p = kv.split("=");
+                if(e.m==Module.SPRINT&&p[0].equals("ind")&&file.stream().noneMatch(v->v.startsWith("@sprint ")))continue;
                 e.m.values.put(p[0], Integer.parseInt(p[1]));
             }
         }

@@ -1,6 +1,6 @@
 {
  "name": "peaceful-client",
- "version": "0.3.104",
+ "version": "0.3.0",
  "main": "main.js",
  "scripts": {
   "start": "electron ."
@@ -29,11 +29,12 @@
    "!teste_diagnostico.js",
    "*.json",
    "src/**/*",
-   "NOVIDADES.md",
    "peaceful*.jar",
+   "!teste104.js",
+   "!teste101.js",
    "!teste98.js",
-   "!teste_*.js",
-   "!package-lock.json"
+   "!teste_atualizacao.js",
+   "NOVIDADES.md"
   ],
   "win": {
    "icon": "src/img/icone.ico",

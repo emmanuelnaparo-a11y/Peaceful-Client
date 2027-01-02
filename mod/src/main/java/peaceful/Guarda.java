@@ -111,14 +111,8 @@ public final class Guarda {
         }
     }
 
-    // Vanilla swords use the equipped skin even on servers with custom tags or item models.
-    private static boolean vanillaSword(Item item) {
-        return item == Items.WOODEN_SWORD || item == Items.STONE_SWORD
-            || item == Items.IRON_SWORD || item == Items.GOLDEN_SWORD
-            || item == Items.DIAMOND_SWORD || item == Items.NETHERITE_SWORD;
-    }
-
-    private static boolean doServidor(ItemStack stack) {
+    /** Item com desenho próprio do servidor: o guarda-roupa não troca. */
+    static boolean doServidor(ItemStack stack) {
         return stack.contains(net.minecraft.component.DataComponentTypes.CUSTOM_MODEL_DATA);
     }
 
@@ -126,10 +120,8 @@ public final class Guarda {
         Item item = stack.getItem();
         int tool = item instanceof SwordItem ? 0 : item instanceof PickaxeItem ? 1 : item instanceof AxeItem ? 2
                 : item instanceof ShovelItem ? 3 : item instanceof HoeItem ? 4 : item instanceof BowItem ? 5 : item instanceof CrossbowItem ? 6 : -1;
-        boolean sword = vanillaSword(stack.getItem());
-        if (sword) tool = 0;
         if (tool < 0 || equipped[tool] == null) return null;
-        if (!sword && doServidor(stack)) return null;
+        if (doServidor(stack)) return null;
         String name = stage(stack, tool);
         var manager = MinecraftClient.getInstance().getBakedModelManager();
         return ((FabricBakedModelManager) manager).getModel(id(name));

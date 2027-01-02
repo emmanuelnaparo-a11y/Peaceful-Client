@@ -2,15 +2,6 @@
 const fs=require('fs'),path=require('path'),os=require('os'),assert=require('node:assert/strict');
 const core=require('./core98'),app=require('./central'),delta=require('./delta'),Zip=require('adm-zip');
 async function test(root){
- const prefs=require('./ajustes'),settings=path.join(root,'gpu-settings.json');
- assert.equal(prefs.ler(settings).gpuTarget,0);
- assert.equal(prefs.ler(settings).fpsCap,0);
- for(const [k,lo,hi] of [['gpuTarget',20,95],['fpsCap',30,240]]){
-  for(const n of [lo,hi])assert.equal(prefs.mudar(settings,k,n)[k],n);
-  for(const bad of [lo-1,hi+1,lo+0.5,'60',null])assert.equal(prefs.mudar(settings,k,bad)[k],hi);
-  assert.equal(prefs.ler(settings)[k],hi);
-  assert.equal(prefs.mudar(settings,k,0)[k],0);
- }
  const dir=path.join(root,'instances','teste'),mods=path.join(dir,'mods');
  for(const f of ['mods','saves/mundo','config'])fs.mkdirSync(path.join(dir,f),{recursive:true});
  fs.writeFileSync(path.join(dir,'saves/mundo/level.dat'),'world');

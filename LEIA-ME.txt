@@ -1,0 +1,9 @@
+Peaceful 13d.111 | Elytra Disable
+
+Para preservar sua fonte, use este patch se a pasta do projeto já contém mod, package.json e NOVIDADES.md. Não apague nada. Se a pasta estiver vazia, recupere primeiro a sua fonte. 
+
+Extraia este ZIP fora do repositório. Com Python 3.9 ou posterior instalado, arraste a pasta Peaceful-Client sobre Aplicar.cmd. Outra opção é abrir Aplicar.cmd e colar o caminho da pasta. O script grava uma cópia dos arquivos anteriores na pasta temporária indicada no terminal. Revise as seis mudanças no GitHub Desktop antes do commit. O patch não envia arquivos ao GitHub.
+
+O GitHub Actions executa mod/adaptar.py por versão para gerar ElytraDisableMixin e registrá-lo. Depois de compilar e instalar o novo build, abra Visual → Elytra Disable. O módulo começa desligado. Confira se a sua elytra permanece visível em terceira pessoa e se a de outro jogador some ao ativar e reaparece ao desativar.
+
+A mudança se limita à camada de elytra padrão. Mods com renderização própria de asas podem não usar essa camada.

@@ -89,8 +89,8 @@ public class Servers extends Screen {
 
     /** Fonte suave do mod; letras que ela não tem (outros alfabetos, símbolos) usam a do jogo. */
     private static Text styled(String s, Identifier font) {
-        if (s.chars().anyMatch(c -> c > 0x24F)) return Text.literal(Lang.t(s));
-        return Text.literal(Lang.t(s)).setStyle(Style.EMPTY.withFont(font));
+        if (s.chars().anyMatch(c -> c > 0x24F)) return Text.literal(s);
+        return Text.literal(s).setStyle(Style.EMPTY.withFont(font));
     }
     /** A mensagem do servidor nas cores dele; corta no que couber. */
     private void motd(DrawContext ctx, String motd, int x, int y, int max, int base) {
@@ -163,7 +163,7 @@ public class Servers extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
-        ctx.drawTexture(MainMenu.FUNDO, 0, 0, width, height, 0, 0, 960, 540, 960, 540);
+        peaceful.Backdrop.draw(ctx, width, height);
         ctx.fill(0, 0, width, height, 0x70000000);
         int x = left(), w = wide(), y = top(), h = footer() + 34 - y;
         Ui.round(ctx, x - 14, y - 8, w + 28, h + 8, 14, 0x80080909);

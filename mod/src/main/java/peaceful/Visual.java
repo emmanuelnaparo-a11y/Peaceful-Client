@@ -32,13 +32,7 @@ public final class Visual {
         Map<SimpleOption<?>, Object> want = new HashMap<>();
         if (RENDERDIST.active()) want.put(o.getViewDistance(), RENDERDIST.number("n"));
         if (SIMDIST.active()) want.put(o.getSimulationDistance(), SIMDIST.number("n"));
-        int limit=GpuBudget.limit();
-        if(MAXFPS.active())limit=Math.min(limit,MAXFPS.number("n"));
-        else if(limit< Integer.MAX_VALUE){
-            int saved=Integer.parseInt(BEFORE.getProperty("fps",o.getMaxFps().getValue().toString()));
-            limit=Math.min(limit,saved);
-        }
-        if(limit<Integer.MAX_VALUE)want.put(o.getMaxFps(),limit);
+        if (MAXFPS.active()) want.put(o.getMaxFps(), MAXFPS.number("n"));
         if (NOVSYNC.active()) want.put(o.getEnableVsync(), false);
         if (NOAO.active()) want.put(o.getAo(), false);
         if (NOSHADOWS.active()) want.put(o.getEntityShadows(), false);
@@ -111,6 +105,18 @@ public final class Visual {
     public static float fireDrop() { return !LOWFIRE.active() ? 0 : LOWFIRE.get("h").equals("baixo") ? .2f : .35f; }
 
     /** Viewmodel e Low Shield, aplicados antes de desenhar a mão. */
+    static float arc(float t){
+        float f=(float)Math.sin(Math.PI*t);
+        return switch(Module.SWING.get("curve")){case "rápida" -> (float)Math.sqrt(Math.max(0,f)); case "lenta" -> f*f; default -> f;};
+    }
+    static float twist(float t){
+        return arc(t)*switch(Module.SWING.get("arc")){case "estocada" -> 0f;case "onda" -> (float)Math.cos(t*Math.PI);case "reverso" -> -1f;default -> 1f;};
+    }
+    public static void swing(net.minecraft.client.util.math.MatrixStack matrices,float t,float side){
+        Module m=Module.SWING;float f=arc(t),a=twist(t);
+        matrices.translate(-side*.19f*a,m.signed("lift")*.01f*f,-m.number("reach")*.01f*f);
+        matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(side*m.signed("angle")*a));
+    }
     public static void hand(net.minecraft.client.util.math.MatrixStack matrices, boolean mainHand, boolean shield, net.minecraft.item.ItemStack held) {
         if (shield && LOWSHIELD.active()) matrices.translate(0, LOWSHIELD.get("h").equals("baixo") ? -.15f : -.3f, 0);
         if (!VIEWMODEL.active()) return;
@@ -140,13 +146,12 @@ public final class Visual {
         var m = CROSSHAIR;
         int len = m.number("len"), gap = m.number("gap"), t = m.number("thick"), h = t / 2;
         int color = switch (m.get("tone")) { case "cinza" -> 0xFF9A9A9A; case "preto" -> 0xFF000000; default -> 0xFFFFFFFF; };
-        color=Theme.accent(color);
         String shape = m.get("shape");
         if (shape.equals("desenho")) {
             int[] px = Arte.mira();
             int e = Math.max(1, len / 4);
             for (int i = 0; i < px.length; i++)
-                if ((px[i] >>> 24) != 0) ctx.fill(x + (i % 15 - 7) * e, y + (i / 15 - 7) * e, x + (i % 15 - 6) * e, y + (i / 15 - 6) * e, Theme.accent(px[i]));
+                if ((px[i] >>> 24) != 0) ctx.fill(x + (i % 15 - 7) * e, y + (i / 15 - 7) * e, x + (i % 15 - 6) * e, y + (i / 15 - 6) * e, px[i]);
             return;
         }
         if (shape.equals("bolinha")) ball(ctx, x, y, len, color);

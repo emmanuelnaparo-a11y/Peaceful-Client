@@ -25,21 +25,10 @@ public final class World {
     private static PostEffectProcessor saturation;
     private static int width, height;
 
-    static int hitRgb(){
-        if(Theme.global())return Theme.rgb();
-        if(HURTCOLOR.is("rainbow"))return java.awt.Color.HSBtoRGB(System.currentTimeMillis()%4000/4000f,.85f,1)&0xffffff;
-        return switch(HURTCOLOR.get("tone")){
-            case "RGB" -> HURTCOLOR.number("red")<<16 | HURTCOLOR.number("green")<<8 | HURTCOLOR.number("blue");
-            case "cinza" -> 0x808080;
-            case "preto" -> 0;
-            default -> 0xffffff;
-        };
-    }
     static void tick(MinecraftClient mc) {
         int want = VANILLA_HURT;
         if (HURTCOLOR.active()) {
-            int rgb=hitRgb();
-            int tone=(rgb&255)<<16 | (rgb&0xff00) | (rgb>>16);
+            int tone = switch (HURTCOLOR.get("tone")) { case "vermelho" -> 0x3936FF; case "azul" -> 0xFF8032; case "roxo" -> 0xFF48AA; case "verde" -> 0x72EB34; case "rosa" -> 0xAB58FF; case "dourado" -> 0x31C1FF; case "cinza" -> 0x808080; case "preto" -> 0; default -> 0xFFFFFF; };
             // no shader do jogo, alfa menor = cor mais forte
             want = (int) (255 * (1 - HURTCOLOR.number("alpha") / 100f)) << 24 | tone;
         }
@@ -110,8 +99,7 @@ public final class World {
     private static float shade(String tone) { return tone.equals("cinza") ? .55f : tone.equals("preto") ? 0 : 1; }
 
     private static void fill(MatrixStack m, VertexConsumer buffer, Box b, float c, float alpha) {
-        int rgb=Theme.global()?Theme.rgb():Math.round(c*255)*0x010101;
-        WorldRenderer.renderFilledBox(m, buffer, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, (rgb>>16&255)/255f, (rgb>>8&255)/255f, (rgb&255)/255f, alpha);
+        WorldRenderer.renderFilledBox(m, buffer, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, c, c, c, alpha);
     }
 
     /** 12 arestas como barras finas, para a espessura funcionar em qualquer placa. */

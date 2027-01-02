@@ -1,5 +1,5 @@
 const a=require('node:assert/strict'),os=require('os'),fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
-const base=path.join(__dirname,'launcher'),m=require(base+'/extras'),Zip=require(require.resolve('adm-zip',{paths:[base]}));
+const base=__dirname,m=require(base+'/extras'),Zip=require(require.resolve('adm-zip',{paths:[base]}));
 const html=fs.readFileSync(base+'/src/index.html','utf8');
 for(const id of ['rst','vlog','ver1','imp','pexp','pimp'])a(!html.includes('id="'+id+'"'));
 for(const id of ['modsJar','editJar','shareCode'])a(html.includes('id="'+id+'"'));

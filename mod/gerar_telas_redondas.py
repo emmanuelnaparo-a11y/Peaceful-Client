@@ -27,7 +27,9 @@ im=painel(166,83); grade(im,29,16,3,3); seta(im,93,35); slot(im,119,30,26); salv
 im=painel(167,83); grade(im,7,17,9,3); salva('container/shulker_box',im)
 im=painel(166,83); grade(im,61,16,3,3); salva('container/dispenser',im)
 im=painel(133,50); grade(im,43,19,5,1); salva('container/hopper',im)
-
+# destaque do slot (sprites da 1.21.2 em diante)
+for n,cor in (('back',(255,255,255,255)),('front',(255,255,255,70))):
+    im=nova(24,24); box(im,4.5,4.5,15,15,5,cor); salva(f'sprites/container/slot_highlight_{n}',im)
 # fornalhas, poções, bigorna, encantamento e criativo
 ESC,MEIO,CLARO=(70,72,78,255),(176,178,184,255),(222,223,227,255)
 def poli(im,pts,cor): ImageDraw.Draw(im).polygon([(a*K*S,b*K*S) for a,b in pts],fill=cor)

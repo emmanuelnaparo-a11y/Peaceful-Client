@@ -30,6 +30,7 @@ jobs:
           [ -n "$ID" ] || { echo "::error::Não achei o banco peaceful"; exit 1; }
           sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
           $W d1 execute peaceful --remote --file schema.sql --yes
+          $W r2 bucket info peaceful-profiles || $W r2 bucket create peaceful-profiles
           $W deploy 2>&1 | tee deploy.log
           URL=$(grep -om1 'https://[A-Za-z0-9.-]*\.workers\.dev' deploy.log || true)
           [ -n "$URL" ] || { echo "::error::Sem endereço workers.dev. Crie o subdomínio em Workers & Pages na Cloudflare e rode de novo"; exit 1; }
