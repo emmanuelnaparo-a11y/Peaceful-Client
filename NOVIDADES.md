@@ -1,16 +1,8 @@
-- 🎵 **Spotify nítido** — Capa, logo e letras sem pixel
-- 🔊 **Spotify com volume** — Player redesenhado, com + e -
-- 🔎 **HUDs mais nítidos** — Texto no tamanho certo da tela
-- ⚔️ **Abates certos** — Conta o último golpe, sem assistência
-- 🏃 **Aviso de Auto Sprint** — Com o texto que você quiser
-- ⭐ **Aba Favoritos** — No Click GUI
-- ✨ **Cosméticos novos** — Auréola Neon e Asas de Cristal
-- 💥 **Damage Numbers novo** — Mostra cura e cores pela vida
-- 🌈 **RGB global** — Nos efeitos e HUDs, além do Rainbow
-- 📐 **Editor de HUD** — Redimensione cada HUD pela bolinha
-- 🗡️ **Espada 3D** — Em todos os materiais do jogo
-- 🎒 **Inventário renovado** — Animações, slots e foto nos baús
-- 📦 **PvP e visual** — Shulkers, contornos e prévias
-- 🎯 **Meta de FPS** — Meta de GPU e limite de FPS
-- ⚡ **Mais leveza** — Menos trabalho dos HUDs a cada quadro
-- 📰 **Novidades** — Aviso no launcher e no jogo
+# Peaceful 13d.109
+
+- 🧩 **Mods do computador** — Selecione um ou vários arquivos .jar em Instâncias → Mods → Adicionar .jar.
+- 🔎 **Verificação de mods** — O launcher avisa se já encontrar o mesmo mod ou detectar uma versão incompatível.
+- 🎮 **Encerramento do jogo** — Avisos comuns ao sair do Minecraft deixaram de abrir o painel de erro por conta própria.
+- ✨ **Menu simplificado** — A aba CurseForge saiu. O Modrinth continua disponível e a tela Editar ficou mais enxuta.
+- 📦 **Modpacks Fabric** — Importe um arquivo .mrpack para criar uma instância separada.
+- 🔗 **Perfis compartilhados** — Com o serviço online configurado, gere um código de dez letras sem fechar o jogo. Ele vale por sete dias.
