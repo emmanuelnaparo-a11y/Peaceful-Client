@@ -130,6 +130,22 @@ const filtro=[{name:'Perfil Peaceful',extensions:['json']}];
 rota('expPerfil',(_,id)=>copia(id,async(i,root)=>{
   const e=await dialog.showSaveDialog(win,{title:dialogName('Salvar perfil','Save profile'),defaultPath:'perfil-peaceful.json',filters:filtro});
   if(e.canceled)return'';manut.exportar(root,i.id,e.filePath);return'Perfil exportado'}));
+rota('importMrpack',async()=>{
+  if(game||copiando)return{error:'Feche o jogo antes de importar'};
+  const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha o modpack','Choose a modpack'),filters:[{name:'Modpack Modrinth',extensions:['mrpack']}],properties:['openFile']});
+  if(e.canceled)return null;
+  copiando=true;
+  const id=require('crypto').randomUUID().replaceAll('-',''),dir=path.join(app.getPath('userData'),'game','instances',id);
+  try{
+    const mrpack=require('./mrpack'),p=mrpack.ler(e.filePaths[0],VERSIONS);
+    const ok=await dialog.showMessageBox(win,{type:'warning',buttons:['Importar','Cancelar'],cancelId:1,message:p.name+' · '+p.version,detail:'Mods executam código no seu PC. Importe só pacotes em que você confia.'});
+    if(ok.response!==0)return null;
+    await mrpack.instalar(p,dir,pct=>emit({verificando:pct}));
+    write([...list(),{id,name:p.name,version:p.version,ram:Math.min(maxRam,4),foto:''}]);
+    return{...state(),selectedId:id};
+  }catch(err){fs.rmSync(dir,{recursive:true,force:true});return{error:'Não consegui importar: '+err.message}}
+  finally{copiando=false}
+});
 rota('impPerfil',(_,id)=>copia(id,async(i,root)=>{
   const e=await dialog.showOpenDialog(win,{title:dialogName('Escolha o perfil','Choose a profile'),filters:filtro,properties:['openFile']});
   if(e.canceled)return'';manut.receber(root,i.id,e.filePaths[0]);return'Perfil aplicado. Vale na próxima vez que abrir o jogo.'}));

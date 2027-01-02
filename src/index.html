@@ -184,7 +184,7 @@ body:is([data-tema=aurora],[data-tema=brasa],[data-tema=noite]) #bg:after{conten
 <img class="seal in" style="--d:.3s" src="img/sigla.png" alt="">
 <section id="home" class="v"><h1 class="in" style="--d:.45s">PEACEFUL</h1><div class="line in" style="--d:.6s"></div><div class="in" style="--d:.75s"><button class="play"><span>JOGAR</span></button><p id="cur"></p><div id="prog"><div class="now"><span></span><small></small></div><div class="bar"><i></i></div><ol><li>Java</li><li>Fabric</li><li>Arquivos</li><li>Jogo</li></ol><button class="btn" id="cancel">Cancelar</button></div><div id="err"><pre></pre><button class="btn" id="copy">Copiar erro</button></div></div></section>
 <button id="acc" class="in" style="--d:.5s">Entrar com Microsoft</button>
-<section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><button id="importCode" class="btn">Import Profile</button><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
+<section id="inst"><div class="head"><h2>INSTÂNCIAS</h2><button id="importCode" class="btn">Import Profile</button><button id="mrp" class="btn">Importar .mrpack</button><input id="find" placeholder="Buscar instância"></div><div id="cards"></div></section>
 <dialog id="dlg"><h2 id="dt"></h2><label class="foto" id="prev" title="Escolher foto"></label><input type="file" id="file" accept="image/*" hidden><input id="nm" placeholder="Nome da instância" maxlength="32"><select id="ver"></select><select id="ram"></select><div id="manut"><button class="btn" id="shareCode">Copy Profile Code</button><button class="btn" id="rep">Reparar instância</button><button class="btn" id="ver1">Diagnóstico</button><button class="btn" id="vlog">Ver registro</button><button class="btn" id="dup">Duplicar</button><button class="btn" id="bkp">Fazer backup</button><button class="btn" id="rst">Restaurar backup</button><button class="btn" id="imp">Importar pasta</button><button class="btn" id="pexp">JSON ↑</button><button class="btn" id="pimp">JSON ↓</button></div><div id="diag" style="max-height:170px;overflow:auto"></div><div class="acts"><button class="btn" id="nofoto">Tirar foto</button><button class="btn" id="fechar">Cancelar</button><button class="btn" id="add">Salvar</button></div></dialog>
 <dialog id="dnov"><h2>NOVIDADES</h2><div class="lista" style="display:grid;gap:8px;margin:14px 0;max-height:58vh;overflow:auto"></div><form method="dialog"><button class="btn">Fechar</button></form></dialog>
 <dialog id="painel98"><h2></h2><article></article><form method="dialog"><button class="btn">Fechar</button></form></dialog>
@@ -464,6 +464,15 @@ if(api)conferir();else porta('entrar');
 </script>
 <dialog id="profileDialog"></dialog>
 <script src="shareUI.js"></script>
+<script>
+document.querySelector('#mrp').onclick=async b=>{
+  toast('Escolha o arquivo .mrpack');
+  const r=await window.peace.importMrpack();
+  if(!r)return;
+  if(r.error)return toast(r.error);
+  render(r);toast('Modpack importado!');
+};
+</script>
 <script>
 // Novidades: abre sozinho uma vez por versão e fica disponível em Ajustes
 (async()=>{
